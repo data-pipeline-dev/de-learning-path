@@ -1,0 +1,119 @@
+-- flights.trip
+--     town_from, town_to, time_out
+--
+-- ============================================================
+-- CASE 1. PASSENGER TRAVEL ACTIVITY
+-- Schema: flights
+-- Topics: INNER JOIN, LEFT JOIN, aggregation, COALESCE
+-- ============================================================
+--
+-- Business context:
+-- An airline wants to review passenger activity, including passengers
+-- who have not yet taken any trips.
+--
+-- Tasks:
+-- 1. Start with flights.passenger.
+-- 2. Use LEFT JOIN to connect passengers with flights.pass_in_trip.
+-- 3. Join flights.trip to obtain route details.
+-- 4. For each passenger, calculate the number of recorded trips.
+-- 5. Display passenger id, name, and trip_count.
+-- 6. Keep passengers with zero trips and show their trip_count as 0.
+-- 7. Sort by trip_count descending, then passenger name.
+--
+-- Write your query below:
+--
+--
+
+
+-- ============================================================
+-- CASE 2. FAMILY MEMBERS' PAYMENT ANALYSIS
+-- Schema: family
+-- Topics: JOIN, CTE, GROUP BY, CASE
+-- ============================================================
+--
+-- Business context:
+-- A household wants to review spending by family member.
+--
+-- Tasks:
+-- 1. Create a CTE named member_spending.
+-- 2. Join family.familymembers with family.payments using:
+--       familymembers.member_id = payments.family_member
+-- 3. For each family member, calculate:
+--       - payment_count
+--       - total_spending as SUM(amount * unit_price)
+--       - average_payment as AVG(amount * unit_price)
+-- 4. In the main query, display the member's name and status together
+--    with the calculated spending metrics.
+-- 5. Use CASE to classify total_spending:
+--       - 'High'   when total_spending >= 10000
+--       - 'Medium' when total_spending >= 5000
+--       - 'Low'    otherwise
+-- 6. Sort by total_spending descending.
+--
+-- Note:
+-- The thresholds are illustrative. If your dataset uses a different
+-- currency scale, adjust the thresholds after checking the data.
+--
+-- Write your query below:
+--
+--
+
+
+-- ============================================================
+-- CASE 3. DEPARTMENT COMPENSATION ANALYSIS
+-- Schema: company
+-- Topics: CTE, GROUP BY, HAVING, CASE
+-- ============================================================
+--
+-- Business context:
+-- HR wants a summary of salary levels across departments.
+--
+-- Tasks:
+-- 1. Create a CTE named department_salary.
+-- 2. For each department_id, calculate:
+--       - employee_count
+--       - average_salary
+--       - minimum_salary
+--       - maximum_salary
+-- 3. Include only departments with at least 2 employees.
+-- 4. In the main query, classify departments using CASE:
+--       - 'High'   when average_salary >= 150000
+--       - 'Medium' when average_salary >= 100000
+--       - 'Low'    otherwise
+-- 5. Sort by average_salary descending.
+--
+-- Write your query below:
+--
+--
+
+
+-- ============================================================
+-- CASE 4. FLIGHT ROUTE CONSOLIDATION
+-- Schema: flights
+-- Topics: UNION, UNION ALL, ORDER BY
+-- ============================================================
+--
+-- Business context:
+-- An analyst needs a consolidated list of cities appearing as
+-- departure and arrival points.
+--
+-- Tasks:
+-- Part A — UNION:
+-- 1. Select town_from from flights.trip.
+-- 2. Select town_to from flights.trip.
+-- 3. Combine both result sets using UNION.
+-- 4. Return each city only once.
+-- 5. Name the output column city and sort it alphabetically.
+--
+-- Part B — UNION ALL:
+-- 1. Select town_from and add the text label 'Departure' as route_type.
+-- 2. Select town_to and add the text label 'Arrival' as route_type.
+-- 3. Combine the results using UNION ALL.
+-- 4. Keep repeated city values because each occurrence represents
+--    a route endpoint.
+-- 5. Sort by city and route_type.
+--
+-- Write both queries below:
+--
+--
+--
