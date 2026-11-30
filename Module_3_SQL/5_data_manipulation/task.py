@@ -1,65 +1,196 @@
+-- MODULE 5 | DATA MANIPULATION (DML) | TASKS
+-- PostgreSQL | Run setup and solutions in the same DBeaver connection.
+-- All DML is performed on TEMP tables only.
 
--- Check that the temporary copies were created.
-SELECT 'company.employees' AS source_table, COUNT(*) AS rows FROM employees_temp
-UNION ALL SELECT 'company.orders', COUNT(*) FROM orders_temp
-UNION ALL SELECT 'family.familymembers', COUNT(*) FROM familymembers_temp
-UNION ALL SELECT 'family.payments', COUNT(*) FROM payments_temp
-UNION ALL SELECT 'flights.passenger', COUNT(*) FROM passenger_temp
-UNION ALL SELECT 'flights.pass_in_trip', COUNT(*) FROM pass_in_trip_temp
-UNION ALL SELECT 'flights.trip', COUNT(*) FROM trip_temp
-UNION ALL SELECT 'schedule.schedule', COUNT(*) FROM schedule_temp;
+-- ============================================================
+-- 0. PREPARATION
+-- ============================================================
 
--- CASE 1. EMPLOYEE RECORDS MANAGEMENT | company
--- Topics: INSERT, UPDATE, DELETE, RETURNING
--- 1.1 Add test employee (999999, 1, 5000) and return the inserted row.
--- 1.2 Increase this test employee's salary by 10%; return id and salary.
--- 1.3 Delete only employee_id 999999 and return the deleted row.
--- 1.4 Verify that employee_id 999999 is no longer present.
+-- COMPANY: source employee_id is renamed to id to match the tasks.
+CREATE TEMP TABLE employees_temp AS
+SELECT employee_id AS id, department_id, salary
+FROM company.employees;
 
--- CASE 2. CUSTOMER ORDERS PROCESSING | company
--- Topics: CREATE TEMP TABLE, INSERT INTO SELECT, UPDATE
--- 2.1 Create orders_review_temp with the same columns as orders_temp,
---     but without copying any rows.
--- 2.2 Copy all rows from orders_temp where amount > 1000.
--- 2.3 Increase amount by 5% for all rows in orders_review_temp; return rows.
--- 2.4 Show the number of copied orders and their total amount.
+CREATE TEMP TABLE orders_temp AS
+SELECT employee_id, customer_id, amount, created_at
+FROM company.orders;
 
--- CASE 3. FAMILY PAYMENTS MANAGEMENT | family
--- Topics: INSERT, UPDATE, DELETE, RETURNING
--- 3.1 Create payments_work_temp as a copy of payments_temp.
--- 3.2 Increase unit_price by 10% where unit_price > 0; return changed rows.
--- 3.3 Delete rows with amount = 0 from payments_work_temp; return deleted rows.
--- 3.4 Count the remaining rows.
+-- FAMILY
+CREATE TEMP TABLE familymembers_temp AS
+SELECT member_id, member_name, status
+FROM family.familymembers;
 
--- CASE 4. PASSENGER DATA MANAGEMENT | flights
--- Topics: PRIMARY KEY, UPSERT, ON CONFLICT
--- 4.1 Create passenger_work_temp as a copy of passenger_temp.
---     Check for duplicate id values. If none, add PRIMARY KEY on id.
--- 4.2 Insert passenger (999999, 'Test Passenger') and return the row.
--- 4.3 UPSERT id 999999 with name 'Updated Test Passenger'; return result.
--- 4.4 Try inserting id 999999 with ON CONFLICT DO NOTHING; verify one row.
--- 4.5 Delete the test passenger and return the deleted row.
+CREATE TEMP TABLE payments_temp AS
+SELECT family_member, date, amount, unit_price
+FROM family.payments;
 
--- CASE 5. FLIGHT DATA AND TRANSACTIONS | flights
--- Topics: BEGIN, SAVEPOINT, ROLLBACK TO SAVEPOINT, COMMIT
--- 5.1 Create trip_work_temp as a copy of trip_temp.
--- 5.2 Start a transaction, create a SAVEPOINT, then create an empty
---     temporary test table from trip_work_temp. Roll back to SAVEPOINT
---     and COMMIT.
--- 5.3 Explain in a SQL comment which operation was rolled back.
+-- FLIGHTS
+CREATE TEMP TABLE passenger_temp AS
+SELECT id, name
+FROM flights.passenger;
 
--- CASE 6. SCHEDULE DATA MANAGEMENT | schedule
--- Topics: INSERT INTO SELECT, DELETE, ctid
--- 6.1 Create schedule_work_temp as a copy of schedule_temp.
--- 6.2 Select one row and display its ctid. ctid is not a business key.
--- 6.3 Duplicate one row using INSERT INTO ... SELECT and ctid.
--- 6.4 Display ctid values, identify the extra copy, and delete only it.
---     Do not guess the ctid value.
--- 6.5 Verify the final row count.
+CREATE TEMP TABLE pass_in_trip_temp AS
+SELECT passenger, trip
+FROM flights.pass_in_trip;
 
--- CASE 7. DATA QUALITY CHECKS | all four schemas
--- 7.1 Check whether employees_temp contains duplicate employee_id values.
--- 7.2 Check whether passenger_temp contains duplicate id values.
--- 7.3 Explain why duplicate checks are needed before PRIMARY KEY/UNIQUE.
+
+-- ============================================================
+-- CASE 1. EMPLOYEE COMPENSATION AND PERFORMANCE REVIEW
+-- Schema: company
+-- ============================================================
+
+-- Task 1.1: Add three test employees in one INSERT:
+-- (id, department_id, salary):
+-- (99001, 1, 4500), (99002, 2, 5200), (99003, 1, 6100).
+
+-- Task 1.2: Increase salary by 7% for department 1 employees
+-- whose salary is below the current average salary of department 1.
+-- Use a subquery in WHERE.
+
+-- Task 1.3: Create employee_sales_temp with employee_id,
+-- order_count, total_sales and average_order. Aggregate orders_temp
+-- by employee_id and include only employees with at least 5 orders.
+
+-- Task 1.4: Use UPDATE ... FROM to update employees_temp using
+-- employee_sales_temp, matching employees_temp.id to employee_id.
+-- Increase salary by 8% when total_sales is above the average
+-- total_sales in employee_sales_temp; otherwise increase by 3%.
+-- Update only matching employees with positive total_sales.
+
+-- Task 1.5: Create department_salary_temp with department_id,
+-- employee_count, average_salary and max_salary from employees_temp.
+
+-- Task 1.6: Use UPDATE ... FROM with department_salary_temp.
+-- For departments with at least 3 employees, increase salary by 2%
+-- for employees earning below the department average.
+
+-- Task 1.7: Delete test employees with IDs 99001, 99002 and 99003
+-- whose salary is still below 5000.
+
+-- Task 1.8: Produce a department report with employee_count,
+-- average_salary, minimum_salary and maximum_salary.
+-- Sort by average_salary descending.
+
+
+-- ============================================================
+-- CASE 2. ORDER DATA QUALITY AND ENRICHMENT
+-- Schema: company
+-- ============================================================
+
+-- Task 2.1: Create high_value_orders_temp with the same structure
+-- as orders_temp but without records.
+
+-- Task 2.2: Insert into high_value_orders_temp all orders from
+-- orders_temp whose amount is greater than the overall average.
+-- Use INSERT INTO ... SELECT.
+
+-- Task 2.3: Create employee_order_metrics_temp with employee_id,
+-- order_count, total_amount and average_amount. Include employees
+-- with at least 3 orders.
+
+-- Task 2.4: Use UPDATE ... FROM to increase amount by 5% in
+-- orders_temp for orders belonging to employees whose total_amount
+-- is greater than the average total_amount in employee_order_metrics_temp.
+
+-- Task 2.5: Add two test orders:
+-- (99001, 99001, 150, TIMESTAMP '2024-02-01 09:00:00')
+-- (99002, 99002, 250, TIMESTAMP '2024-02-02 10:00:00')
+-- Column order: employee_id, customer_id, amount, created_at.
+
+-- Task 2.6: Create test_orders_temp containing only those two
+-- test orders. Identify them using all four column values.
+
+-- Task 2.7: Delete from orders_temp the records matching
+-- test_orders_temp. Use DELETE ... USING and match all four columns.
+
+-- Task 2.8: Summarize high_value_orders_temp:
+-- order_count, distinct_employee_count, total_amount,
+-- average_amount, minimum_amount and maximum_amount.
+
+
+-- ============================================================
+-- CASE 3. FAMILY PAYMENT REVIEW
+-- Schema: family
+-- ============================================================
+
+-- Task 3.1: Create family_member_payment_metrics_temp with
+-- family_member, payment_count, total_quantity, total_value and
+-- average_unit_price. Calculate total_value as SUM(amount * unit_price).
+-- Include family members with at least 2 payment records.
+
+-- Task 3.2: Use UPDATE ... FROM to increase unit_price by 5%
+-- in payments_temp when the matching familymembers_temp record
+-- has a non-NULL status. Match family_member to member_id.
+
+-- Task 3.3: Use UPDATE ... FROM with
+-- family_member_payment_metrics_temp to increase unit_price by 3%
+-- for payments belonging to members whose total_value is above
+-- the average total_value in that metrics table.
+
+-- Task 3.4: Insert a test payment:
+-- family_member = 99001, date = DATE '2024-03-01',
+-- amount = 2, unit_price = 125.
+
+-- Task 3.5: Delete that test payment using all four identifying
+-- columns: family_member, date, amount and unit_price.
+
+-- Task 3.6: Create a family-member payment report using LEFT JOIN.
+-- Display member_id, member_name, payment_count and total_value.
+-- Include members without payments and use COALESCE to show zero.
+
+
+-- ============================================================
+-- CASE 4. PASSENGER DATA CLEANUP AND ENRICHMENT
+-- Schema: flights
+-- ============================================================
+
+-- Task 4.1: Create passenger_trip_metrics_temp with passenger
+-- and trip_count, counting rows in pass_in_trip_temp.
+
+-- Task 4.2: Use UPDATE ... FROM to append ' [frequent]' to the
+-- passenger name when trip_count > 1. Match passenger_temp.id
+-- to passenger_trip_metrics_temp.passenger. Do not append the
+-- marker if the name already contains the suffix.
+
+-- Task 4.3: Create frequent_passengers_temp by joining
+-- passenger_temp and passenger_trip_metrics_temp. Include
+-- passenger_id, passenger_name and trip_count for passengers
+-- with more than 1 trip.
+
+-- Task 4.4: Create passenger_copy_temp with the same columns
+-- as passenger_temp but no records.
+
+-- Task 4.5: Insert into passenger_copy_temp passengers who are
+-- present in frequent_passengers_temp and whose name contains
+-- the letter 'a' (case-insensitive). Use JOIN and INSERT ... SELECT.
+
+-- Task 4.6: Insert passenger (99001, 'Temporary Passenger'),
+-- then update the name to 'Temporary Passenger - Reviewed'.
+
+-- Task 4.7: Delete the test passenger with id = 99001.
+
+-- Task 4.8: Display frequent_passengers_temp ordered by
+-- trip_count descending, then passenger_id. Display
+-- passenger_copy_temp ordered by id.
+
+
+-- ============================================================
+-- CASE 5. FLIGHT ACTIVITY CLEANUP
+-- Schema: flights
+-- ============================================================
+
+-- Task 5.1: Create frequent_passenger_ids_temp with passenger
+-- and trip_count for passengers having more than 1 record
+-- in pass_in_trip_temp.
+
+-- Task 5.2: Create pass_in_trip_review_temp as a full TEMP copy
+-- of pass_in_trip_temp.
+
+-- Task 5.3: Use DELETE ... USING to remove from
+-- pass_in_trip_review_temp all rows belonging to passengers
+-- listed in frequent_passenger_ids_temp.
+
+-- Task 5.4: Return original and filtered row counts in one result
+-- using two scalar COUNT(*) subqueries.
 
 -- END OF TASKS
