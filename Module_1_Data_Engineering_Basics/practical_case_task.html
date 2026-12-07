@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Практичний кейс — Моє рішення</title>
+<style>
+:root{--ink:#17212b;--muted:#64748b;--line:#dce3ea;--paper:#f5f7fa;--blue:#2563eb;--blue-soft:#eaf1ff;--green:#0f766e}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 Inter,Segoe UI,Arial,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line)}.wrap{max-width:980px;margin:auto;padding:28px 22px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:8px 0 12px}h2{font-size:21px;margin:0 0 8px}
+p{margin:8px 0}.muted{color:var(--muted)}.intro{max-width:760px}
+.callout{background:var(--blue-soft);border-left:4px solid var(--blue);padding:16px 18px;border-radius:10px;margin-top:20px}
+main{max-width:980px;margin:26px auto;padding:0 22px 60px}.section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin:16px 0}
+.section-head{display:flex;gap:12px;align-items:center;margin-bottom:12px}.num{width:32px;height:32px;display:grid;place-items:center;background:var(--blue-soft);color:var(--blue);font-weight:800;border-radius:9px;flex:none}
+label{display:block;font-weight:650;margin:14px 0 6px}textarea,input{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:12px 13px;font:inherit;color:var(--ink);background:#fff}textarea{min-height:115px;resize:vertical}textarea:focus,input:focus{outline:3px solid #dbeafe;border-color:var(--blue)}
+.hint{font-size:13px;color:var(--muted);margin-top:5px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:20px 0}.btn{border:0;border-radius:9px;padding:11px 16px;font-weight:700;font-size:14px;cursor:pointer}.primary{background:var(--blue);color:white}.secondary{background:#e8edf3;color:var(--ink)}.status{color:var(--green);font-size:13px}
+footer{color:var(--muted);font-size:13px;text-align:center;padding:20px}
+@media(max-width:680px){.grid{grid-template-columns:1fr}.wrap{padding:24px 18px}main{padding:0 14px 40px}.section{padding:17px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="eyebrow">Data Engineering · Модуль 1</div>
+<h1>Практичний кейс: спроєктуй Pipeline</h1>
+<p class="intro muted">Ти — Data Engineer інтернет-магазину. Запропонуй, як автоматично збирати інформацію про замовлення, оплати та доставки й щоранку формувати єдиний звіт.</p>
+<div class="callout"><strong>Твоя задача</strong><p>Опиши шлях даних від трьох джерел до фінального звіту. Покажи, де дані зберігаються, як перевіряються, як об'єднуються та що відбувається у випадку помилок.</p><p><strong>Код писати не потрібно.</strong> Важливіше пояснити логіку рішення.</p></div>
+</div></header>
+<main>
+<div class="section">
+<h2>Вихідні умови</h2>
+<p>Магазин має базу даних із замовленнями, платіжний сервіс із API та сервіс доставки, який повертає JSON. Спільне поле для зв'язку записів — <code>order_id</code>.</p>
+<p>Потрібно врахувати, що платіж може бути відхилений, одна подія може надійти двічі, статус доставки може оновитися наступного дня, а API іноді тимчасово недоступний.</p>
+</div>
+<form id="answerForm">
+<div class="section">
+<div class="section-head"><span class="num">1</span><div><h2>Звідки надходять дані?</h2><div class="muted">Назви три джерела та які дані беремо з кожного.</div></div></div>
+<label for="sources">Джерела даних</label><textarea id="sources" placeholder="Наприклад: база магазину — ...; платіжний API — ...; сервіс доставки — ..."></textarea>
+</div>
+<div class="section">
+<div class="section-head"><span class="num">2</span><div><h2>Як проходитимуть дані?</h2><div class="muted">Опиши послідовність етапів Pipeline від отримання до звіту.</div></div></div>
+<label for="flow">Схема та послідовність</label><textarea id="flow" style="min-height:155px" placeholder="Джерела → ... → ... → фінальна таблиця → звіт"></textarea>
+<div class="hint">Можеш написати схему стрілками або описати її словами.</div>
+<div class="grid">
+<div><label for="storage">Де зберігатимуться дані?</label><textarea id="storage" placeholder="Початкові дані та підготовлені дані..."></textarea></div>
+<div><label for="table">Якою буде фінальна таблиця?</label><textarea id="table" placeholder="Які поля вона містить? Що означає один рядок?"></textarea></div>
+</div>
+</div>
+<div class="section">
+<div class="section-head"><span class="num">3</span><div><h2>Які перевірки та правила потрібні?</h2><div class="muted">Поясни, як уникнути неправильних сум і втрати даних.</div></div></div>
+<label for="checks">Перевірки якості та обробка ризиків</label><textarea id="checks" style="min-height:180px" placeholder="Що робити з failed-платежем? Як не врахувати платіж двічі? Як обробити пізній статус доставки? Що робити, якщо API недоступний?"></textarea>
+</div>
+<div class="section">
+<div class="section-head"><span class="num">4</span><div><h2>Як часто запускати обробку?</h2><div class="muted">Порівняй ранковий звіт і миттєве оновлення статусу оплати.</div></div></div>
+<label for="batch">Чому для ранкового звіту підходить Batch Processing?</label><textarea id="batch" placeholder="Поясни, коли запускається процес і чому не потрібно обробляти кожну подію миттєво..."></textarea>
+<label for="stream">Коли потрібен Streaming Processing?</label><textarea id="stream" placeholder="Поясни, чому статус оплати після успішної оплати може потребувати майже миттєвого оновлення..."></textarea>
+</div>
+<div class="section">
+<div class="section-head"><span class="num">5</span><div><h2>Хто використовуватиме результат?</h2><div class="muted">Вкажи, кому потрібна фінальна таблиця та для чого.</div></div></div>
+<label for="users">Користувачі та результат</label><textarea id="users" placeholder="Хто переглядає звіт? Як аналітик може використати підготовлені дані?"></textarea>
+</div>
+<div class="actions">
+<button class="btn primary" type="button" id="download">Завантажити моє рішення (.txt)</button>
+<button class="btn secondary" type="button" id="clear">Очистити форму</button>
+<span class="status" id="status" aria-live="polite">Чернетка автоматично зберігається в цьому браузері.</span>
+</div>
+</form>
+</main>
+<footer>Твої відповіді залишаються в цьому браузері. Щоб передати рішення ментору, завантаж файл і надішли його окремо.</footer>
+<script>
+const ids=['sources','flow','storage','table','checks','batch','stream','users'];
+const key='de-module1-case-answer-v1';
+function load(){try{const d=JSON.parse(localStorage.getItem(key)||'{}');ids.forEach(id=>{document.getElementById(id).value=d[id]||''})}catch(e){}}
+function save(){const d={};ids.forEach(id=>d[id]=document.getElementById(id).value);try{localStorage.setItem(key,JSON.stringify(d));document.getElementById('status').textContent='Збережено автоматично.'}catch(e){document.getElementById('status').textContent='Автозбереження недоступне в цьому браузері.'}}
+ids.forEach(id=>document.getElementById(id).addEventListener('input',save));load();
+document.getElementById('download').addEventListener('click',()=>{const labels={sources:'Джерела даних',flow:'Схема та послідовність',storage:'Зберігання даних',table:'Фінальна таблиця',checks:'Перевірки та обробка ризиків',batch:'Batch Processing',stream:'Streaming Processing',users:'Користувачі та результат'};let out='ПРАКТИЧНИЙ КЕЙС — МОЄ РІШЕННЯ\\nData Engineering · Модуль 1\\n\\n';ids.forEach(id=>out+=labels[id]+'\\n'+(document.getElementById(id).value.trim()||'—')+'\\n\\n');const blob=new Blob([out],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='moie-rishennia-data-engineering-case.txt';a.click();URL.revokeObjectURL(a.href)});
+document.getElementById('clear').addEventListener('click',()=>{if(confirm('Очистити всі відповіді?')){ids.forEach(id=>document.getElementById(id).value='');localStorage.removeItem(key);document.getElementById('status').textContent='Форму очищено.'}});
+</script>
+</body></html>

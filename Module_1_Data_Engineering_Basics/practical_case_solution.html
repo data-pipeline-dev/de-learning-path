@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Практичний кейс — Приклад рішення</title>
+<style>
+:root{--ink:#17212b;--muted:#64748b;--line:#dce3ea;--paper:#f5f7fa;--blue:#2563eb;--blue-soft:#eaf1ff;--teal:#0f766e;--teal-soft:#e7f6f3;--amber:#a16207;--amber-soft:#fff7e6}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 Inter,Segoe UI,Arial,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line)}.wrap{max-width:1000px;margin:auto;padding:30px 22px}.eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:8px 0 12px}h2{font-size:22px;margin:0 0 10px}h3{font-size:17px;margin:0 0 6px}p{margin:8px 0}.muted{color:var(--muted)}
+main{max-width:1000px;margin:26px auto;padding:0 22px 60px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin:16px 0}
+.callout{background:var(--teal-soft);border-left:4px solid var(--teal);padding:15px 18px;border-radius:10px;margin-top:18px}
+.diagram{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.node{border:1px solid var(--line);border-radius:11px;padding:14px;background:#fff;text-align:center}.node strong{display:block}.node small{color:var(--muted)}.arrow{text-align:center;color:var(--blue);font-size:24px;font-weight:800;margin:4px 0}
+.pipeline{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;margin:18px 0}.step{flex:1 1 135px;background:var(--blue-soft);border:1px solid #cbdcff;border-radius:10px;padding:13px;text-align:center}.step b{display:block}.chev{align-self:center;color:var(--blue);font-size:22px}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}th,td{border:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}th{background:#f0f4f8}
+.risk{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.risk:last-child{border:0}.tag{display:inline-block;border-radius:6px;background:var(--amber-soft);color:var(--amber);padding:2px 8px;font-size:12px;font-weight:700}
+.note{font-size:13px;color:var(--muted)}ul{padding-left:22px}li{margin:5px 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.diagram{grid-template-columns:1fr}.pipeline{display:block}.step{margin:7px 0}.chev{transform:rotate(90deg);text-align:center}.two{grid-template-columns:1fr}.risk{grid-template-columns:1fr;gap:3px}.wrap{padding:24px 18px}main{padding:0 14px 40px}.card{padding:17px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="eyebrow">Data Engineering · Модуль 1</div>
+<h1>Практичний кейс: приклад рішення</h1>
+<p class="muted">Один із можливих способів спроєктувати Pipeline інтернет-магазину. Це не єдина правильна архітектура: важливо, щоб ти міг пояснити логіку кожного етапу.</p>
+<div class="callout"><strong>Головна ідея</strong><p>Ми регулярно отримуємо дані з трьох систем, зберігаємо початкові записи, перевіряємо та узгоджуємо їх, а потім формуємо аналітичну таблицю, з якої будується ранковий звіт.</p></div>
+</div></header>
+<main>
+<section class="card">
+<h2>1. Джерела даних</h2>
+<div class="diagram">
+<div class="node"><strong>База даних магазину</strong><small>Замовлення: order_id, customer_id, created_at, total_amount</small></div>
+<div class="node"><strong>Платіжний сервіс (API)</strong><small>Оплати: payment_id, order_id, status, amount, paid_at</small></div>
+<div class="node"><strong>Сервіс доставки</strong><small>Відправлення: order_id, tracking_number, delivery_status, updated_at</small></div>
+</div>
+<p>У всіх трьох джерелах є <code>order_id</code>. Це ключ, за яким можна пов'язати замовлення з інформацією про оплату та доставку. Водночас <code>payment_id</code> і <code>tracking_number</code> потрібні, щоб ідентифікувати окремі платежі та відправлення.</p>
+</section>
+<section class="card">
+<h2>2. Послідовність Pipeline</h2>
+<div class="pipeline">
+<div class="step"><b>1. Extract</b><small>Отримати записи з бази та API</small></div><div class="chev">→</div>
+<div class="step"><b>2. Raw storage</b><small>Зберегти оригінальні дані</small></div><div class="chev">→</div>
+<div class="step"><b>3. Validate</b><small>Перевірити та очистити</small></div><div class="chev">→</div>
+<div class="step"><b>4. Transform</b><small>Узгодити та об'єднати</small></div><div class="chev">→</div>
+<div class="step"><b>5. Data Warehouse</b><small>Зберегти готову таблицю</small></div><div class="chev">→</div>
+<div class="step"><b>6. Report</b><small>Надати дані керівнику й аналітику</small></div>
+</div>
+<h3>Як це працює</h3>
+<p>За розкладом процес читає нові або змінені замовлення з бази магазину та отримує дані про платежі й доставки через API. Початкові відповіді зберігаються окремо — наприклад, у Data Lake або в raw-шарі сховища. Це дає змогу повторно виконати обробку, якщо правила трансформації змінилися.</p>
+<p>Після цього Pipeline перевіряє обов'язкові поля, формати дат, суми, ідентифікатори та статуси. Далі записи приводяться до узгодженого вигляду й об'єднуються за <code>order_id</code>. Результат записується в аналітичне сховище — Data Warehouse. З нього формується звіт.</p>
+</section>
+<section class="card">
+<h2>3. Фінальна таблиця</h2>
+<p>Для прикладу можна створити таблицю <code>orders_report</code>. Один рядок у ній відповідає одному замовленню. Якщо в замовлення може бути кілька платежів або відправлень, їх потрібно попередньо агрегувати або визначити правило вибору актуального запису, щоб JOIN не створив дублікати замовлення.</p>
+<table>
+<thead><tr><th>Поле</th><th>Зміст</th><th>Звідки надходить</th></tr></thead>
+<tbody>
+<tr><td><code>order_id</code></td><td>Унікальний ідентифікатор замовлення</td><td>База магазину</td></tr>
+<tr><td><code>customer_id</code></td><td>Ідентифікатор клієнта</td><td>База магазину</td></tr>
+<tr><td><code>created_at</code></td><td>Час створення замовлення</td><td>База магазину</td></tr>
+<tr><td><code>order_amount</code></td><td>Сума замовлення</td><td>База магазину</td></tr>
+<tr><td><code>successful_paid_amount</code></td><td>Сума успішних оплат з урахуванням правил повернень</td><td>Платіжний сервіс</td></tr>
+<tr><td><code>payment_status</code></td><td>Підсумковий статус оплати</td><td>Платіжний сервіс</td></tr>
+<tr><td><code>delivery_status</code></td><td>Останній відомий статус доставки</td><td>Сервіс доставки</td></tr>
+<tr><td><code>last_updated_at</code></td><td>Час останнього оновлення даних</td><td>Pipeline</td></tr>
+</tbody></table>
+<p class="note">У реальній системі правила для часткових оплат, кількох відправлень і повернень узгоджуються з бізнесом. У цьому навчальному прикладі ми показуємо загальний принцип, а не повну фінансову модель.</p>
+</section>
+<section class="card">
+<h2>4. Перевірки та обробка проблем</h2>
+<div class="risk"><div><span class="tag">Відхилений платіж</span></div><div>Платіж зі статусом <code>failed</code> не додається до суми успішних оплат. Сам запис можна зберегти, щоб бачити невдалі спроби.</div></div>
+<div class="risk"><div><span class="tag">Повторна подія</span></div><div>Потрібно забезпечити дедуплікацію: наприклад, зберігати унікальний <code>payment_id</code> або ідентифікатор події та не обробляти той самий запис повторно. Це робить повторний запуск безпечним.</div></div>
+<div class="risk"><div><span class="tag">Пізній статус доставки</span></div><div>Не можна вважати відсутній статус помилкою або видаляти замовлення. Коли перевізник надішле новий статус наступного дня, Pipeline оновить останній відомий стан.</div></div>
+<div class="risk"><div><span class="tag">API недоступний</span></div><div>Зафіксувати помилку, повторити запит пізніше з паузою між спробами та повідомити відповідальних, якщо отримати дані не вдалося. Не формувати звіт так, ніби дані повні.</div></div>
+<div class="risk"><div><span class="tag">Зміни структури API</span></div><div>Перевіряти наявність обов'язкових полів і типи значень. Якщо структура не відповідає очікуваній, зупинити або ізолювати проблемну частину та повідомити про помилку, а не мовчки записувати некоректні дані.</div></div>
+<p>Також варто перевіряти унікальність ключів, відсутність критично важливих значень, допустимість статусів і відповідність сум. Потрібно вести журнал запусків, кількість отриманих і відхилених записів та час останнього успішного оновлення.</p>
+</section>
+<section class="card">
+<h2>5. Чому для звіту Batch, а для миттєвої оплати — Streaming?</h2>
+<div class="two">
+<div style="background:var(--blue-soft);border-radius:11px;padding:16px">
+<h3>Batch Processing</h3>
+<p>Керівник хоче бачити повний звіт за попередній день о 06:00. Дані можна зібрати та обробити одним запланованим запуском, наприклад щоночі. Немає потреби оновлювати звіт після кожної окремої події.</p>
+<p><strong>Перевага:</strong> простіше планувати повний регулярний перерахунок або обробку нових і змінених записів.</p>
+</div>
+<div style="background:var(--teal-soft);border-radius:11px;padding:16px">
+<h3>Streaming Processing</h3>
+<p>Коли клієнт щойно оплатив замовлення, магазин хоче майже одразу показати статус «Оплачено». Для цього подія про оплату обробляється відразу після надходження, а не чекає наступного нічного запуску.</p>
+<p><strong>Перевага:</strong> швидка реакція системи на нову подію.</p>
+</div>
+</div>
+<p>Отже, Batch і Streaming не конкурують між собою. Їх можна використовувати в одній системі для різних бізнес-потреб.</p>
+</section>
+<section class="card">
+<h2>6. Хто використовує результат?</h2>
+<p><strong>Керівник</strong> переглядає готовий звіт: кількість замовлень, суми успішних оплат, проблемні платежі та актуальні статуси доставок.</p>
+<p><strong>Data Analyst</strong> використовує підготовлену таблицю для аналізу продажів, поведінки клієнтів, затримок доставки та інших показників.</p>
+<p><strong>Data Engineer</strong> відповідає за те, щоб дані надходили регулярно, коректно оброблялися, не дублювалися та були доступні користувачам.</p>
+</section>
+<section class="card">
+<h2>7. Як оцінити власне рішення</h2>
+<p>Порівняй свою відповідь із цим прикладом. Не обов'язково використовувати ті самі назви технологій або точно таку саму структуру. Переконайся, що ти можеш пояснити:</p>
+<ul>
+<li>які саме дані надходять із кожного джерела;</li>
+<li>як записи пов'язуються між собою за <code>order_id</code>;</li>
+<li>де зберігаються початкові та підготовлені дані;</li>
+<li>як обробляються failed-платежі, повторні події та пізні оновлення;</li>
+<li>що відбувається, якщо API недоступний або змінив формат відповіді;</li>
+<li>чому ранковий звіт можна формувати пакетно, а статус оплати — потоково.</li>
+</ul>
+<div class="callout"><strong>Головне, що потрібно зрозуміти</strong><p>Data Engineer не просто копіює дані з однієї системи в іншу. Він будує повторюваний і контрольований процес, який зберігає дані, перевіряє їх, узгоджує та доставляє користувачам у потрібному вигляді.</p></div>
+</section>
+</main>
+</body></html>
