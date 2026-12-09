@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Розбір — Урок 13. Основи роботи з бібліотекою Pandas</title><style>
+:root{--ink:#172033;--muted:#64748b;--line:#dbe3ee;--bg:#f4f7fb;--blue:#2563eb;--green:#0f766e;--orange:#c2410c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,Segoe UI,Arial,sans-serif}
+.wrap{max-width:980px;margin:36px auto;padding:0 22px}.hero{background:#fff;border:1px solid var(--line);border-radius:20px;padding:32px;margin-bottom:22px}
+.kicker{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.15;margin:10px 0 14px}h2{font-size:23px;margin:30px 0 10px}h3{font-size:18px;margin:18px 0 8px}
+p{margin:10px 0}.muted{color:var(--muted)}.pill{display:inline-block;padding:5px 10px;border-radius:99px;background:#eaf1ff;color:#1d4ed8;font-size:13px;font-weight:700;margin:4px 5px 0 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;margin:16px 0}
+.callout{background:#eef5ff;border-left:4px solid var(--blue);padding:14px 18px;border-radius:10px;margin:18px 0}
+ol,ul{padding-left:24px}li{margin:8px 0}code{background:#eef2f7;padding:2px 5px;border-radius:5px;font-size:.92em}
+pre{background:#111827;color:#e5edf9;padding:20px;border-radius:12px;overflow:auto;line-height:1.55;font-size:14px}
+pre code{background:transparent;padding:0;color:inherit}.nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.nav a{color:var(--blue);text-decoration:none;font-weight:700}.footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:18px;margin-top:36px}
+.check{background:#ecfdf5;border-left:4px solid var(--green);padding:14px 18px;border-radius:10px}
+.warning{background:#fff7ed;border-left:4px solid var(--orange);padding:14px 18px;border-radius:10px}
+a{color:var(--blue)}
+@media(max-width:600px){.wrap{margin:14px auto;padding:0 12px}.hero,.card{padding:19px}pre{font-size:12px}}
+</style></head><body><main class="wrap">
+<header class="hero"><div class="kicker">Data Engineering · Модуль 2 · Урок 13</div>
+<h1>Розбір — Урок 13. Основи роботи з бібліотекою Pandas</h1><p class="muted">Пояснення підходу, приклад коду та контрольні результати.</p>
+<div class="pill">Розбір завдання</div><div class="pill">Python</div><div class="pill">Практика</div>
+<div class="nav"><a href="13_pandas_homework.html">Домашнє завдання</a><a href="13_pandas_solution.html">Розбір завдання</a><a href="../index.html">До переліку уроків</a></div>
+</header>
+<section class="card"><h2>Ідея розв'язання</h2><p>read_csv() створює DataFrame. Спочатку перевіряється схема, потім типи. valid_mask формує булеву маску: рядок проходить, лише якщо всі обов'язкові поля заповнені, дата коректна, а сума додатна. Окремий .copy() дає незалежні набори. groupby().agg() розраховує показники на рівні клієнта.</p></section>
+<section class="card"><h2>Приклад рішення</h2><p class="muted">Це один із можливих варіантів. Назви змінних і спосіб організації коду можуть відрізнятися, якщо вимоги завдання виконані.</p><pre><code>import pandas as pd
+
+orders = pd.read_csv(
+    &quot;orders.csv&quot;,
+    dtype={&quot;order_id&quot;: &quot;string&quot;, &quot;customer_id&quot;: &quot;string&quot;},
+)
+
+required_columns = [
+    &quot;order_id&quot;, &quot;customer_id&quot;, &quot;order_date&quot;, &quot;amount&quot;, &quot;status&quot;
+]
+missing_columns = [
+    column for column in required_columns
+    if column not in orders.columns
+]
+if missing_columns:
+    raise ValueError(f&quot;Missing columns: {missing_columns}&quot;)
+
+print(orders.head())
+print(&quot;Shape:&quot;, orders.shape)
+print(&quot;Columns:&quot;, list(orders.columns))
+print(orders.dtypes)
+orders.info()
+print(orders.describe(include=&quot;all&quot;))
+
+orders[&quot;amount&quot;] = pd.to_numeric(orders[&quot;amount&quot;], errors=&quot;coerce&quot;)
+orders[&quot;order_date&quot;] = pd.to_datetime(
+    orders[&quot;order_date&quot;], errors=&quot;coerce&quot;
+)
+orders[&quot;status&quot;] = (
+    orders[&quot;status&quot;].astype(&quot;string&quot;).str.strip().str.lower()
+)
+
+print(&quot;Missing values:&quot;)
+print(orders.isna().sum())
+
+valid_mask = (
+    orders[&quot;order_id&quot;].notna()
+    &amp; orders[&quot;customer_id&quot;].notna()
+    &amp; orders[&quot;order_date&quot;].notna()
+    &amp; orders[&quot;amount&quot;].notna()
+    &amp; (orders[&quot;amount&quot;] &gt; 0)
+)
+
+valid_orders = orders[valid_mask].copy()
+rejected_orders = orders[~valid_mask].copy()
+
+paid_orders = valid_orders[
+    valid_orders[&quot;status&quot;] == &quot;paid&quot;
+].copy()
+
+summary = (
+    paid_orders
+    .groupby(&quot;customer_id&quot;, as_index=False)
+    .agg(
+        orders_count=(&quot;order_id&quot;, &quot;count&quot;),
+        total_amount=(&quot;amount&quot;, &quot;sum&quot;),
+        average_amount=(&quot;amount&quot;, &quot;mean&quot;),
+    )
+)
+
+summary.to_csv(&quot;customer_summary.csv&quot;, index=False)
+rejected_orders.to_csv(&quot;rejected_orders.csv&quot;, index=False)
+
+print(f&quot;Input rows: {len(orders)}&quot;)
+print(f&quot;Valid rows: {len(valid_orders)}&quot;)
+print(f&quot;Paid rows: {len(paid_orders)}&quot;)
+print(f&quot;Rejected rows: {len(rejected_orders)}&quot;)
+print(&quot;Customer summary saved&quot;)</code></pre></section>
+<section class="card"><h2>Пояснення логіки</h2><p>read_csv() створює DataFrame. Спочатку перевіряється схема, потім типи. valid_mask формує булеву маску: рядок проходить, лише якщо всі обов'язкові поля заповнені, дата коректна, а сума додатна. Окремий .copy() дає незалежні набори. groupby().agg() розраховує показники на рівні клієнта.</p><p>Зверни увагу на межі відповідальності окремих частин коду: вхідні значення, перевірки, основна операція та виведення або збереження результату.</p></section>
+<section class="callout"><strong>Очікуваний результат / контрольна перевірка</strong><p>Результат customer_summary.csv містить один рядок на клієнта з paid-замовленнями. Некоректні рядки зберігаються окремо в rejected_orders.csv.</p></section>
+<section class="card"><h2>Що перевірити у власному рішенні</h2><ul><li>Чи відповідають типи даних очікуваним операціям?</li><li>Чи обробляються граничні та некоректні значення?</li><li>Чи не змінюється початковий набір даних без потреби?</li><li>Чи можна прочитати код і зрозуміти послідовність дій?</li></ul></section>
+
+<footer class="footer">Навчальні матеріали модуля «Основи Python». Виконуй завдання самостійно, а розбір використовуй для перевірки логіки та пошуку помилок.</footer>
+</main></body></html>
