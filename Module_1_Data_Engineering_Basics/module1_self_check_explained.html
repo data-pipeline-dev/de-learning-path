@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Розбір шести практичних ситуацій з першого модуля Data Engineering.">
+<title>Модуль 1 — Перевір себе на прикладах</title>
+<style>
+:root{
+  --bg:#f5f7fb;--surface:#fff;--ink:#172033;--muted:#657087;--line:#e4e9f1;
+  --blue:#3568d4;--blue-soft:#edf3ff;--green:#16845b;--green-soft:#eaf7f1;
+  --amber:#a96b12;--amber-soft:#fff6e6;--shadow:0 12px 32px rgba(29,48,84,.07);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.65}
+main{width:min(900px,calc(100% - 36px));margin:0 auto;padding:56px 0 80px}
+.hero{padding:38px 40px 34px;border-radius:24px;background:#172b4d;color:#fff;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:260px;height:260px;border:1px solid rgba(255,255,255,.13);border-radius:50%;right:-70px;top:-100px;box-shadow:0 0 0 35px rgba(255,255,255,.035),0 0 0 70px rgba(255,255,255,.025)}
+.eyebrow{font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:#b9c9e8;font-weight:750}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.12;letter-spacing:-.035em;margin:14px 0 14px;max-width:650px}
+.hero p{color:#d4def0;max-width:650px;margin:0;font-size:16px}
+.hero-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.pill{font-size:12px;border:1px solid rgba(255,255,255,.2);padding:6px 11px;border-radius:30px;color:#e2eafa}
+.intro{margin:28px 0 34px;padding:20px 22px;background:var(--surface);border:1px solid var(--line);border-radius:16px;color:var(--muted)}
+.intro strong{color:var(--ink)}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:36px 0 16px}
+h2{font-size:22px;letter-spacing:-.02em;margin:0}
+.section-head span{font-size:13px;color:var(--muted)}
+.case{background:var(--surface);border:1px solid var(--line);border-radius:18px;margin:14px 0;box-shadow:var(--shadow);overflow:hidden}
+.case summary{list-style:none;cursor:pointer;padding:22px 24px;display:grid;grid-template-columns:42px 1fr 24px;gap:15px;align-items:start}
+.case summary::-webkit-details-marker{display:none}
+.num{width:38px;height:38px;border-radius:12px;background:var(--blue-soft);color:var(--blue);font-weight:800;display:grid;place-items:center;font-size:14px}
+.question{font-size:16px;font-weight:720;line-height:1.5;padding-top:3px}
+.hint{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-top:5px}
+.chevron{color:#8792a6;font-size:20px;transition:transform .2s}
+.case[open] .chevron{transform:rotate(180deg)}
+.answer{border-top:1px solid var(--line);padding:22px 24px 24px 81px}
+.answer h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px}
+.answer p{margin:0 0 15px}
+.answer p:last-child{margin-bottom:0}
+.conclusion{padding:15px 17px;border-radius:12px;background:var(--green-soft);border-left:3px solid var(--green);margin:16px 0}
+.conclusion strong{color:#116b4a}
+.why{padding:14px 16px;background:#f7f8fb;border-radius:12px;color:#48546a;margin-top:14px}
+.why strong{color:var(--ink)}
+code{font-family:"SFMono-Regular",Consolas,monospace;background:#f0f3f8;color:#284b8e;padding:2px 6px;border-radius:5px;font-size:.92em}
+.mini-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+.mini-table th,.mini-table td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
+.mini-table th{background:#f7f9fc;color:#536078;font-weight:650}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:15px 0}
+.flow span{background:var(--blue-soft);color:#2c55a5;padding:8px 11px;border-radius:9px;font-size:13px;font-weight:650}
+.flow b{color:#9aa5b8}
+.takeaway{margin-top:36px;padding:26px 28px;border-radius:18px;background:#fff;border:1px solid var(--line)}
+.takeaway h2{margin-bottom:16px}
+.takeaway-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.takeaway-item{padding:14px 15px;background:#f7f9fc;border-radius:12px}
+.takeaway-item strong{display:block;font-size:14px;margin-bottom:3px}
+.takeaway-item span{font-size:13px;color:var(--muted)}
+.footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px}
+@media(max-width:620px){
+ main{width:min(100% - 22px,900px);padding:22px 0 48px}
+ .hero{padding:28px 23px;border-radius:18px}
+ .case summary{padding:18px 16px;grid-template-columns:36px 1fr 18px;gap:11px}
+ .num{width:34px;height:34px}
+ .answer{padding:19px 17px}
+ .takeaway{padding:22px 18px}
+ .takeaway-grid{grid-template-columns:1fr}
+ .section-head{align-items:start;flex-direction:column;gap:4px}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div class="eyebrow">Data Engineering · Модуль 1</div>
+    <h1>Перевір себе на прикладах</h1>
+    <p>Шість робочих ситуацій, у яких потрібно не просто знати терміни, а зрозуміти, яке технічне рішення допоможе бізнесу.</p>
+    <div class="hero-meta">
+      <span class="pill">6 ситуацій</span>
+      <span class="pill">Практичний розбір</span>
+      <span class="pill">Рівень: початковий</span>
+    </div>
+  </header>
+
+  <div class="intro">
+    <strong>Як працювати зі сторінкою.</strong> Спочатку прочитай ситуацію та сформулюй власну відповідь. Потім відкрий розбір. Звертай увагу не лише на висновок, а й на аргументацію: у реальній роботі Data Engineer має пояснити, чому обрав саме такий підхід.
+  </div>
+
+  <div class="section-head">
+    <h2>Розбір ситуацій</h2>
+    <span>Натисни на ситуацію, щоб побачити пояснення</span>
+  </div>
+
+  <details class="case">
+    <summary>
+      <span class="num">01</span>
+      <span class="question">У таблиці замовлень є рядки зі стовпцями <code>order_id</code>, <code>customer_id</code>, <code>amount</code>. До якого типу належать ці дані? Чому?<span class="hint">Підказка: зверни увагу на структуру записів</span></span>
+      <span class="chevron">⌄</span>
+    </summary>
+    <div class="answer">
+      <h3>Розбір</h3>
+      <p>Це <strong>структуровані дані</strong>. У них є чітко визначена схема: кожен рядок описує замовлення, а кожен стовпець має конкретне призначення.</p>
+      <table class="mini-table">
+        <thead><tr><th>order_id</th><th>customer_id</th><th>amount</th></tr></thead>
+        <tbody><tr><td>1042</td><td>87</td><td>2400.00</td></tr><tr><td>1043</td><td>91</td><td>850.00</td></tr></tbody>
+      </table>
+      <p>Наприклад, <code>order_id</code> зберігає ідентифікатор замовлення, <code>customer_id</code> — клієнта, а <code>amount</code> — суму. Для таких даних зазвичай можна заздалегідь визначити тип кожного поля та правила його заповнення.</p>
+      <div class="conclusion"><strong>Висновок:</strong> якщо дані організовані за визначеною схемою з рядками та стовпцями, це структуровані дані.</div>
+      <div class="why"><strong>Чому це важливо?</strong> Завдяки передбачуваній структурі такі дані зручно зберігати в реляційних базах даних і обробляти за допомогою SQL.</div>
+    </div>
+  </details>
+
+  <details class="case">
+    <summary>
+      <span class="num">02</span>
+      <span class="question">Платіжний сервіс повертає вкладений JSON, у якому є об'єкт платежу та масив транзакцій. Чому це не звичайна плоска таблиця?<span class="hint">Підказка: один об'єкт може містити кілька пов'язаних записів</span></span>
+      <span class="chevron">⌄</span>
+    </summary>
+    <div class="answer">
+      <h3>Розбір</h3>
+      <p>Тому що JSON може містити вкладені об'єкти та масиви. У цьому прикладі один платіж може включати кілька транзакцій, тобто структура має кілька рівнів вкладеності.</p>
+      <pre style="background:#f7f9fc;padding:16px;border-radius:12px;overflow:auto;font-size:13px;line-height:1.55"><code>{
+  "payment_id": "p-7781",
+  "order_id": 1042,
+  "status": "succeeded",
+  "transactions": [
+    {"transaction_id": "t-01", "amount": 1500},
+    {"transaction_id": "t-02", "amount": 900}
+  ]
+}</code></pre>
+      <p>У плоскій таблиці кожен рядок зазвичай містить значення в окремих стовпцях. Тут же поле <code>transactions</code> містить цілий масив із кількох елементів. Якщо перетворити таку структуру на таблицю, доведеться вирішити, як представити зв'язок «один платіж — багато транзакцій».</p>
+      <div class="conclusion"><strong>Висновок:</strong> це напівструктуровані дані. Вони мають певну організацію, але не обмежуються простою табличною схемою.</div>
+      <div class="why"><strong>Що зробив би Data Engineer?</strong> Розібрав би JSON, визначив структуру платежу й транзакцій та за потреби перетворив би вкладені елементи на окремі пов'язані таблиці.</div>
+    </div>
+  </details>
+
+  <details class="case">
+    <summary>
+      <span class="num">03</span>
+      <span class="question">Після повторного надсилання події один платіж двічі потрапив у звіт. Яку проблему потрібно вирішити в Pipeline?<span class="hint">Підказка: повторне отримання не повинно означати повторне врахування</span></span>
+      <span class="chevron">⌄</span>
+    </summary>
+    <div class="answer">
+      <h3>Розбір</h3>
+      <p>Це проблема <strong>дублікатів</strong>. Платіжний сервіс повторно надіслав ту саму подію, а Pipeline сприйняв її як новий платіж. Через це сума доходу у звіті стала завищеною.</p>
+      <p>Потрібно визначити унікальний ідентифікатор платежу, наприклад <code>payment_id</code>, і перевіряти, чи оброблявся він раніше. Якщо такий платіж уже є, повторну подію не можна вдруге додавати до підсумків.</p>
+      <div class="flow"><span>Отримати подію</span><b>→</b><span>Перевірити payment_id</span><b>→</b><span>Обробити один раз</span></div>
+      <div class="conclusion"><strong>Висновок:</strong> Pipeline має забезпечувати захист від повторного врахування тієї самої події — тобто ідемпотентну обробку.</div>
+      <div class="why"><strong>Важливий нюанс:</strong> повторне надсилання подій — нормальна ситуація в розподілених системах. Надійний Pipeline має бути готовим до повторів, а не розраховувати, що кожна подія надійде лише один раз.</div>
+    </div>
+  </details>
+
+  <details class="case">
+    <summary>
+      <span class="num">04</span>
+      <span class="question">Керівнику потрібен звіт за попередній день о 06:00. Чи є сенс обробляти кожну подію в реальному часі?<span class="hint">Підказка: коли саме бізнесу потрібен результат?</span></span>
+      <span class="chevron">⌄</span>
+    </summary>
+    <div class="answer">
+      <h3>Розбір</h3>
+      <p>У цій ситуації потокова обробка не є обов'язковою. Звіт потрібен один раз на день — до 06:00, тому можна накопичити дані за попередню добу й обробити їх одним пакетом за розкладом.</p>
+      <div class="flow"><span>Дані за день</span><b>→</b><span>Запуск о 05:00</span><b>→</b><span>Перевірки й обробка</span><b>→</b><span>Звіт о 06:00</span></div>
+      <p>Це <strong>Batch Processing</strong>. Він добре підходить для щоденних звітів, регулярних підсумків та історичних перерахунків.</p>
+      <div class="conclusion"><strong>Висновок:</strong> для цього завдання достатньо пакетної обробки. Обробляти кожну подію в реальному часі було б складніше, ніж вимагає бізнес-задача.</div>
+      <div class="why"><strong>Коли потрібен Streaming?</strong> Наприклад, коли після успішної оплати клієнт має майже одразу побачити статус «Оплачено». Тут очікування до наступного ранку неприйнятне.</div>
+    </div>
+  </details>
+
+  <details class="case">
+    <summary>
+      <span class="num">05</span>
+      <span class="question">Під час розпродажу аналітичний запит сповільнює оформлення замовлень. Чому може бути корисним розділити операційне та аналітичне навантаження?<span class="hint">Підказка: ці два типи запитів конкурують за ресурси</span></span>
+      <span class="chevron">⌄</span>
+    </summary>
+    <div class="answer">
+      <h3>Розбір</h3>
+      <p>Оформлення замовлень — це операційне навантаження <strong>OLTP</strong>. Воно складається з багатьох невеликих операцій: створити замовлення, записати оплату, оновити статус. Для них важлива швидка відповідь системи.</p>
+      <p>Аналітичний запит — це навантаження <strong>OLAP</strong>. Наприклад, підрахунок продажів за кілька років може читати велику кількість записів і споживати значні ресурси.</p>
+      <div class="flow"><span>Застосунок і замовлення</span><b>→</b><span>Операційна база · OLTP</span></div>
+      <div class="flow"><span>Аналітичні дані</span><b>→</b><span>Data Warehouse · OLAP</span></div>
+      <p>Якщо обидва типи навантаження виконуються в одній системі, важкий аналітичний запит може конкурувати з оформленням замовлень за процесор, пам'ять і ресурси диска.</p>
+      <div class="conclusion"><strong>Висновок:</strong> операційні та аналітичні задачі доцільно розділити. Застосунок працює з операційною базою, а звіти формуються на основі даних в аналітичному сховищі.</div>
+      <div class="why"><strong>Бізнес-результат:</strong> аналітика менше впливає на швидкість оформлення замовлень, а звітам можна надати середовище, оптимізоване для великих читань і підсумків.</div>
+    </div>
+  </details>
+
+  <details class="case">
+    <summary>
+      <span class="num">06</span>
+      <span class="question">Компанія хоче зберігати не лише замовлення, а й логи, зображення та початкові відповіді API. Який підхід до зберігання може підійти?<span class="hint">Підказка: не всі дані мають табличну структуру</span></span>
+      <span class="chevron">⌄</span>
+    </summary>
+    <div class="answer">
+      <h3>Розбір</h3>
+      <p>Для такого набору даних може підійти <strong>Data Lake</strong>. Він призначений для зберігання великих обсягів інформації в різних форматах, зокрема структурованої, напівструктурованої та неструктурованої.</p>
+      <p>Наприклад, у Data Lake можна зберігати:</p>
+      <ul>
+        <li>початкові відповіді API у форматі JSON;</li>
+        <li>логи роботи застосунків у текстових файлах;</li>
+        <li>зображення товарів та інші бінарні файли;</li>
+        <li>табличні дані у CSV або Parquet.</li>
+      </ul>
+      <p>Перевага в тому, що компанія може зберегти дані близькими до початкового вигляду, навіть якщо ще не визначила всі майбутні способи їх використання.</p>
+      <div class="conclusion"><strong>Висновок:</strong> Data Lake — доречний підхід, коли потрібно зберігати різні типи та формати даних, а не лише готові таблиці для звітів.</div>
+      <div class="why"><strong>Але є умова:</strong> Data Lake не повинен перетворюватися на хаотичну папку з файлами. Потрібні зрозуміла структура, метадані, правила доступу, контроль якості та життєвого циклу даних.</div>
+    </div>
+  </details>
+
+  <section class="takeaway">
+    <h2>Що варто запам'ятати</h2>
+    <div class="takeaway-grid">
+      <div class="takeaway-item"><strong>Структура даних</strong><span>Таблиця з визначеними рядками та стовпцями — структуровані дані.</span></div>
+      <div class="takeaway-item"><strong>Формат даних</strong><span>Вкладені об'єкти й масиви JSON — напівструктуровані дані.</span></div>
+      <div class="takeaway-item"><strong>Надійність Pipeline</strong><span>Повторна подія не повинна двічі змінювати результат.</span></div>
+      <div class="takeaway-item"><strong>Частота обробки</strong><span>Щоденний звіт — Batch; реакція майже одразу — Streaming.</span></div>
+      <div class="takeaway-item"><strong>Тип навантаження</strong><span>OLTP обслуговує операції застосунку, OLAP — аналітичні запити.</span></div>
+      <div class="takeaway-item"><strong>Зберігання</strong><span>Data Lake підходить для різних форматів і початкових даних.</span></div>
+    </div>
+  </section>
+
+  <div class="footer">Data Engineering Learning Path · Module 1</div>
+</main>
+</body>
+</html>
