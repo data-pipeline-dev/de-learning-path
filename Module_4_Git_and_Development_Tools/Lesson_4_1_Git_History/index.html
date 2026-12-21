@@ -21,7 +21,7 @@ input{accent-color:var(--green);margin-top:5px}.feedback{display:none;margin-top
 .code{background:#202a27;color:#e5eee8;border-radius:10px;padding:14px 16px;font:14px/1.65 Consolas,monospace;overflow:auto;margin:12px 0;white-space:pre}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0}.btn{border:0;border-radius:10px;padding:12px 18px;font-weight:700;font-size:15px;cursor:pointer}.primary{background:var(--green-dark);color:#fff}.secondary{background:#e4eae6;color:var(--ink)}.btn:hover{filter:brightness(.96)}
 .result{display:none;background:#fff;border:1px solid var(--line);border-radius:15px;padding:22px;margin-top:18px}.result.show{display:block}.score{font-size:34px;font-weight:800;color:var(--green-dark)}.progress{height:9px;background:#e7ece9;border-radius:10px;overflow:hidden;margin:12px 0}.bar{height:100%;width:0;background:var(--green);transition:width .3s}
-.note{border-left:4px solid #86a391;background:#edf3ef;padding:13px 16px;border-radius:0 10px 10px 0;margin:18px 0}.footer{color:var(--muted);font-size:13px;text-align:center;margin-top:38px}
+.note{border-left:4px solid #86a391;background:#edf3ef;padding:13px 16px;border-radius:0 10px 10px 0;margin:18px 0}.student-box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin:18px 0}.student-box label{display:block;font-weight:700;margin-bottom:7px}.student-box input{display:block;width:100%;max-width:440px;margin:0;padding:11px 12px;border:1px solid #cbd7d0;border-radius:8px;font:inherit}.student-box small{display:block;color:var(--muted);margin-top:6px}.submit-status{margin-top:12px;font-size:14px}.submit-status.error{color:var(--red)}.submit-status.ok{color:var(--green-dark)}.footer{color:var(--muted);font-size:13px;text-align:center;margin-top:38px}
 @media(max-width:680px){.intro{grid-template-columns:1fr}.task{padding:17px}header{padding-top:36px}}
 </style>
 </head>
@@ -34,7 +34,7 @@ input{accent-color:var(--green);margin-top:5px}.feedback{display:none;margin-top
 <div class="pill"><b>Перевірка</b><span>Миттєві пояснення після відповіді</span></div>
 </div>
 <div class="note"><b>Як працювати.</b> Обери один варіант у кожному завданні. Після вибору побачиш пояснення. Наприкінці натисни «Перевірити результат», щоб отримати загальний бал.</div>
-<h2 class="section-title">Практичні ситуації</h2>
+<div class="student-box"><label for="studentName">Ім’я та прізвище</label><input id="studentName" name="student_name" type="text" autocomplete="name" maxlength="100" required placeholder="Наприклад, Іван Петренко"><small>Ім’я буде збережено разом із результатом, відповідями та назвою уроку в таблиці викладача.</small></div>\n<h2 class="section-title">Практичні ситуації</h2>
 <form id="quiz">
 <section class="task" data-answer="b" data-explain="git add переносить вибрані зміни з Working Directory до Staging Area. Коміт створюється окремою командою git commit.">
 <div class="task-top"><span class="number">01</span><span class="tag">Основи Git</span></div><h2>Ти змінив файл transform.py. Що станеться після git add transform.py?</h2>
@@ -109,16 +109,86 @@ input{accent-color:var(--green);margin-top:5px}.feedback{display:none;margin-top
 <label class="option"><input type="radio" name="q10" value="c"> <span>git add .</span></label>
 </div><div class="feedback"></div></section>
 <div class="actions"><button class="btn primary" type="button" id="check">Перевірити результат</button><button class="btn secondary" type="reset" id="reset">Почати спочатку</button></div>
-<div class="result" id="result" aria-live="polite"><div class="tag">Твій результат</div><div class="score" id="score"></div><div class="progress"><div class="bar" id="bar"></div></div><p id="summary"></p><p class="muted" id="advice"></p></div>
+<div class="result" id="result" aria-live="polite"><div class="tag">Твій результат</div><div class="score" id="score"></div><div class="progress"><div class="bar" id="bar"></div></div><p id="summary"></p><p class="muted" id="advice"></p><button class="btn primary" type="button" id="submitResult" disabled>Надіслати результат викладачу</button><div class="submit-status" id="submitStatus" role="status" aria-live="polite"></div></div>
 </form>
 <div class="note"><b>Після практики.</b> Повернись у PyCharm Terminal і повтори повний цикл на своєму навчальному проєкті: <code>git status</code> → <code>git diff</code> → <code>git add</code> → <code>git diff --staged</code> → <code>git commit</code> → <code>git log --oneline</code>.</div>
 <div class="footer">Data Engineering Mentor · Практичні матеріали до модуля 4</div>
 </main>
 <script>
 const tasks=[...document.querySelectorAll('.task')];
+const studentName=document.getElementById('studentName');
+const submitButton=document.getElementById('submitResult');
+let lastResult=null;
 tasks.forEach(task=>{task.querySelectorAll('input').forEach(input=>input.addEventListener('change',()=>{const box=task.querySelector('.feedback');const ok=input.value===task.dataset.answer;box.className='feedback show '+(ok?'good':'bad');box.textContent=(ok?'Правильно. ':'Не зовсім. ')+task.dataset.explain;}));});
-document.getElementById('check').addEventListener('click',()=>{let answered=0,correct=0;tasks.forEach(task=>{const chosen=task.querySelector('input:checked');if(chosen){answered++;if(chosen.value===task.dataset.answer)correct++;}});const result=document.getElementById('result');result.classList.add('show');document.getElementById('score').textContent=correct+' / '+tasks.length+' правильних';document.getElementById('bar').style.width=(correct/tasks.length*100)+'%';document.getElementById('summary').textContent='Відповіді надано: '+answered+' із '+tasks.length+'.';document.getElementById('advice').textContent=answered<tasks.length?'Заповни пропущені завдання та перевір результат ще раз.':correct===tasks.length?'Чудово! Ти впевнено орієнтуєшся в основному циклі роботи з Git.':'Переглянь пояснення до помилок і повтори відповідні частини уроку.';result.scrollIntoView({behavior:'smooth',block:'center'});});
-document.getElementById('reset').addEventListener('click',()=>{tasks.forEach(task=>{const box=task.querySelector('.feedback');box.className='feedback';box.textContent='';});document.getElementById('result').classList.remove('show');document.getElementById('bar').style.width='0';});
+document.getElementById('check').addEventListener('click',()=>{
+  let answered=0,correct=0;
+  tasks.forEach(task=>{const chosen=task.querySelector('input:checked');if(chosen){answered++;if(chosen.value===task.dataset.answer)correct++;}});
+  const result=document.getElementById('result');
+  result.classList.add('show');
+  document.getElementById('score').textContent=correct+' / '+tasks.length+' правильних';
+  document.getElementById('bar').style.width=(correct/tasks.length*100)+'%';
+  document.getElementById('summary').textContent='Відповіді надано: '+answered+' із '+tasks.length+'.';
+  document.getElementById('advice').textContent=answered<tasks.length?'Заповни всі завдання, щоб надіслати завершений результат.':correct===tasks.length?'Чудово! Ти впевнено орієнтуєшся в основному циклі роботи з Git.':'Переглянь пояснення до помилок і повтори відповідні частини уроку.';
+  lastResult={answered,correct};
+  submitButton.disabled=answered!==tasks.length;
+  document.getElementById('submitStatus').textContent=answered===tasks.length?'Тепер введи ім’я та прізвище й надішли результат викладачу.':'Для відправлення потрібно відповісти на всі 10 запитань.';
+  result.scrollIntoView({behavior:'smooth',block:'center'});
+});
+submitButton.addEventListener('click',()=>{
+  const name=studentName.value.trim();
+  const status=document.getElementById('submitStatus');
+  if(!name){status.className='submit-status error';status.textContent='Вкажи ім’я та прізвище.';studentName.focus();return;}
+  if(!lastResult||lastResult.answered!==tasks.length){status.className='submit-status error';status.textContent='Спочатку дай відповіді на всі запитання та перевір результат.';return;}
+  const answers={};
+  tasks.forEach((task,index)=>{
+    const chosen=task.querySelector('input:checked');
+    answers['q'+(index+1)]={answer:chosen?chosen.value:null,correct:chosen?chosen.value===task.dataset.answer:false};
+  });
+  const frame=document.createElement('iframe');
+  frame.name='quizSubmissionFrame';
+  frame.style.display='none';
+  frame.title='Відправлення результату';
+  document.body.appendChild(frame);
+  const postForm=document.createElement('form');
+  postForm.method='POST';
+  postForm.action='https://script.google.com/macros/s/AKfycbyQHXbQHBKKQXZNDZhzJaixdNdlrvDYSStV-n3V3-z6GK7TKiqXGAOmAiQJ4uOY8iwX/exec';
+  postForm.target=frame.name;
+  postForm.style.display='none';
+  const payload={
+    student_name:name,
+    lesson_id:'4.1',
+    score:String(lastResult.correct),
+    total_questions:String(tasks.length),
+    answers:JSON.stringify(answers),
+    website:''
+  };
+  Object.entries(payload).forEach(([key,value])=>{
+    const field=document.createElement('input');
+    field.type='hidden';field.name=key;field.value=value;postForm.appendChild(field);
+  });
+  document.body.appendChild(postForm);
+  submitButton.disabled=true;
+  status.className='submit-status';
+  status.textContent='Надсилаємо результат…';
+  let handled=false;
+  frame.addEventListener('load',()=>{
+    if(handled)return;
+    handled=true;
+    status.className='submit-status ok';
+    status.textContent='Запит надіслано. Через обмеження браузера ми не можемо прочитати відповідь Google напряму — перевір, будь ласка, чи з’явився новий рядок у таблиці. Якщо запису немає, перевір доступ Web App і назву аркуша Results.';
+    submitButton.disabled=false;
+  });
+  postForm.submit();
+});
+document.getElementById('reset').addEventListener('click',()=>{
+  tasks.forEach(task=>{const box=task.querySelector('.feedback');box.className='feedback';box.textContent='';});
+  document.getElementById('result').classList.remove('show');
+  document.getElementById('bar').style.width='0';
+  document.getElementById('submitStatus').textContent='';
+  document.getElementById('submitStatus').className='submit-status';
+  submitButton.disabled=true;
+  lastResult=null;
+});
 </script>
 </body>
 </html>
