@@ -166,7 +166,7 @@ function reply_(data) {
   const safe = JSON.stringify(data).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026");
   const html = '<!doctype html><html><head><meta charset="utf-8"></head><body><script>' +
     'window.parent.postMessage({type:"dem-ai-grade",payload:' + safe + '},"' + PARENT_ORIGIN + '");' +
-    '<\\/script></body></html>';
+    '<\/script></body></html>';
   return HtmlService.createHtmlOutput(html)
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
