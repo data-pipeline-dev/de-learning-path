@@ -38,7 +38,8 @@ function processSubmission_(p) {
   if (!name) throw new Error("Не вказано ім’я студента.");
   if (!/^4\.[1-8]$/.test(lesson)) throw new Error("Невідомий номер уроку.");
 
-  enforceUsageLimit_(name, lesson);\n  const textItems = Array.isArray(p.text_items) ? p.text_items.slice(0, 8) : [];
+  enforceUsageLimit_(name, lesson);
+  const textItems = Array.isArray(p.text_items) ? p.text_items.slice(0, 8) : [];
   textItems.forEach(function(item) {
     item.answer = String(item.answer || "").slice(0, 2500);
     item.question = String(item.question || "").slice(0, 600);
@@ -84,7 +85,20 @@ function processSubmission_(p) {
   };
 }
 
-function enforceUsageLimit_(name, lesson) {\n  const lock = LockService.getScriptLock();\n  lock.waitLock(5000);\n  try {\n    const props = PropertiesService.getScriptProperties();\n    const day = Utilities.formatDate(new Date(), "Etc/UTC", "yyyy-MM-dd");\n    const countKey = "AI_CALLS_" + day;\n    const count = Number(props.getProperty(countKey) || 0);\n    if (count >= 100) throw new Error("Денний ліміт AI-перевірок вичерпано. Спробуй пізніше.");\n    const cache = CacheService.getScriptCache();\n    const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, name.toLowerCase() + "|" + lesson);\n    const key = "student_" + Utilities.base64EncodeWebSafe(digest);\n    if (cache.get(key)) throw new Error("Цю роботу щойно надіслано. Зачекай хвилину перед повторною спробою.");\n    cache.put(key, "1", 60);\n    props.setProperty(countKey, String(count + 1));\n  } finally {\n    lock.releaseLock();\n  }\n}\n\nfunction gradeTextAnswers_(items) {
+function enforceUsageLimit_(name, lesson) {
+  const lock = LockService.getScriptLock();\n  lock.waitLock(5000);
+  try {\n    const props = PropertiesService.getScriptProperties();
+    const day = Utilities.formatDate(new Date(), "Etc/UTC", "yyyy-MM-dd");
+    const countKey = "AI_CALLS_" + day;\n    const count = Number(props.getProperty(countKey) || 0);
+    if (count >= 100) throw new Error("Денний ліміт AI-перевірок вичерпано. Спробуй пізніше.");\n    const cache = CacheService.getScriptCache();
+    const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, name.toLowerCase() + "|" + lesson);\n    const key = "student_" + Utilities.base64EncodeWebSafe(digest);
+    if (cache.get(key)) throw new Error("Цю роботу щойно надіслано. Зачекай хвилину перед повторною спробою.");\n    cache.put(key, "1", 60);
+    props.setProperty(countKey, String(count + 1));\n  } finally {
+    lock.releaseLock();
+  }
+}
+
+function gradeTextAnswers_(items) {
   const apiKey = PropertiesService.getScriptProperties().getProperty("OPENAI_API_KEY");
   if (!apiKey) throw new Error("Не налаштовано OPENAI_API_KEY у Script properties.");
 
