@@ -86,14 +86,21 @@ function processSubmission_(p) {
 }
 
 function enforceUsageLimit_(name, lesson) {
-  const lock = LockService.getScriptLock();\n  lock.waitLock(5000);
-  try {\n    const props = PropertiesService.getScriptProperties();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(5000);
+  try {
+    const props = PropertiesService.getScriptProperties();
     const day = Utilities.formatDate(new Date(), "Etc/UTC", "yyyy-MM-dd");
-    const countKey = "AI_CALLS_" + day;\n    const count = Number(props.getProperty(countKey) || 0);
-    if (count >= 100) throw new Error("Денний ліміт AI-перевірок вичерпано. Спробуй пізніше.");\n    const cache = CacheService.getScriptCache();
-    const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, name.toLowerCase() + "|" + lesson);\n    const key = "student_" + Utilities.base64EncodeWebSafe(digest);
-    if (cache.get(key)) throw new Error("Цю роботу щойно надіслано. Зачекай хвилину перед повторною спробою.");\n    cache.put(key, "1", 60);
-    props.setProperty(countKey, String(count + 1));\n  } finally {
+    const countKey = "AI_CALLS_" + day;
+    const count = Number(props.getProperty(countKey) || 0);
+    if (count >= 100) throw new Error("Денний ліміт AI-перевірок вичерпано. Спробуй пізніше.");
+    const cache = CacheService.getScriptCache();
+    const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, name.toLowerCase() + "|" + lesson);
+    const key = "student_" + Utilities.base64EncodeWebSafe(digest);
+    if (cache.get(key)) throw new Error("Цю роботу щойно надіслано. Зачекай хвилину перед повторною спробою.");
+    cache.put(key, "1", 60);
+    props.setProperty(countKey, String(count + 1));
+  } finally {
     lock.releaseLock();
   }
 }
