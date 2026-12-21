@@ -3,194 +3,273 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Практика 4.1 — Як Git зберігає історію проєкту</title>
+<title>Практика 4.1 — Git: місія з порятунку проєкту</title>
 <style>
-:root{--bg:#f3f5f4;--paper:#fff;--ink:#202927;--muted:#65716d;--green:#547b68;--green-dark:#315744;--line:#dce4df;--soft:#eaf1ec;--red:#a94d48;--red-soft:#faeeee;--gold:#9a7130}
+:root{--bg:#f1f4f2;--paper:#fff;--ink:#202a26;--muted:#68766f;--line:#dbe4de;--green:#315b45;--sage:#eaf1ec;--dark:#202a26;--amber:#fff4df;--red:#9d4545}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,Segoe UI,Arial,sans-serif}
-header{background:#202a27;color:#fff;padding:48px 22px 42px;border-bottom:5px solid #72947f}
-.hero{max-width:980px;margin:auto}.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:12px;color:#b8cbbf;font-weight:700}
-h1{font-size:clamp(30px,5vw,46px);line-height:1.12;margin:12px 0}.hero p{max-width:700px;color:#d5dfd9;margin:0;font-size:17px}
-main{max-width:980px;margin:28px auto;padding:0 18px 60px}.intro{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:26px}
-.pill{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px}.pill b{display:block;color:var(--green-dark);font-size:13px}.pill span{font-size:14px;color:var(--muted)}
-.section-title{margin:32px 0 14px;font-size:23px}.task{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:22px;margin:14px 0;box-shadow:0 3px 12px #1a342008}
-.task-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}.number{background:var(--soft);color:var(--green-dark);font-weight:800;border-radius:8px;padding:3px 10px}.tag{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
-h2{font-size:19px;margin:0 0 8px}p{margin:8px 0}.muted{color:var(--muted)}.options{display:grid;gap:8px;margin-top:14px}
-label.option{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:11px 13px;cursor:pointer;transition:.15s}
-label.option:hover{border-color:#91ad9b;background:#f8fbf9}label.option:has(input:checked){border-color:var(--green);background:var(--soft)}
-input{accent-color:var(--green);margin-top:5px}.feedback{display:none;margin-top:12px;border-radius:9px;padding:11px 13px;font-size:14px}.feedback.show{display:block}.feedback.good{background:var(--soft);color:var(--green-dark)}.feedback.bad{background:var(--red-soft);color:var(--red)}
-.code{background:#202a27;color:#e5eee8;border-radius:10px;padding:14px 16px;font:14px/1.65 Consolas,monospace;overflow:auto;margin:12px 0;white-space:pre}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0}.btn{border:0;border-radius:10px;padding:12px 18px;font-weight:700;font-size:15px;cursor:pointer}.primary{background:var(--green-dark);color:#fff}.secondary{background:#e4eae6;color:var(--ink)}.btn:hover{filter:brightness(.96)}
-.result{display:none;background:#fff;border:1px solid var(--line);border-radius:15px;padding:22px;margin-top:18px}.result.show{display:block}.score{font-size:34px;font-weight:800;color:var(--green-dark)}.progress{height:9px;background:#e7ece9;border-radius:10px;overflow:hidden;margin:12px 0}.bar{height:100%;width:0;background:var(--green);transition:width .3s}
-.note{border-left:4px solid #86a391;background:#edf3ef;padding:13px 16px;border-radius:0 10px 10px 0;margin:18px 0}.student-box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin:18px 0}.student-box label{display:block;font-weight:700;margin-bottom:7px}.student-box input{display:block;width:100%;max-width:440px;margin:0;padding:11px 12px;border:1px solid #cbd7d0;border-radius:8px;font:inherit}.student-box small{display:block;color:var(--muted);margin-top:6px}.submit-status{margin-top:12px;font-size:14px}.submit-status.error{color:var(--red)}.submit-status.ok{color:var(--green-dark)}.footer{color:var(--muted);font-size:13px;text-align:center;margin-top:38px}
-@media(max-width:680px){.intro{grid-template-columns:1fr}.task{padding:17px}header{padding-top:36px}}
+header{background:var(--dark);color:#fff;padding:46px 20px 40px;border-bottom:5px solid #789681}.hero,main{max-width:980px;margin:auto}.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#b9cbbf;font-weight:700}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.12;margin:12px 0}.hero p{max-width:760px;color:#d8e2dc;font-size:17px;margin:0}
+main{padding:24px 18px 60px}.brief{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}.brief div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}.brief b{display:block;color:var(--green);font-size:13px}.brief span{font-size:14px;color:var(--muted)}
+.notice{padding:15px 17px;border-radius:11px;background:#e9f0eb;border-left:4px solid #789681;margin:18px 0 22px}.student{background:#fff;border:1px solid var(--line);border-radius:13px;padding:17px;margin:20px 0}.student label{font-weight:700;display:block;margin-bottom:7px}.student input{max-width:450px;width:100%}
+input[type=text],textarea,select{width:100%;border:1px solid #cbd7cf;border-radius:9px;padding:11px 12px;font:inherit;color:var(--ink);background:#fff}textarea{min-height:88px;resize:vertical}
+.section{font-size:23px;margin:30px 0 10px}.mission{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:21px;margin:14px 0;box-shadow:0 3px 12px #1a342008}
+.top{display:flex;gap:10px;align-items:center;margin-bottom:8px}.num{background:var(--sage);color:var(--green);font-weight:800;border-radius:8px;padding:3px 10px}.kind{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+h2{font-size:19px;line-height:1.35;margin:0 0 8px}.muted{color:var(--muted)}.scenario{background:#f5f7f5;border:1px solid var(--line);border-radius:10px;padding:13px 15px;margin:12px 0}.terminal{background:#1d2723;color:#e4eee7;border-radius:10px;padding:15px;font:14px/1.7 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}.terminal .dim{color:#9eb4a5}
+.choices{display:grid;gap:8px;margin:12px 0}.choice{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}.choice:has(input:checked){border-color:#789681;background:#f0f5f1}.choice input{accent-color:var(--green);margin-top:5px}
+.field-label{display:block;font-weight:700;font-size:14px;margin:13px 0 6px}.hint{font-size:13px;color:var(--muted);margin-top:5px}
+.simulator{background:#f7f9f7;border:1px solid var(--line);border-radius:12px;padding:15px;margin-top:12px}.simrow{display:grid;grid-template-columns:1fr auto;gap:9px}.simrow select{min-width:0}.simout{min-height:64px;margin-top:10px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0}.btn{border:0;border-radius:10px;padding:12px 18px;font-size:15px;font-weight:700;cursor:pointer}.primary{background:var(--green);color:#fff}.secondary{background:#e3eae5;color:var(--ink)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.result{display:none;background:#fff;border:1px solid var(--line);border-radius:15px;padding:22px;margin-top:20px}.result.show{display:block}.score{font-size:34px;font-weight:800;color:var(--green)}.barbg{height:9px;background:#e6ece8;border-radius:10px;overflow:hidden;margin:12px 0}.bar{height:100%;width:0;background:#62866e;transition:width .3s}
+.review{display:none;margin-top:22px}.review.show{display:block}.review-item{border-top:1px solid var(--line);padding:13px 0}.review-item b{display:block}.review-item .your{color:var(--muted);font-size:14px}.review-item .correct{color:var(--green);font-size:14px;margin-top:5px}.review-item .explain{font-size:14px;margin-top:4px}
+.status{font-size:14px;margin-top:10px}.status.error{color:var(--red)}.footer{text-align:center;color:var(--muted);font-size:13px;margin-top:35px}
+@media(max-width:680px){.brief{grid-template-columns:1fr}.mission{padding:16px}.simrow{grid-template-columns:1fr}.simrow button{width:100%}header{padding-top:35px}}
 </style>
 </head>
 <body>
-<header><div class="hero"><div class="eyebrow">Data Engineering Mentor · Модуль 4 · Урок 4.1</div><h1>Як Git зберігає історію проєкту</h1><p>Інтерактивна практика: перевір, чи розумієш три зони Git, умієш читати diff і можеш визначити, що саме потрапить до наступного коміту.</p></div></header>
+<header><div class="hero"><div class="eyebrow">Data Engineering Mentor · Модуль 4 · Урок 4.1</div><h1>Місія: врятувати історію проєкту</h1><p>Ти — інженер даних у команді. У репозиторії накопичилися зміни, хтось випадково підготував зайвий файл, а перед комітом потрібно перевірити історію. Розв'яжи робочі ситуації, а не просто вгадай визначення.</p></div></header>
 <main>
-<div class="intro">
-<div class="pill"><b>Формат</b><span>10 практичних запитань</span></div>
-<div class="pill"><b>Що знадобиться</b><span>Матеріал уроку 4.1 та базові команди Git</span></div>
-<div class="pill"><b>Перевірка</b><span>Миттєві пояснення після відповіді</span></div>
+<div class="brief">
+<div><b>Формат</b><span>Сценарії, власні команди та симулятор термінала</span></div>
+<div><b>Твоя роль</b><span>Data Engineer у команді розробки</span></div>
+<div><b>Правило</b><span>Розбір і оцінка відкриються лише після надсилання</span></div>
 </div>
-<div class="note"><b>Як працювати.</b> Обери один варіант у кожному завданні. Після вибору побачиш пояснення. Наприкінці натисни «Перевірити результат», щоб отримати загальний бал.</div>
-<div class="student-box"><label for="studentName">Ім’я та прізвище</label><input id="studentName" name="student_name" type="text" autocomplete="name" maxlength="100" required placeholder="Наприклад, Іван Петренко"><small>Ім’я буде збережено разом із результатом, відповідями та назвою уроку в таблиці викладача.</small></div>\n<h2 class="section-title">Практичні ситуації</h2>
-<form id="quiz">
-<section class="task" data-answer="b" data-explain="git add переносить вибрані зміни з Working Directory до Staging Area. Коміт створюється окремою командою git commit.">
-<div class="task-top"><span class="number">01</span><span class="tag">Основи Git</span></div><h2>Ти змінив файл transform.py. Що станеться після git add transform.py?</h2>
-<div class="options">
-<label class="option"><input type="radio" name="q1" value="a"> <span>Git одразу створить новий коміт.</span></label>
-<label class="option"><input type="radio" name="q1" value="b"> <span>Зміни цього файлу потраплять до Staging Area.</span></label>
-<label class="option"><input type="radio" name="q1" value="c"> <span>Файл автоматично завантажиться на GitHub.</span></label>
-</div><div class="feedback"></div></section>
-<section class="task" data-answer="c" data-explain="git diff показує unstaged-зміни, а git diff --staged — зміни, які вже підготовлені до коміту.">
-<div class="task-top"><span class="number">02</span><span class="tag">Аналіз змін</span></div><h2>Ти виконав git add report.py. Якою командою переглянути саме підготовлені зміни?</h2>
-<div class="options">
-<label class="option"><input type="radio" name="q2" value="a"> <span>git log --oneline</span></label>
-<label class="option"><input type="radio" name="q2" value="b"> <span>git status --short</span></label>
-<label class="option"><input type="radio" name="q2" value="c"> <span>git diff --staged</span></label>
-</div><div class="feedback"></div></section>
-<section class="task" data-answer="a" data-explain="Untracked означає, що Git бачить новий файл, але він ще не перебуває під відстеженням. Після git add файл буде підготовлений до першого коміту.">
-<div class="task-top"><span class="number">03</span><span class="tag">Стан файлів</span></div><h2>У git status з'явився файл data_check.py у секції Untracked files. Що це означає?</h2>
-<div class="options">
-<label class="option"><input type="radio" name="q3" value="a"> <span>Це новий файл, який Git ще не відстежує.</span></label>
-<label class="option"><input type="radio" name="q3" value="b"> <span>Файл уже є в останньому коміті, але його змінили.</span></label>
-<label class="option"><input type="radio" name="q3" value="c"> <span>Файл уже завантажений на GitHub, але не синхронізований.</span></label>
-</div><div class="feedback"></div></section>
-<section class="task" data-answer="b" data-explain="Коміт включає підготовлений стан файлу на момент git add. Якщо після git add внести нові зміни, їх потрібно окремо додати до Staging Area.">
-<div class="task-top"><span class="number">04</span><span class="tag">Сценарій</span></div><h2>Ти зробив git add orders.py, потім ще раз відредагував orders.py і виконав git commit. Що потрапить до коміту?</h2>
-<div class="options">
-<label class="option"><input type="radio" name="q4" value="a"> <span>Усі зміни, включно з тими, що зроблені після git add.</span></label>
-<label class="option"><input type="radio" name="q4" value="b"> <span>Лише стан, який був підготовлений командою git add.</span></label>
-<label class="option"><input type="radio" name="q4" value="c"> <span>Жодні зміни — Git забороняє редагувати staged-файл.</span></label>
-</div><div class="feedback"></div></section>
-<section class="task" data-answer="c" data-explain="HEAD вказує на поточний коміт у гілці. Тому git show HEAD показує інформацію про цей коміт і його зміни.">
-<div class="task-top"><span class="number">05</span><span class="tag">Історія</span></div><h2>Що означає HEAD у команді git show HEAD?</h2>
-<div class="options">
-<label class="option"><input type="radio" name="q5" value="a"> <span>Назву головної папки проєкту.</span></label>
-<label class="option"><input type="radio" name="q5" value="b"> <span>Вказівку на віддалений репозиторій GitHub.</span></label>
-<label class="option"><input type="radio" name="q5" value="c"> <span>Посилання на поточний коміт, на якому перебуває гілка.</span></label>
-</div><div class="feedback"></div></section>
-<section class="task" data-answer="a" data-explain="Знак + позначає додані рядки, а - — видалені. Контекстні рядки можуть відображатися без цих позначок.">
-<div class="task-top"><span class="number">06</span><span class="tag">Читання diff</span></div><h2>У фрагменті git diff бачиш такий результат. Що відбулося?</h2>
-<div class="code">- status = "new"
-+ status = "processed"</div>
-<div class="options">
-<label class="option"><input type="radio" name="q6" value="a"> <span>Рядок зі значенням new видалено, а замість нього додано processed.</span></label>
-<label class="option"><input type="radio" name="q6" value="b"> <span>Git додав обидва рядки до файлу.</span></label>
-<label class="option"><input type="radio" name="q6" value="c"> <span>Файл було видалено з репозиторію.</span></label>
-</div><div class="feedback"></div></section>
-<section class="task" data-answer="b" data-explain="git restore --staged прибирає зміни з Staging Area, але залишає редагування у робочій директорії. Команда не видаляє сам файл і не стирає його локальний вміст.">
-<div class="task-top"><span class="number">07</span><span class="tag">Виправлення помилки</span></div><h2>Ти випадково додав до Staging Area файл debug.log. Коміт ще не створено. Як прибрати його зі staging, не видаляючи файл?</h2>
-<div class="options">
-<label class="option"><input type="radio" name="q7" value="a"> <span>git delete debug.log</span></label>
-<label class="option"><input type="radio" name="q7" value="b"> <span>git restore --staged debug.log</span></label>
-<label class="option"><input type="radio" name="q7" value="c"> <span>git commit --remove debug.log</span></label>
-</div><div class="feedback"></div></section>
-<section class="task" data-answer="c" data-explain="git status показує поточний стан робочої директорії та Staging Area. Це найкраща перша перевірка, якщо не впевнений, що саме підготовлено до коміту.">
-<div class="task-top"><span class="number">08</span><span class="tag">Робочий процес</span></div><h2>У проєкті змінилося п'ять файлів, але ти хочеш закомітити лише один. З чого почати перевірку?</h2>
-<div class="options">
-<label class="option"><input type="radio" name="q8" value="a"> <span>git push</span></label>
-<label class="option"><input type="radio" name="q8" value="b"> <span>git log --oneline</span></label>
-<label class="option"><input type="radio" name="q8" value="c"> <span>git status</span></label>
-</div><div class="feedback"></div></section>
-<section class="task" data-answer="a" data-explain="Один коміт має представляти одну завершену логічну зміну. Так історію легше читати, перевіряти й за потреби аналізувати.">
-<div class="task-top"><span class="number">09</span><span class="tag">Якість історії</span></div><h2>Ти одночасно додав перевірку вхідних даних і змінив формат логування. Як краще організувати історію?</h2>
-<div class="options">
-<label class="option"><input type="radio" name="q9" value="a"> <span>За можливості зробити два окремі логічні коміти.</span></label>
-<label class="option"><input type="radio" name="q9" value="b"> <span>Завжди об'єднувати всі зміни дня в один коміт.</span></label>
-<label class="option"><input type="radio" name="q9" value="c"> <span>Створити коміт без повідомлення.</span></label>
-</div><div class="feedback"></div></section>
-<section class="task" data-answer="b" data-explain="git log --oneline показує коротку історію: скорочений hash і повідомлення кожного коміту. Для деталей конкретного коміту можна використати git show.">
-<div class="task-top"><span class="number">10</span><span class="tag">Практика</span></div><h2>Потрібно швидко переглянути список комітів у поточній гілці. Яку команду використаєш?</h2>
-<div class="options">
-<label class="option"><input type="radio" name="q10" value="a"> <span>git diff --staged</span></label>
-<label class="option"><input type="radio" name="q10" value="b"> <span>git log --oneline</span></label>
-<label class="option"><input type="radio" name="q10" value="c"> <span>git add .</span></label>
-</div><div class="feedback"></div></section>
-<div class="actions"><button class="btn primary" type="button" id="check">Перевірити результат</button><button class="btn secondary" type="reset" id="reset">Почати спочатку</button></div>
-<div class="result" id="result" aria-live="polite"><div class="tag">Твій результат</div><div class="score" id="score"></div><div class="progress"><div class="bar" id="bar"></div></div><p id="summary"></p><p class="muted" id="advice"></p><button class="btn primary" type="button" id="submitResult" disabled>Надіслати результат викладачу</button><div class="submit-status" id="submitStatus" role="status" aria-live="polite"></div></div>
-</form>
-<div class="note"><b>Після практики.</b> Повернись у PyCharm Terminal і повтори повний цикл на своєму навчальному проєкті: <code>git status</code> → <code>git diff</code> → <code>git add</code> → <code>git diff --staged</code> → <code>git commit</code> → <code>git log --oneline</code>.</div>
-<div class="footer">Data Engineering Mentor · Практичні матеріали до модуля 4</div>
+<div class="notice"><b>Як проходити місію.</b> Уважно читай контекст, вводь команди самостійно та приймай рішення. До надсилання результату ти не побачиш оцінку, правильні відповіді чи пояснення. Після надсилання відкриється детальний розбір.</div>
+<div class="student"><label for="studentName">Ім’я та прізвище</label><input id="studentName" type="text" maxlength="100" autocomplete="name" placeholder="Наприклад, Іван Петренко"><div class="hint">Це ім’я буде записано в таблицю разом із результатом виконання уроку.</div></div>
+
+<h2 class="section">Місія 1. Розбери стан репозиторію</h2>
+<section class="mission" data-id="m1">
+<div class="top"><span class="num">01</span><span class="kind">Аналіз ситуації · кілька відповідей</span></div>
+<h2>Ранковий статус команди</h2>
+<p>Ти запускаєш <code>git status</code> і бачиш:</p>
+<div class="terminal">Changes not staged for commit:
+  modified:   src/transform.py
+
+Untracked files:
+  logs/debug.log
+  src/quality_check.py</div>
+<p>Тобі потрібно додати до майбутнього коміту лише новий скрипт <code>src/quality_check.py</code>. Які твердження правильні? Обери всі відповідні.</p>
+<div class="choices">
+<label class="choice"><input type="checkbox" name="m1" value="a"> <span><code>src/transform.py</code> уже змінений, але ці зміни ще не підготовлені до коміту.</span></label>
+<label class="choice"><input type="checkbox" name="m1" value="b"> <span><code>logs/debug.log</code> уже входить до останнього коміту.</span></label>
+<label class="choice"><input type="checkbox" name="m1" value="c"> <span>Можна підготувати лише <code>src/quality_check.py</code>, не додаючи інші файли.</span></label>
+<label class="choice"><input type="checkbox" name="m1" value="d"> <span>Команда <code>git add .</code> у цій ситуації точно додасть тільки потрібний скрипт.</span></label>
+</div>
+</section>
+
+<h2 class="section">Місія 2. Підготуй потрібний файл</h2>
+<section class="mission" data-id="m2">
+<div class="top"><span class="num">02</span><span class="kind">Самостійна відповідь · команда Git</span></div>
+<h2>Не зачепи чужі зміни</h2>
+<p>У робочій директорії є три файли зі змінами. Для поточного завдання потрібно підготувати лише файл <code>src/order_summary.py</code>.</p>
+<label class="field-label" for="a2">Введи команду, яка додасть до Staging Area тільки цей файл.</label>
+<input id="a2" type="text" autocomplete="off" placeholder="Введи команду Git">
+<div class="hint">Введи повну команду, включно з назвою файлу.</div>
+</section>
+
+<h2 class="section">Місія 3. Прочитай diff як детектив</h2>
+<section class="mission" data-id="m3">
+<div class="top"><span class="num">03</span><span class="kind">Інтерпретація · власними словами</span></div>
+<h2>Що змінилося в логіці обробки?</h2>
+<div class="terminal">- status = "new"
+- retry_count = 0
++ status = "validated"
++ retry_count = 1</div>
+<p>Тімлід просить коротко пояснити, що показує цей фрагмент diff. Напиши відповідь одним-двома реченнями: які рядки прибрали та які додали?</p>
+<label class="field-label" for="a3">Твоя інтерпретація</label>
+<textarea id="a3" placeholder="У diff видно, що..."></textarea>
+</section>
+
+<h2 class="section">Місія 4. Перевір зміни перед комітом</h2>
+<section class="mission" data-id="m4">
+<div class="top"><span class="num">04</span><span class="kind">Самостійна відповідь · команда Git</span></div>
+<h2>Колега каже: «Я вже зробив git add, але хочу ще раз перевірити, що саме потрапить у коміт»</h2>
+<p>Яку команду потрібно виконати, щоб переглянути саме підготовлені зміни?</p>
+<label class="field-label" for="a4">Введи команду</label>
+<input id="a4" type="text" autocomplete="off" placeholder="Введи команду Git">
+</section>
+
+<h2 class="section">Місія 5. Усунь помилку підготовки</h2>
+<section class="mission" data-id="m5">
+<div class="top"><span class="num">05</span><span class="kind">Ситуаційне рішення · команда Git</span></div>
+<h2>У Staging Area потрапив зайвий файл</h2>
+<p>Ти випадково виконав <code>git add logs/debug.log</code>. Коміт ще не створений. Файл потрібно прибрати зі Staging Area, але залишити на комп’ютері.</p>
+<label class="field-label" for="a5">Введи команду, яка виправить ситуацію</label>
+<input id="a5" type="text" autocomplete="off" placeholder="Введи команду Git">
+</section>
+
+<h2 class="section">Місія 6. Обери правильний доказ</h2>
+<section class="mission" data-id="m6">
+<div class="top"><span class="num">06</span><span class="kind">Робоча ситуація · один вибір</span></div>
+<h2>Потрібно знайти, хто додав перевірку суми замовлення</h2>
+<p>Ти хочеш швидко переглянути короткий список комітів поточної гілки, щоб знайти потрібний запис. Яка команда найкраще підходить?</p>
+<div class="choices">
+<label class="choice"><input type="radio" name="m6" value="a"> <span><code>git diff --staged</code></span></label>
+<label class="choice"><input type="radio" name="m6" value="b"> <span><code>git log --oneline</code></span></label>
+<label class="choice"><input type="radio" name="m6" value="c"> <span><code>git restore --staged</code></span></label>
+<label class="choice"><input type="radio" name="m6" value="d"> <span><code>git add .</code></span></label>
+</div>
+</section>
+
+<h2 class="section">Місія 7. Напиши повідомлення коміту</h2>
+<section class="mission" data-id="m7">
+<div class="top"><span class="num">07</span><span class="kind">Практичне рішення · власний текст</span></div>
+<h2>Зафіксуй завершену логічну зміну</h2>
+<p>Ти додав перевірку, яка не дозволяє функції обробки замовлень приймати від’ємні суми. Напиши змістовне повідомлення коміту англійською мовою. Воно має конкретно описувати зроблену зміну.</p>
+<label class="field-label" for="a7">Повідомлення коміту</label>
+<input id="a7" type="text" placeholder="Наприклад: Add ...">
+<div class="hint">Не використовуй загальні повідомлення на кшталт update, changes або fix.</div>
+</section>
+
+<h2 class="section">Місія 8. Інтерактивний термінал</h2>
+<section class="mission" data-id="m8">
+<div class="top"><span class="num">08</span><span class="kind">Симулятор · послідовність дій</span></div>
+<h2>Заверши цикл роботи з одним файлом</h2>
+<p>Уяви, що файл <code>src/customer_score.py</code> уже змінений. У симуляторі виконай послідовність: підготуй саме цей файл, а потім створи коміт із повідомленням <code>Add customer score calculation</code>.</p>
+<div class="simulator">
+<div class="terminal" id="simOutput"><span class="dim">PS C:\DE\project&gt; </span>Репозиторій готовий. Очікую на команду.</div>
+<div class="simrow">
+<select id="simCommand">
+<option value="">Обери команду для виконання…</option>
+<option value="status">git status</option>
+<option value="add">git add src/customer_score.py</option>
+<option value="diff">git diff --staged</option>
+<option value="commit">git commit -m "Add customer score calculation"</option>
+<option value="log">git log --oneline</option>
+<option value="wrongadd">git add .</option>
+</select>
+<button class="btn secondary" type="button" id="runCommand">Виконати</button>
+</div>
+<div class="hint">Це навчальна симуляція, а не доступ до реального комп’ютера. Можеш виконувати команди повторно та спостерігати за зміною стану.</div>
+</div>
+</section>
+
+<div class="actions">
+<button class="btn primary" type="button" id="submitResult">Надіслати результат викладачу</button>
+<button class="btn secondary" type="button" id="reset">Скинути відповіді</button>
+</div>
+<div class="status" id="submitStatus" role="status" aria-live="polite">Після натискання відповіді буде надіслано, а потім відкриється оцінка та розбір.</div>
+
+<section class="result" id="result" aria-live="polite">
+<div class="kind">Місію завершено</div>
+<div class="score" id="score"></div>
+<div class="barbg"><div class="bar" id="bar"></div></div>
+<p id="summary"></p>
+<p class="muted" id="advice"></p>
+<div class="review" id="review"><h2>Розбір відповідей</h2><div id="reviewItems"></div></div>
+</section>
+<div class="footer">Data Engineering Mentor · Практична місія до уроку 4.1</div>
 </main>
 <script>
-const tasks=[...document.querySelectorAll('.task')];
-const studentName=document.getElementById('studentName');
-const submitButton=document.getElementById('submitResult');
-let lastResult=null;
-tasks.forEach(task=>{task.querySelectorAll('input').forEach(input=>input.addEventListener('change',()=>{const box=task.querySelector('.feedback');const ok=input.value===task.dataset.answer;box.className='feedback show '+(ok?'good':'bad');box.textContent=(ok?'Правильно. ':'Не зовсім. ')+task.dataset.explain;}));});
-document.getElementById('check').addEventListener('click',()=>{
-  let answered=0,correct=0;
-  tasks.forEach(task=>{const chosen=task.querySelector('input:checked');if(chosen){answered++;if(chosen.value===task.dataset.answer)correct++;}});
-  const result=document.getElementById('result');
-  result.classList.add('show');
-  document.getElementById('score').textContent=correct+' / '+tasks.length+' правильних';
-  document.getElementById('bar').style.width=(correct/tasks.length*100)+'%';
-  document.getElementById('summary').textContent='Відповіді надано: '+answered+' із '+tasks.length+'.';
-  document.getElementById('advice').textContent=answered<tasks.length?'Заповни всі завдання, щоб надіслати завершений результат.':correct===tasks.length?'Чудово! Ти впевнено орієнтуєшся в основному циклі роботи з Git.':'Переглянь пояснення до помилок і повтори відповідні частини уроку.';
-  lastResult={answered,correct};
-  submitButton.disabled=answered!==tasks.length;
-  document.getElementById('submitStatus').textContent=answered===tasks.length?'Тепер введи ім’я та прізвище й надішли результат викладачу.':'Для відправлення потрібно відповісти на всі 10 запитань.';
-  result.scrollIntoView({behavior:'smooth',block:'center'});
+const WEB_APP_URL='https://script.google.com/macros/s/AKfycbyQHXbQHBKKQXZNDZhzJaixdNdlrvDYSStV-n3V3-z6GK7TKiqXGAOmAiQJ4uOY8iwX/exec';
+const $=id=>document.getElementById(id);
+let sim={staged:false,committed:false,commands:[]};
+let submitted=false;
+function norm(s){return String(s||'').trim().toLowerCase().replace(/\s+/g,' ').replace(/["']/g,'').replace(/;$/,'');}
+function selected(name){return [...document.querySelectorAll('input[name="'+name+'"]:checked')].map(x=>x.value).sort();}
+function getAnswers(){
+ return {
+  m1:selected('m1'),
+  m2:$('a2').value.trim(),
+  m3:$('a3').value.trim(),
+  m4:$('a4').value.trim(),
+  m5:$('a5').value.trim(),
+  m6:(document.querySelector('input[name="m6"]:checked')||{}).value||'',
+  m7:$('a7').value.trim(),
+  m8:{commands:sim.commands.slice(),staged:sim.staged,committed:sim.committed}
+ };
+}
+function evaluate(a){
+ const m1=JSON.stringify(a.m1)===JSON.stringify(['a','c']);
+ const m2=['git add src/order_summary.py','git add ./src/order_summary.py'].includes(norm(a.m2));
+ const m3=/(status|new).*(retry_count|retry count).*(validated|1)/i.test(a.m3)&&/(видал|прибрал|замін|замість|було)/i.test(a.m3);
+ const m4=['git diff --staged','git diff --cached'].includes(norm(a.m4));
+ const m5=['git restore --staged logs/debug.log','git reset logs/debug.log'].includes(norm(a.m5));
+ const m6=a.m6==='b';
+ const msg=norm(a.m7);
+ const m7=/(add|validate|validation|reject|prevent|check)/.test(msg)&&/(negative|non-negative|amount|order|sum)/.test(msg)&&msg.length>=15;
+ const m8=a.m8.staged&&a.m8.committed&&a.m8.commands.indexOf('add')>=0&&a.m8.commands.indexOf('commit')>a.m8.commands.indexOf('add');
+ const checks=[m1,m2,m3,m4,m5,m6,m7,m8];
+ const explanations=[
+  ['Місія 1. Стан репозиторію',m1?'Ти правильно визначив modified та untracked файли й відокремив потрібний файл від решти.':'Потрібно розрізняти modified (відстежуваний файл змінено) та untracked (новий файл). Для вибіркового додавання використовують git add із конкретним шляхом.','Правильні твердження: A і C.'],
+  ['Місія 2. Вибіркове додавання',m2?'Команда додає лише вказаний файл до Staging Area.':'Потрібно вказати git add і точний шлях до src/order_summary.py. Не використовуй git add . для вибіркового додавання.','git add src/order_summary.py'],
+  ['Місія 3. Читання diff',m3?'Твоя відповідь передає основну зміну: старі рядки прибрано, нові додано.':'У відповіді потрібно пояснити обидві частини: status змінено з new на validated, а retry_count — з 0 на 1. Знак мінус означає видалений рядок, плюс — доданий.','Було: status = "new", retry_count = 0. Стало: status = "validated", retry_count = 1.'],
+  ['Місія 4. Перевірка staging',m4?'Ти вибрав команду для перегляду саме підготовлених змін.':'git diff без параметрів показує unstaged-зміни. Для Staging Area потрібен параметр --staged (також працює --cached).','git diff --staged'],
+  ['Місія 5. Виправлення staging',m5?'Ти прибрав файл із Staging Area, не видаляючи його з робочої директорії.':'Потрібна команда git restore --staged із шляхом до файлу. Вона скасовує підготовку, але залишає файл на комп’ютері.','git restore --staged logs/debug.log'],
+  ['Місія 6. Історія комітів',m6?'Ця команда показує короткий список комітів із hash та повідомленнями.':'Для короткого перегляду історії використовуй git log --oneline.','git log --oneline'],
+  ['Місія 7. Повідомлення коміту',m7?'Повідомлення конкретно описує перевірку/обмеження сум замовлення.':'Повідомлення має описувати дію та предмет зміни. Наприклад, Add validation for order amount або Reject negative order amounts.','Add validation for order amount'],
+  ['Місія 8. Термінал',m8?'Ти підготував потрібний файл і створив коміт у правильній послідовності.':'Потрібно спочатку виконати git add src/customer_score.py, а потім git commit -m "Add customer score calculation".','git add src/customer_score.py → git commit -m "Add customer score calculation"']
+ ];
+ return {checks,score:checks.filter(Boolean).length,total:checks.length,explanations};
+}
+function renderReview(a,result){
+ $('score').textContent=result.score+' / '+result.total+' балів';
+ $('bar').style.width=(result.score/result.total*100)+'%';
+ $('summary').textContent='Правильно виконано '+result.score+' із '+result.total+' місій.';
+ $('advice').textContent=result.score===result.total?'Відмінно! Ти впевнено працюєш зі станом файлів, staging, diff та історією комітів.':result.score>=6?'Хороша робота. Переглянь пояснення до місій, які потребують уваги.':'Повернись до пояснень уроку про три зони Git, git diff та git commit, а потім повтори практику.';
+ $('reviewItems').innerHTML='';
+ result.explanations.forEach((item,i)=>{
+  const div=document.createElement('div');div.className='review-item';
+  const your=Array.isArray(a[['m1']][0])?'': '';
+  let response='';
+  if(i===0)response='Твоя відповідь: '+(a.m1.join(', ')||'нічого не обрано');
+  if(i===1)response='Твоя команда: '+(a.m2||'—');
+  if(i===2)response='Твоя відповідь: '+(a.m3||'—');
+  if(i===3)response='Твоя команда: '+(a.m4||'—');
+  if(i===4)response='Твоя команда: '+(a.m5||'—');
+  if(i===5)response='Твій вибір: '+(a.m6||'—');
+  if(i===6)response='Твоє повідомлення: '+(a.m7||'—');
+  if(i===7)response='Виконані команди: '+(a.m8.commands.join(' → ')||'—');
+  div.innerHTML='<b>'+(result.checks[i]?'✓ ':'↻ ')+item[0]+'</b><div class="your"></div><div class="explain"></div><div class="correct"></div>';
+  div.querySelector('.your').textContent=response;
+  div.querySelector('.explain').textContent=item[1];
+  div.querySelector('.correct').textContent='Орієнтир: '+item[2];
+  $('reviewItems').appendChild(div);
+ });
+ $('result').classList.add('show');$('review').classList.add('show');
+ $('result').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function runSim(){
+ const command=$('simCommand').value;if(!command)return;
+ sim.commands.push(command);
+ let line='';
+ if(command==='status')line='On branch main\nChanges not staged for commit:\n  modified: src/customer_score.py';
+ if(command==='add'){sim.staged=true;sim.committed=false;line='Підготовлено: src/customer_score.py\nФайл додано до Staging Area.';}
+ if(command==='diff')line=sim.staged?'+ def calculate_score(...):\n+     return score\n(показано підготовлені зміни)':'Немає підготовлених змін для перегляду.';
+ if(command==='commit'){if(sim.staged){sim.committed=true;line='[main a1b2c3d] Add customer score calculation\n 1 file changed, 2 insertions(+)';}else line='nothing to commit — спочатку підготуй файл.';}
+ if(command==='log')line=sim.committed?'a1b2c3d Add customer score calculation\n9f8e7d6 Initial project setup':'Історія поки без нового коміту.';
+ if(command==='wrongadd')line='Увага: git add . підготував би всі відповідні зміни в поточній директорії, а не лише потрібний файл. У симуляції стан не змінено.';
+ $('simOutput').textContent='PS C:\\DE\\project> '+$('simCommand').selectedOptions[0].text+'\n'+line;
+ $('simCommand').value='';
+}
+$('runCommand').addEventListener('click',runSim);
+$('submitResult').addEventListener('click',()=>{
+ if(submitted)return;
+ const name=$('studentName').value.trim();
+ if(!name){$('submitStatus').className='status error';$('submitStatus').textContent='Спочатку введи ім’я та прізвище.';$('studentName').focus();return;}
+ const a=getAnswers();
+ const required=[a.m1.length>0,a.m2.length>0,a.m3.length>0,a.m4.length>0,a.m5.length>0,!!a.m6,a.m7.length>0,a.m8.commands.length>0];
+ if(required.some(x=>!x)){$('submitStatus').className='status error';$('submitStatus').textContent='Заповни кожну місію та виконай хоча б одну дію в симуляторі. Після цього можна надсилати результат.';return;}
+ const result=evaluate(a);
+ const frame=document.createElement('iframe');frame.name='submissionFrame';frame.title='Відправлення результату';frame.style.display='none';
+ const form=document.createElement('form');form.method='POST';form.action=WEB_APP_URL;form.target=frame.name;form.style.display='none';
+ const payload={student_name:name,lesson_id:'4.1',score:String(result.score),total_questions:String(result.total),answers:JSON.stringify({responses:a,checks:result.checks}),website:''};
+ Object.entries(payload).forEach(([key,value])=>{const field=document.createElement('input');field.type='hidden';field.name=key;field.value=value;form.appendChild(field);});
+ let initial=true;
+ frame.addEventListener('load',()=>{
+  if(initial){initial=false;form.submit();return;}
+  submitted=true;$('submitResult').disabled=true;
+  $('submitStatus').className='status';$('submitStatus').textContent='Запит надіслано. Нижче відкрито твій результат і детальний розбір. Перевір таблицю викладача, щоб переконатися, що запис з’явився.';
+  renderReview(a,result);
+ },{once:false});
+ document.body.appendChild(frame);document.body.appendChild(form);
+ $('submitResult').disabled=true;$('submitStatus').className='status';$('submitStatus').textContent='Надсилаємо відповіді…';
 });
-submitButton.addEventListener('click',()=>{
-  const name=studentName.value.trim();
-  const status=document.getElementById('submitStatus');
-  if(!name){status.className='submit-status error';status.textContent='Вкажи ім’я та прізвище.';studentName.focus();return;}
-  if(!lastResult||lastResult.answered!==tasks.length){status.className='submit-status error';status.textContent='Спочатку дай відповіді на всі запитання та перевір результат.';return;}
-  const answers={};
-  tasks.forEach((task,index)=>{
-    const chosen=task.querySelector('input:checked');
-    answers['q'+(index+1)]={answer:chosen?chosen.value:null,correct:chosen?chosen.value===task.dataset.answer:false};
-  });
-  const frame=document.createElement('iframe');
-  frame.name='quizSubmissionFrame';
-  frame.style.display='none';
-  frame.title='Відправлення результату';
-  document.body.appendChild(frame);
-  const postForm=document.createElement('form');
-  postForm.method='POST';
-  postForm.action='https://script.google.com/macros/s/AKfycbyQHXbQHBKKQXZNDZhzJaixdNdlrvDYSStV-n3V3-z6GK7TKiqXGAOmAiQJ4uOY8iwX/exec';
-  postForm.target=frame.name;
-  postForm.style.display='none';
-  const payload={
-    student_name:name,
-    lesson_id:'4.1',
-    score:String(lastResult.correct),
-    total_questions:String(tasks.length),
-    answers:JSON.stringify(answers),
-    website:''
-  };
-  Object.entries(payload).forEach(([key,value])=>{
-    const field=document.createElement('input');
-    field.type='hidden';field.name=key;field.value=value;postForm.appendChild(field);
-  });
-  document.body.appendChild(postForm);
-  submitButton.disabled=true;
-  status.className='submit-status';
-  status.textContent='Надсилаємо результат…';
-  const handleResponse=()=>{
-    status.className='submit-status ok';
-    status.textContent='Запит надіслано. Через обмеження браузера ми не можемо прочитати відповідь Google напряму — перевір, будь ласка, чи з’явився новий рядок у таблиці. Якщо запису немає, перевір доступ Web App і назву аркуша Results.';
-    submitButton.disabled=false;
-  };
-  // Спочатку дочекаймося початкового завантаження порожнього iframe,
-  // щоб не сплутати його з відповіддю Apps Script.
-  frame.addEventListener('load',function initialLoad(){
-    frame.removeEventListener('load',initialLoad);
-    frame.addEventListener('load',handleResponse,{once:true});
-    postForm.submit();
-  },{once:true});
-});
-document.getElementById('reset').addEventListener('click',()=>{
-  tasks.forEach(task=>{const box=task.querySelector('.feedback');box.className='feedback';box.textContent='';});
-  document.getElementById('result').classList.remove('show');
-  document.getElementById('bar').style.width='0';
-  document.getElementById('submitStatus').textContent='';
-  document.getElementById('submitStatus').className='submit-status';
-  submitButton.disabled=true;
-  lastResult=null;
+$('reset').addEventListener('click',()=>{
+ if(submitted){$('submitStatus').textContent='Результат уже надіслано. Для повторного проходження перезавантаж сторінку.';return;}
+ document.querySelectorAll('input[type="checkbox"],input[type="radio"]').forEach(x=>x.checked=false);
+ ['a2','a3','a4','a5','a7','studentName'].forEach(id=>$(id).value='');
+ sim={staged:false,committed:false,commands:[]};$('simOutput').textContent='PS C:\\DE\\project> Репозиторій готовий. Очікую на команду.';
+ $('simCommand').value='';$('submitStatus').className='status';$('submitStatus').textContent='Відповіді скинуто. Можеш почати заново.';
 });
 </script>
 </body>
