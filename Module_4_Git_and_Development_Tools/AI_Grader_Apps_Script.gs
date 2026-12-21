@@ -188,6 +188,11 @@ function gradeTextAnswers_(items) {
   parsed.items = (parsed.items || []).filter(function(item) {
     return valid[String(item.index)] && ["correct", "partial", "incorrect"].indexOf(item.verdict) >= 0;
   });
+  const returned = {};
+  parsed.items.forEach(function(item) { returned[String(item.index)] = true; });
+  if (parsed.items.length !== items.length || items.some(function(item) { return !returned[String(item.index)]; })) {
+    throw new Error("AI не оцінив усі відкриті відповіді. Спробуй надіслати ще раз.");
+  }
   return parsed;
 }
 
