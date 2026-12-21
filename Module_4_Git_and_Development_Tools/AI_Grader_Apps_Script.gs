@@ -14,8 +14,16 @@ function doGet() {
 
 function doPost(e) {
   try {
-    const raw = e && e.parameter && e.parameter.payload;
-    if (!raw) return reply_({ ok: false, error: "Missing payload." });
+    const params = (e && e.parameter) || {};
+    const raw = params.payload;
+    if (!raw) {
+      if (params.website) return reply_({ ok: false, error: "Spam rejected." });
+      if (!params.student_name || !params.lesson_id) throw new Error("Missing student or lesson.");
+      const legacySheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName(RESULTS_SHEET);
+      if (!legacySheet) throw new Error('Не знайдено аркуш "' + RESULTS_SHEET + '".');
+      legacySheet.appendRow([new Date(), String(params.student_name).slice(0,100), String(params.lesson_id), Number(params.score)||0, Number(params.total_questions)||0, String(params.answers||"{}"), Number(params.percentage)||0]);
+      return reply_({ ok: true, legacy: true });
+    }
     const payload = JSON.parse(raw);
     const result = processSubmission_(payload);
     return reply_(result);
