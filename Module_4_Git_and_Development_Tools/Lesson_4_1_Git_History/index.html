@@ -159,7 +159,6 @@ Untracked files:
 </section>
 <div class="footer">Data Engineering Mentor · Практична місія до уроку 4.1</div>
 </main>
-<script src="../ai-grading-client.js"></script>
 <script>
 const WEB_APP_URL='https://script.google.com/macros/s/AKfycbyQHXbQHBKKQXZNDZhzJaixdNdlrvDYSStV-n3V3-z6GK7TKiqXGAOmAiQJ4uOY8iwX/exec';
 const $=id=>document.getElementById(id);
@@ -200,13 +199,13 @@ function evaluate(a){
   ['Місія 7. Повідомлення коміту',m7?'Повідомлення конкретно описує перевірку/обмеження сум замовлення.':'Повідомлення має описувати дію та предмет зміни. Наприклад, Add validation for order amount або Reject negative order amounts.','Add validation for order amount'],
   ['Місія 8. Термінал',m8?'Ти підготував потрібний файл і створив коміт у правильній послідовності.':'Потрібно спочатку виконати git add src/customer_score.py, а потім git commit -m "Add customer score calculation".','git add src/customer_score.py → git commit -m "Add customer score calculation"']
  ];
- return {checks,points:checks.map(x=>x?1:0),score:checks.filter(Boolean).length,total:checks.length,explanations};
+ return {checks,score:checks.filter(Boolean).length,total:checks.length,explanations};
 }
 function renderReview(a,result){
  $('score').textContent=result.score+' / '+result.total+' балів';
  $('bar').style.width=(result.score/result.total*100)+'%';
  $('summary').textContent='Правильно виконано '+result.score+' із '+result.total+' місій.';
- $('advice').textContent=(result.aiOverall||'')+(result.aiNext?' Наступний крок: '+result.aiNext:'')|| (result.score===result.total?'Відмінно! Ти впевнено працюєш зі станом файлів, staging, diff та історією комітів.':result.score>=6?'Хороша робота. Переглянь пояснення до місій, які потребують уваги.':'Повернись до пояснень уроку про три зони Git, git diff та git commit, а потім повтори практику.');
+ $('advice').textContent=result.score===result.total?'Відмінно! Ти впевнено працюєш зі станом файлів, staging, diff та історією комітів.':result.score>=6?'Хороша робота. Переглянь пояснення до місій, які потребують уваги.':'Повернись до пояснень уроку про три зони Git, git diff та git commit, а потім повтори практику.';
  $('reviewItems').innerHTML='';
  result.explanations.forEach((item,i)=>{
   const div=document.createElement('div');div.className='review-item';
@@ -220,7 +219,7 @@ function renderReview(a,result){
   if(i===5)response='Твій вибір: '+(a.m6||'—');
   if(i===6)response='Твоє повідомлення: '+(a.m7||'—');
   if(i===7)response='Виконані команди: '+(a.m8.commands.join(' → ')||'—');
-  div.innerHTML='<b>'+(result.points[i]===1?'✓ ':result.points[i]===0.5?'◐ ':'↻ ')+item[0]+'</b><div class="your"></div><div class="explain"></div><div class="correct"></div>';
+  div.innerHTML='<b>'+(result.checks[i]?'✓ ':'↻ ')+item[0]+'</b><div class="your"></div><div class="explain"></div><div class="correct"></div>';
   div.querySelector('.your').textContent=response;
   div.querySelector('.explain').textContent=item[1];
   div.querySelector('.correct').textContent='Орієнтир: '+item[2];
@@ -251,32 +250,19 @@ $('submitResult').addEventListener('click',()=>{
  const required=[a.m1.length>0,a.m2.length>0,a.m3.length>0,a.m4.length>0,a.m5.length>0,!!a.m6,a.m7.length>0,a.m8.commands.length>0];
  if(required.some(x=>!x)){$('submitStatus').className='status error';$('submitStatus').textContent='Заповни кожну місію та виконай хоча б одну дію в симуляторі. Після цього можна надсилати результат.';return;}
  const result=evaluate(a);
- const objectiveScore=result.checks.reduce((sum,ok,i)=>sum+((i===2||i===6)?0:(ok?1:0)),0);
- const textItems=[
-  {index:2,question:'Поясни зміни у git diff: status змінився з new на validated, а retry_count — з 0 на 1. Що означають видалені та додані рядки?',answer:a.m3,reference_answer:'Було status = new і retry_count = 0; стало status = validated і retry_count = 1. Мінус показує видалені рядки, плюс — додані.',criteria:'Потрібно правильно назвати обидві зміни та пояснити значення мінуса й плюса у diff.'},
-  {index:6,question:'Сформулюй змістовне повідомлення коміту для зміни, яка додає перевірку від’ємної суми замовлення.',answer:a.m7,reference_answer:'Add validation for order amount або Reject negative order amounts.',criteria:'Повідомлення має конкретно описувати дію (додати перевірку/відхиляти) та предмет зміни (від’ємна сума замовлення). Приймай різні коректні формулювання.'}
- ];
- $('submitResult').disabled=true;$('submitStatus').className='status';$('submitStatus').textContent='AI аналізує відкриті відповіді…';
- window.DEMAiGrader.submit({student_name:name,lesson_id:'4.1',objective_score:objectiveScore,total_questions:result.total,answers:a,simulator:a.m8.commands,text_items:textItems})
- .then(ai=>{
-  (ai.items||[]).forEach(item=>{
-   const i=item.index;
-   if(i!==2&&i!==6)return;
-   result.points[i]=item.verdict==='correct'?1:item.verdict==='partial'?0.5:0;
-   result.checks[i]=item.verdict==='correct';
-   result.explanations[i][1]=item.feedback;
-   result.explanations[i][2]=item.improved_answer;
-  });
-  result.score=result.points.reduce((sum,p)=>sum+p,0);
-  result.aiOverall=ai.overall_feedback;result.aiNext=ai.next_step;
-  submitted=true;$('submitStatus').className='status';$('submitStatus').textContent='AI-перевірку завершено. Результат збережено в таблиці викладача.';
+ const frame=document.createElement('iframe');frame.name='submissionFrame';frame.title='Відправлення результату';frame.style.display='none';
+ const form=document.createElement('form');form.method='POST';form.action=WEB_APP_URL;form.target=frame.name;form.style.display='none';
+ const payload={student_name:name,lesson_id:'4.1',score:String(result.score),total_questions:String(result.total),answers:JSON.stringify({responses:a,checks:result.checks}),website:''};
+ Object.entries(payload).forEach(([key,value])=>{const field=document.createElement('input');field.type='hidden';field.name=key;field.value=value;form.appendChild(field);});
+ let initial=true;
+ frame.addEventListener('load',()=>{
+  if(initial){initial=false;form.submit();return;}
+  submitted=true;$('submitResult').disabled=true;
+  $('submitStatus').className='status';$('submitStatus').textContent='Запит надіслано. Нижче відкрито твій результат і детальний розбір. Перевір таблицю викладача, щоб переконатися, що запис з’явився.';
   renderReview(a,result);
- })
- .catch(err=>{
-  $('submitResult').disabled=false;$('submitStatus').className='status error';
-  $('submitStatus').textContent='Не вдалося завершити AI-перевірку: '+err.message+' Відповіді залишилися на сторінці — спробуй ще раз.';
- });
-
+ },{once:false});
+ document.body.appendChild(frame);document.body.appendChild(form);
+ $('submitResult').disabled=true;$('submitStatus').className='status';$('submitStatus').textContent='Надсилаємо відповіді…';
 });
 $('reset').addEventListener('click',()=>{
  if(submitted){$('submitStatus').textContent='Результат уже надіслано. Для повторного проходження перезавантаж сторінку.';return;}
