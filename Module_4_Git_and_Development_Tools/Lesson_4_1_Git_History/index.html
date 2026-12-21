@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Практика 4.1 — Як Git зберігає історію проєкту</title>
+<style>
+:root{--bg:#f3f5f4;--paper:#fff;--ink:#202927;--muted:#65716d;--green:#547b68;--green-dark:#315744;--line:#dce4df;--soft:#eaf1ec;--red:#a94d48;--red-soft:#faeeee;--gold:#9a7130}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,Segoe UI,Arial,sans-serif}
+header{background:#202a27;color:#fff;padding:48px 22px 42px;border-bottom:5px solid #72947f}
+.hero{max-width:980px;margin:auto}.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:12px;color:#b8cbbf;font-weight:700}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.12;margin:12px 0}.hero p{max-width:700px;color:#d5dfd9;margin:0;font-size:17px}
+main{max-width:980px;margin:28px auto;padding:0 18px 60px}.intro{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:26px}
+.pill{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px}.pill b{display:block;color:var(--green-dark);font-size:13px}.pill span{font-size:14px;color:var(--muted)}
+.section-title{margin:32px 0 14px;font-size:23px}.task{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:22px;margin:14px 0;box-shadow:0 3px 12px #1a342008}
+.task-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}.number{background:var(--soft);color:var(--green-dark);font-weight:800;border-radius:8px;padding:3px 10px}.tag{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+h2{font-size:19px;margin:0 0 8px}p{margin:8px 0}.muted{color:var(--muted)}.options{display:grid;gap:8px;margin-top:14px}
+label.option{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:11px 13px;cursor:pointer;transition:.15s}
+label.option:hover{border-color:#91ad9b;background:#f8fbf9}label.option:has(input:checked){border-color:var(--green);background:var(--soft)}
+input{accent-color:var(--green);margin-top:5px}.feedback{display:none;margin-top:12px;border-radius:9px;padding:11px 13px;font-size:14px}.feedback.show{display:block}.feedback.good{background:var(--soft);color:var(--green-dark)}.feedback.bad{background:var(--red-soft);color:var(--red)}
+.code{background:#202a27;color:#e5eee8;border-radius:10px;padding:14px 16px;font:14px/1.65 Consolas,monospace;overflow:auto;margin:12px 0;white-space:pre}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0}.btn{border:0;border-radius:10px;padding:12px 18px;font-weight:700;font-size:15px;cursor:pointer}.primary{background:var(--green-dark);color:#fff}.secondary{background:#e4eae6;color:var(--ink)}.btn:hover{filter:brightness(.96)}
+.result{display:none;background:#fff;border:1px solid var(--line);border-radius:15px;padding:22px;margin-top:18px}.result.show{display:block}.score{font-size:34px;font-weight:800;color:var(--green-dark)}.progress{height:9px;background:#e7ece9;border-radius:10px;overflow:hidden;margin:12px 0}.bar{height:100%;width:0;background:var(--green);transition:width .3s}
+.note{border-left:4px solid #86a391;background:#edf3ef;padding:13px 16px;border-radius:0 10px 10px 0;margin:18px 0}.footer{color:var(--muted);font-size:13px;text-align:center;margin-top:38px}
+@media(max-width:680px){.intro{grid-template-columns:1fr}.task{padding:17px}header{padding-top:36px}}
+</style>
+</head>
+<body>
+<header><div class="hero"><div class="eyebrow">Data Engineering Mentor · Модуль 4 · Урок 4.1</div><h1>Як Git зберігає історію проєкту</h1><p>Інтерактивна практика: перевір, чи розумієш три зони Git, умієш читати diff і можеш визначити, що саме потрапить до наступного коміту.</p></div></header>
+<main>
+<div class="intro">
+<div class="pill"><b>Формат</b><span>10 практичних запитань</span></div>
+<div class="pill"><b>Що знадобиться</b><span>Матеріал уроку 4.1 та базові команди Git</span></div>
+<div class="pill"><b>Перевірка</b><span>Миттєві пояснення після відповіді</span></div>
+</div>
+<div class="note"><b>Як працювати.</b> Обери один варіант у кожному завданні. Після вибору побачиш пояснення. Наприкінці натисни «Перевірити результат», щоб отримати загальний бал.</div>
+<h2 class="section-title">Практичні ситуації</h2>
+<form id="quiz">
+<section class="task" data-answer="b" data-explain="git add переносить вибрані зміни з Working Directory до Staging Area. Коміт створюється окремою командою git commit.">
+<div class="task-top"><span class="number">01</span><span class="tag">Основи Git</span></div><h2>Ти змінив файл transform.py. Що станеться після git add transform.py?</h2>
+<div class="options">
+<label class="option"><input type="radio" name="q1" value="a"> <span>Git одразу створить новий коміт.</span></label>
+<label class="option"><input type="radio" name="q1" value="b"> <span>Зміни цього файлу потраплять до Staging Area.</span></label>
+<label class="option"><input type="radio" name="q1" value="c"> <span>Файл автоматично завантажиться на GitHub.</span></label>
+</div><div class="feedback"></div></section>
+<section class="task" data-answer="c" data-explain="git diff показує unstaged-зміни, а git diff --staged — зміни, які вже підготовлені до коміту.">
+<div class="task-top"><span class="number">02</span><span class="tag">Аналіз змін</span></div><h2>Ти виконав git add report.py. Якою командою переглянути саме підготовлені зміни?</h2>
+<div class="options">
+<label class="option"><input type="radio" name="q2" value="a"> <span>git log --oneline</span></label>
+<label class="option"><input type="radio" name="q2" value="b"> <span>git status --short</span></label>
+<label class="option"><input type="radio" name="q2" value="c"> <span>git diff --staged</span></label>
+</div><div class="feedback"></div></section>
+<section class="task" data-answer="a" data-explain="Untracked означає, що Git бачить новий файл, але він ще не перебуває під відстеженням. Після git add файл буде підготовлений до першого коміту.">
+<div class="task-top"><span class="number">03</span><span class="tag">Стан файлів</span></div><h2>У git status з'явився файл data_check.py у секції Untracked files. Що це означає?</h2>
+<div class="options">
+<label class="option"><input type="radio" name="q3" value="a"> <span>Це новий файл, який Git ще не відстежує.</span></label>
+<label class="option"><input type="radio" name="q3" value="b"> <span>Файл уже є в останньому коміті, але його змінили.</span></label>
+<label class="option"><input type="radio" name="q3" value="c"> <span>Файл уже завантажений на GitHub, але не синхронізований.</span></label>
+</div><div class="feedback"></div></section>
+<section class="task" data-answer="b" data-explain="Коміт включає підготовлений стан файлу на момент git add. Якщо після git add внести нові зміни, їх потрібно окремо додати до Staging Area.">
+<div class="task-top"><span class="number">04</span><span class="tag">Сценарій</span></div><h2>Ти зробив git add orders.py, потім ще раз відредагував orders.py і виконав git commit. Що потрапить до коміту?</h2>
+<div class="options">
+<label class="option"><input type="radio" name="q4" value="a"> <span>Усі зміни, включно з тими, що зроблені після git add.</span></label>
+<label class="option"><input type="radio" name="q4" value="b"> <span>Лише стан, який був підготовлений командою git add.</span></label>
+<label class="option"><input type="radio" name="q4" value="c"> <span>Жодні зміни — Git забороняє редагувати staged-файл.</span></label>
+</div><div class="feedback"></div></section>
+<section class="task" data-answer="c" data-explain="HEAD вказує на поточний коміт у гілці. Тому git show HEAD показує інформацію про цей коміт і його зміни.">
+<div class="task-top"><span class="number">05</span><span class="tag">Історія</span></div><h2>Що означає HEAD у команді git show HEAD?</h2>
+<div class="options">
+<label class="option"><input type="radio" name="q5" value="a"> <span>Назву головної папки проєкту.</span></label>
+<label class="option"><input type="radio" name="q5" value="b"> <span>Вказівку на віддалений репозиторій GitHub.</span></label>
+<label class="option"><input type="radio" name="q5" value="c"> <span>Посилання на поточний коміт, на якому перебуває гілка.</span></label>
+</div><div class="feedback"></div></section>
+<section class="task" data-answer="a" data-explain="Знак + позначає додані рядки, а - — видалені. Контекстні рядки можуть відображатися без цих позначок.">
+<div class="task-top"><span class="number">06</span><span class="tag">Читання diff</span></div><h2>У фрагменті git diff бачиш такий результат. Що відбулося?</h2>
+<div class="code">- status = "new"
++ status = "processed"</div>
+<div class="options">
+<label class="option"><input type="radio" name="q6" value="a"> <span>Рядок зі значенням new видалено, а замість нього додано processed.</span></label>
+<label class="option"><input type="radio" name="q6" value="b"> <span>Git додав обидва рядки до файлу.</span></label>
+<label class="option"><input type="radio" name="q6" value="c"> <span>Файл було видалено з репозиторію.</span></label>
+</div><div class="feedback"></div></section>
+<section class="task" data-answer="b" data-explain="git restore --staged прибирає зміни з Staging Area, але залишає редагування у робочій директорії. Команда не видаляє сам файл і не стирає його локальний вміст.">
+<div class="task-top"><span class="number">07</span><span class="tag">Виправлення помилки</span></div><h2>Ти випадково додав до Staging Area файл debug.log. Коміт ще не створено. Як прибрати його зі staging, не видаляючи файл?</h2>
+<div class="options">
+<label class="option"><input type="radio" name="q7" value="a"> <span>git delete debug.log</span></label>
+<label class="option"><input type="radio" name="q7" value="b"> <span>git restore --staged debug.log</span></label>
+<label class="option"><input type="radio" name="q7" value="c"> <span>git commit --remove debug.log</span></label>
+</div><div class="feedback"></div></section>
+<section class="task" data-answer="c" data-explain="git status показує поточний стан робочої директорії та Staging Area. Це найкраща перша перевірка, якщо не впевнений, що саме підготовлено до коміту.">
+<div class="task-top"><span class="number">08</span><span class="tag">Робочий процес</span></div><h2>У проєкті змінилося п'ять файлів, але ти хочеш закомітити лише один. З чого почати перевірку?</h2>
+<div class="options">
+<label class="option"><input type="radio" name="q8" value="a"> <span>git push</span></label>
+<label class="option"><input type="radio" name="q8" value="b"> <span>git log --oneline</span></label>
+<label class="option"><input type="radio" name="q8" value="c"> <span>git status</span></label>
+</div><div class="feedback"></div></section>
+<section class="task" data-answer="a" data-explain="Один коміт має представляти одну завершену логічну зміну. Так історію легше читати, перевіряти й за потреби аналізувати.">
+<div class="task-top"><span class="number">09</span><span class="tag">Якість історії</span></div><h2>Ти одночасно додав перевірку вхідних даних і змінив формат логування. Як краще організувати історію?</h2>
+<div class="options">
+<label class="option"><input type="radio" name="q9" value="a"> <span>За можливості зробити два окремі логічні коміти.</span></label>
+<label class="option"><input type="radio" name="q9" value="b"> <span>Завжди об'єднувати всі зміни дня в один коміт.</span></label>
+<label class="option"><input type="radio" name="q9" value="c"> <span>Створити коміт без повідомлення.</span></label>
+</div><div class="feedback"></div></section>
+<section class="task" data-answer="b" data-explain="git log --oneline показує коротку історію: скорочений hash і повідомлення кожного коміту. Для деталей конкретного коміту можна використати git show.">
+<div class="task-top"><span class="number">10</span><span class="tag">Практика</span></div><h2>Потрібно швидко переглянути список комітів у поточній гілці. Яку команду використаєш?</h2>
+<div class="options">
+<label class="option"><input type="radio" name="q10" value="a"> <span>git diff --staged</span></label>
+<label class="option"><input type="radio" name="q10" value="b"> <span>git log --oneline</span></label>
+<label class="option"><input type="radio" name="q10" value="c"> <span>git add .</span></label>
+</div><div class="feedback"></div></section>
+<div class="actions"><button class="btn primary" type="button" id="check">Перевірити результат</button><button class="btn secondary" type="reset" id="reset">Почати спочатку</button></div>
+<div class="result" id="result" aria-live="polite"><div class="tag">Твій результат</div><div class="score" id="score"></div><div class="progress"><div class="bar" id="bar"></div></div><p id="summary"></p><p class="muted" id="advice"></p></div>
+</form>
+<div class="note"><b>Після практики.</b> Повернись у PyCharm Terminal і повтори повний цикл на своєму навчальному проєкті: <code>git status</code> → <code>git diff</code> → <code>git add</code> → <code>git diff --staged</code> → <code>git commit</code> → <code>git log --oneline</code>.</div>
+<div class="footer">Data Engineering Mentor · Практичні матеріали до модуля 4</div>
+</main>
+<script>
+const tasks=[...document.querySelectorAll('.task')];
+tasks.forEach(task=>{task.querySelectorAll('input').forEach(input=>input.addEventListener('change',()=>{const box=task.querySelector('.feedback');const ok=input.value===task.dataset.answer;box.className='feedback show '+(ok?'good':'bad');box.textContent=(ok?'Правильно. ':'Не зовсім. ')+task.dataset.explain;}));});
+document.getElementById('check').addEventListener('click',()=>{let answered=0,correct=0;tasks.forEach(task=>{const chosen=task.querySelector('input:checked');if(chosen){answered++;if(chosen.value===task.dataset.answer)correct++;}});const result=document.getElementById('result');result.classList.add('show');document.getElementById('score').textContent=correct+' / '+tasks.length+' правильних';document.getElementById('bar').style.width=(correct/tasks.length*100)+'%';document.getElementById('summary').textContent='Відповіді надано: '+answered+' із '+tasks.length+'.';document.getElementById('advice').textContent=answered<tasks.length?'Заповни пропущені завдання та перевір результат ще раз.':correct===tasks.length?'Чудово! Ти впевнено орієнтуєшся в основному циклі роботи з Git.':'Переглянь пояснення до помилок і повтори відповідні частини уроку.';result.scrollIntoView({behavior:'smooth',block:'center'});});
+document.getElementById('reset').addEventListener('click',()=>{tasks.forEach(task=>{const box=task.querySelector('.feedback');box.className='feedback';box.textContent='';});document.getElementById('result').classList.remove('show');document.getElementById('bar').style.width='0';});
+</script>
+</body>
+</html>
