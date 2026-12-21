@@ -170,15 +170,18 @@ submitButton.addEventListener('click',()=>{
   submitButton.disabled=true;
   status.className='submit-status';
   status.textContent='Надсилаємо результат…';
-  let handled=false;
-  frame.addEventListener('load',()=>{
-    if(handled)return;
-    handled=true;
+  const handleResponse=()=>{
     status.className='submit-status ok';
     status.textContent='Запит надіслано. Через обмеження браузера ми не можемо прочитати відповідь Google напряму — перевір, будь ласка, чи з’явився новий рядок у таблиці. Якщо запису немає, перевір доступ Web App і назву аркуша Results.';
     submitButton.disabled=false;
-  });
-  postForm.submit();
+  };
+  // Спочатку дочекаймося початкового завантаження порожнього iframe,
+  // щоб не сплутати його з відповіддю Apps Script.
+  frame.addEventListener('load',function initialLoad(){
+    frame.removeEventListener('load',initialLoad);
+    frame.addEventListener('load',handleResponse,{once:true});
+    postForm.submit();
+  },{once:true});
 });
 document.getElementById('reset').addEventListener('click',()=>{
   tasks.forEach(task=>{const box=task.querySelector('.feedback');box.className='feedback';box.textContent='';});
