@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Розбір — Урок 1. Вступ до Python</title><style>
+:root{--ink:#172033;--muted:#64748b;--line:#dbe3ee;--bg:#f4f7fb;--blue:#2563eb;--green:#0f766e;--orange:#c2410c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,Segoe UI,Arial,sans-serif}
+.wrap{max-width:980px;margin:36px auto;padding:0 22px}.hero{background:#fff;border:1px solid var(--line);border-radius:20px;padding:32px;margin-bottom:22px}
+.kicker{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.15;margin:10px 0 14px}h2{font-size:23px;margin:30px 0 10px}h3{font-size:18px;margin:18px 0 8px}
+p{margin:10px 0}.muted{color:var(--muted)}.pill{display:inline-block;padding:5px 10px;border-radius:99px;background:#eaf1ff;color:#1d4ed8;font-size:13px;font-weight:700;margin:4px 5px 0 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;margin:16px 0}
+.callout{background:#eef5ff;border-left:4px solid var(--blue);padding:14px 18px;border-radius:10px;margin:18px 0}
+ol,ul{padding-left:24px}li{margin:8px 0}code{background:#eef2f7;padding:2px 5px;border-radius:5px;font-size:.92em}
+pre{background:#111827;color:#e5edf9;padding:20px;border-radius:12px;overflow:auto;line-height:1.55;font-size:14px}
+pre code{background:transparent;padding:0;color:inherit}.nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.nav a{color:var(--blue);text-decoration:none;font-weight:700}.footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:18px;margin-top:36px}
+.check{background:#ecfdf5;border-left:4px solid var(--green);padding:14px 18px;border-radius:10px}
+.warning{background:#fff7ed;border-left:4px solid var(--orange);padding:14px 18px;border-radius:10px}
+a{color:var(--blue)}
+@media(max-width:600px){.wrap{margin:14px auto;padding:0 12px}.hero,.card{padding:19px}pre{font-size:12px}}
+</style></head><body><main class="wrap">
+<header class="hero"><div class="kicker">Data Engineering · Модуль 2 · Урок 1</div>
+<h1>Розбір — Урок 1. Вступ до Python</h1><p class="muted">Пояснення підходу, приклад коду та контрольні результати.</p>
+<div class="pill">Розбір завдання</div><div class="pill">Python</div><div class="pill">Практика</div>
+<div class="nav"><a href="01_intro_python_homework.html">Домашнє завдання</a><a href="01_intro_python_solution.html">Розбір завдання</a><a href="../index.html">До переліку уроків</a></div>
+</header>
+<section class="card"><h2>Ідея розв'язання</h2><p>Змінні зберігають параметри процесу в одному місці. F-string підставляє їхні значення в повідомлення. Коментар пояснює мету файлу, а не повторює кожну команду.</p></section>
+<section class="card"><h2>Приклад рішення</h2><p class="muted">Це один із можливих варіантів. Назви змінних і спосіб організації коду можуть відрізнятися, якщо вимоги завдання виконані.</p><pre><code># orders_pipeline/main.py
+# Стартовий скрипт навчального процесу обробки замовлень.
+
+pipeline_name = &quot;Daily Orders Pipeline&quot;
+source_file = &quot;orders.csv&quot;
+target_file = &quot;processed_orders.csv&quot;
+
+print(f&quot;Process: {pipeline_name}&quot;)
+print(&quot;Data pipeline started&quot;)
+print(f&quot;Source file: {source_file}&quot;)
+print(f&quot;Target file: {target_file}&quot;)
+print(&quot;Initialization completed&quot;)</code></pre></section>
+<section class="card"><h2>Пояснення логіки</h2><p>Змінні зберігають параметри процесу в одному місці. F-string підставляє їхні значення в повідомлення. Коментар пояснює мету файлу, а не повторює кожну команду.</p><p>Зверни увагу на межі відповідальності окремих частин коду: вхідні значення, перевірки, основна операція та виведення або збереження результату.</p></section>
+<section class="callout"><strong>Очікуваний результат / контрольна перевірка</strong><p>Process: Daily Orders Pipeline\nData pipeline started\nSource file: orders.csv\nTarget file: processed_orders.csv\nInitialization completed</p></section>
+<section class="card"><h2>Що перевірити у власному рішенні</h2><ul><li>Чи відповідають типи даних очікуваним операціям?</li><li>Чи обробляються граничні та некоректні значення?</li><li>Чи не змінюється початковий набір даних без потреби?</li><li>Чи можна прочитати код і зрозуміти послідовність дій?</li></ul></section>
+
+<footer class="footer">Навчальні матеріали модуля «Основи Python». Виконуй завдання самостійно, а розбір використовуй для перевірки логіки та пошуку помилок.</footer>
+</main></body></html>
