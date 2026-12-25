@@ -36,6 +36,10 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:20px}
 </div>
 <form id="answerForm">
 <div class="section">
+<div class="section-head"><span class="num">0</span><div><h2>Хто виконує завдання?</h2><div class="muted">Вкажи ім'я та прізвище, щоб ментор міг ідентифікувати твоє рішення.</div></div></div>
+<label for="student_name">Ім'я та прізвище</label><input id="student_name" name="student_name" type="text" autocomplete="name" required placeholder="Наприклад: Іван Петренко">
+</div>
+<div class="section">
 <div class="section-head"><span class="num">1</span><div><h2>Звідки надходять дані?</h2><div class="muted">Назви три джерела та які дані беремо з кожного.</div></div></div>
 <label for="sources">Джерела даних</label><textarea id="sources" placeholder="Наприклад: база магазину — ...; платіжний API — ...; сервіс доставки — ..."></textarea>
 </div>
@@ -62,20 +66,121 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:20px}
 <label for="users">Користувачі та результат</label><textarea id="users" placeholder="Хто переглядає звіт? Як аналітик може використати підготовлені дані?"></textarea>
 </div>
 <div class="actions">
-<button class="btn primary" type="button" id="download">Завантажити моє рішення (.txt)</button>
+<button class="btn primary" type="submit" id="submit">Надіслати рішення ментору</button>
+<button class="btn secondary" type="button" id="download">Завантажити моє рішення (.txt)</button>
 <button class="btn secondary" type="button" id="clear">Очистити форму</button>
 <span class="status" id="status" aria-live="polite">Чернетка автоматично зберігається в цьому браузері.</span>
 </div>
 </form>
 </main>
-<footer>Твої відповіді залишаються в цьому браузері. Щоб передати рішення ментору, завантаж файл і надішли його окремо.</footer>
+<iframe name="submissionFrame" id="submissionFrame" title="Відправлення відповідей" style="display:none"></iframe>
+<footer>Чернетка зберігається в цьому браузері. Після надсилання перевір, що запис з'явився в таблиці Results.</footer>
 <script>
 const ids=['sources','flow','storage','table','checks','batch','stream','users'];
 const key='de-module1-case-answer-v1';
-function load(){try{const d=JSON.parse(localStorage.getItem(key)||'{}');ids.forEach(id=>{document.getElementById(id).value=d[id]||''})}catch(e){}}
-function save(){const d={};ids.forEach(id=>d[id]=document.getElementById(id).value);try{localStorage.setItem(key,JSON.stringify(d));document.getElementById('status').textContent='Збережено автоматично.'}catch(e){document.getElementById('status').textContent='Автозбереження недоступне в цьому браузері.'}}
-ids.forEach(id=>document.getElementById(id).addEventListener('input',save));load();
-document.getElementById('download').addEventListener('click',()=>{const labels={sources:'Джерела даних',flow:'Схема та послідовність',storage:'Зберігання даних',table:'Фінальна таблиця',checks:'Перевірки та обробка ризиків',batch:'Batch Processing',stream:'Streaming Processing',users:'Користувачі та результат'};let out='ПРАКТИЧНИЙ КЕЙС — МОЄ РІШЕННЯ\\nData Engineering · Модуль 1\\n\\n';ids.forEach(id=>out+=labels[id]+'\\n'+(document.getElementById(id).value.trim()||'—')+'\\n\\n');const blob=new Blob([out],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='moie-rishennia-data-engineering-case.txt';a.click();URL.revokeObjectURL(a.href)});
-document.getElementById('clear').addEventListener('click',()=>{if(confirm('Очистити всі відповіді?')){ids.forEach(id=>document.getElementById(id).value='');localStorage.removeItem(key);document.getElementById('status').textContent='Форму очищено.'}});
+const WEB_APP_URL='https://script.google.com/macros/s/AKfycbyQHXbQHBKKQXZNDZhzJaixdNdlrvDYSStV-n3V3-z6GK7TKiqXGAOmAiQJ4uOY8iwX/exec';
+const form=document.getElementById('answerForm');
+const statusEl=document.getElementById('status');
+const studentName=document.getElementById('student_name');
+function load(){
+  try{
+    const d=JSON.parse(localStorage.getItem(key)||'{}');
+    studentName.value=d.student_name||'';
+    ids.forEach(id=>{document.getElementById(id).value=d[id]||''});
+  }catch(e){}
+}
+function save(){
+  const d={student_name:studentName.value};
+  ids.forEach(id=>d[id]=document.getElementById(id).value);
+  try{
+    localStorage.setItem(key,JSON.stringify(d));
+    statusEl.textContent='Чернетку збережено автоматично.';
+  }catch(e){
+    statusEl.textContent='Автозбереження недоступне в цьому браузері.';
+  }
+}
+[studentName,...ids.map(id=>document.getElementById(id))].forEach(el=>el.addEventListener('input',save));
+load();
+const labels={
+  sources:'Джерела даних',
+  flow:'Схема та послідовність',
+  storage:'Зберігання даних',
+  table:'Фінальна таблиця',
+  checks:'Перевірки та обробка ризиків',
+  batch:'Batch Processing',
+  stream:'Streaming Processing',
+  users:'Користувачі та результат'
+};
+function collectAnswers(){
+  const result={};
+  ids.forEach(id=>result[labels[id]]=document.getElementById(id).value.trim());
+  return result;
+}
+document.getElementById('download').addEventListener('click',()=>{
+  let out='ПРАКТИЧНИЙ КЕЙС — МОЄ РІШЕННЯ\\nData Engineering · Модуль 1\\n';
+  out+='Студент: '+(studentName.value.trim()||'Не вказано')+'\\n\\n';
+  const answers=collectAnswers();
+  Object.entries(answers).forEach(([label,value])=>out+=label+'\\n'+(value||'—')+'\\n\\n');
+  const blob=new Blob([out],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='moie-rishennia-data-engineering-case.txt';
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+form.addEventListener('submit',event=>{
+  event.preventDefault();
+  const name=studentName.value.trim();
+  if(!name){
+    studentName.focus();
+    statusEl.textContent='Вкажи ім’я та прізвище перед надсиланням.';
+    return;
+  }
+  const submitButton=document.getElementById('submit');
+  submitButton.disabled=true;
+  submitButton.textContent='Надсилаємо…';
+  statusEl.textContent='Формуємо та надсилаємо твоє рішення…';
+  const payload={
+    student_name:name,
+    lesson_id:'1 — Практичний кейс',
+    score:'0',
+    total_questions:'0',
+    answers:JSON.stringify(collectAnswers())
+  };
+  const outgoing=document.createElement('form');
+  outgoing.method='POST';
+  outgoing.action=WEB_APP_URL;
+  outgoing.target='submissionFrame';
+  outgoing.acceptCharset='UTF-8';
+  Object.entries(payload).forEach(([key,value])=>{
+    const input=document.createElement('input');
+    input.type='hidden';
+    input.name=key;
+    input.value=value;
+    outgoing.appendChild(input);
+  });
+  document.body.appendChild(outgoing);
+  try{
+    outgoing.submit();
+    statusEl.textContent='Запит відправлено. Перевір, будь ласка, чи з’явився запис у таблиці Results.';
+    save();
+  }catch(error){
+    statusEl.textContent='Не вдалося надіслати запит. Спробуй ще раз або завантаж TXT-файл.';
+  }finally{
+    setTimeout(()=>{
+      outgoing.remove();
+      submitButton.disabled=false;
+      submitButton.textContent='Надіслати рішення ментору';
+    },1800);
+  }
+});
+document.getElementById('clear').addEventListener('click',()=>{
+  if(confirm('Очистити всі відповіді та ім’я студента?')){
+    ids.forEach(id=>document.getElementById(id).value='');
+    studentName.value='';
+    localStorage.removeItem(key);
+    statusEl.textContent='Форму очищено.';
+  }
+});
 </script>
 </body></html>
