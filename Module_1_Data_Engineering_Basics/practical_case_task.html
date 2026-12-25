@@ -74,7 +74,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:20px}
 </form>
 </main>
 <iframe name="submissionFrame" id="submissionFrame" title="Відправлення відповідей" style="display:none"></iframe>
-<footer>Чернетка зберігається в цьому браузері. Після надсилання перевір, що запис з'явився в таблиці Results.</footer>
+<footer>Чернетка зберігається в цьому браузері. </footer>
 <script>
 const ids=['sources','flow','storage','table','checks','batch','stream','users'];
 const key='de-module1-case-answer-v1';
@@ -143,8 +143,8 @@ form.addEventListener('submit',event=>{
   const payload={
     student_name:name,
     lesson_id:'1 — Практичний кейс',
-    score:'0',
-    total_questions:'0',
+    score:'',
+    total_questions:'',
     answers:JSON.stringify(collectAnswers())
   };
   const outgoing=document.createElement('form');
@@ -163,7 +163,7 @@ form.addEventListener('submit',event=>{
   try{
     outgoing.submit();
     save();
-    statusEl.textContent='Запит відправлено. Перевір, будь ласка, чи з’явився запис у таблиці Results.';
+    statusEl.textContent='Запит відправлено';
   }catch(error){
     statusEl.textContent='Не вдалося надіслати запит. Спробуй ще раз або завантаж TXT-файл.';
   }finally{
