@@ -258,7 +258,7 @@ $('submitResult').addEventListener('click',()=>{
  frame.addEventListener('load',()=>{
   if(initial){initial=false;form.submit();return;}
   submitted=true;$('submitResult').disabled=true;
-  $('submitStatus').className='status';$('submitStatus').textContent='Запит надіслано. Нижче відкрито твій результат і детальний розбір. Перевір таблицю викладача, щоб переконатися, що запис з’явився.';
+  $('submitStatus').className='status';$('submitStatus').textContent='Запит відправлено';
   renderReview(a,result);
  },{once:false});
  document.body.appendChild(frame);document.body.appendChild(form);
