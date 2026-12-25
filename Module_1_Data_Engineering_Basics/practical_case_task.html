@@ -162,8 +162,8 @@ form.addEventListener('submit',event=>{
   document.body.appendChild(outgoing);
   try{
     outgoing.submit();
-    statusEl.textContent='Запит відправлено. Перевір, будь ласка, чи з’явився запис у таблиці Results.';
     save();
+    statusEl.textContent='Запит відправлено. Перевір, будь ласка, чи з’явився запис у таблиці Results.';
   }catch(error){
     statusEl.textContent='Не вдалося надіслати запит. Спробуй ще раз або завантаж TXT-файл.';
   }finally{
