@@ -1,5 +1,5 @@
 -- ============================================================
--- MODULE 3 | PRACTICAL WORK
+-- MODULE 4 | PRACTICAL WORK
 -- SOLUTIONS
 -- DBMS: PostgreSQL
 -- Schema: company

@@ -1,5 +1,5 @@
 -- ============================================================
--- MODULE 3 | PRACTICAL WORK
+-- MODULE 4 | PRACTICAL WORK
 -- Theme: Business data analysis using SQL
 -- DBMS: PostgreSQL
 -- Schema: company
