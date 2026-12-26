@@ -1,0 +1,39 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Розбір — 5.1. Робота з файлами та директоріями</title><style>:root{--bg:#f2f5f3;--paper:#fff;--ink:#202a26;--muted:#68766f;--line:#dbe4de;--green:#315b45;--sage:#eaf1ec}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,Segoe UI,Arial,sans-serif}.wrap{max-width:960px;margin:32px auto;padding:0 20px}.hero{background:#202a26;color:#fff;border-bottom:5px solid #789681;border-radius:18px;padding:28px;margin-bottom:18px}.eyebrow{color:#b9cbbf;font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}h1{font-size:clamp(27px,4vw,40px);line-height:1.15;margin:10px 0}.hero p{color:#d8e2dc;margin:0}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin:14px 0}h2{font-size:22px;margin:8px 0}li{margin:7px 0}a{color:var(--green);font-weight:700;text-decoration:none}.nav{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px}.pill{display:inline-block;background:var(--sage);color:var(--green);padding:4px 10px;border-radius:99px;margin:4px 5px 0 0;font-size:12px;font-weight:800}.callout{background:#eef5ef;border-left:4px solid #789681;border-radius:9px;padding:14px 17px;margin:16px 0}.warning{background:#fff7ed;border-left:4px solid #a65a24;border-radius:9px;padding:14px 17px;margin:16px 0}pre{background:#17221d;color:#e6eee8;padding:17px;border-radius:10px;overflow:auto;font-size:13px;line-height:1.55}.footer{border-top:1px solid var(--line);padding-top:16px;margin:28px 0;color:var(--muted);font-size:13px}@media(max-width:600px){.wrap{margin:12px auto;padding:0 12px}.hero,.card{padding:16px}pre{font-size:12px}}</style><script src="../course-navigation.js" data-root="../" defer></script></head><body><main class="wrap"><header class="hero"><div class="eyebrow">Data Engineering Mentor · Модуль 5 · Урок 5.1</div><h1>Розбір — 5.1. Робота з файлами та директоріями</h1><p>Рішення з pathlib, csv та json.</p><div class="pill">Розбір завдання</div><div class="pill">Python</div><div class="nav"><a href="01_files_homework.html">Домашнє завдання</a><a href="01_files_solution.html">Розбір</a><a href="index.html">До модуля</a><a href="../index.html">Головна курсу</a></div></header><section class="card"><h2>Рішення</h2><pre><code>from pathlib import Path
+import csv
+import json
+
+BASE = Path(__file__).resolve().parent
+INPUT = BASE / "data" / "input"
+OUTPUT = BASE / "data" / "output"
+CONFIG = INPUT / "pipeline_config.json"
+
+if not CONFIG.exists():
+    raise FileNotFoundError(f"Config not found: {CONFIG}")
+
+with CONFIG.open(encoding="utf-8") as file:
+    config = json.load(file)
+
+source = INPUT / config["source_file"]
+target = OUTPUT / config["target_file"]
+if not source.exists():
+    raise FileNotFoundError(f"Source not found: {source}")
+
+OUTPUT.mkdir(parents=True, exist_ok=True)
+with source.open(newline="", encoding="utf-8") as file:
+    reader = csv.DictReader(file)
+    rows = [
+        {**row, "amount": float(row["amount"])}
+        for row in reader
+        if row["status"] == config["required_status"]
+    ]
+
+with target.open("w", newline="", encoding="utf-8") as file:
+    writer = csv.DictWriter(
+        file, fieldnames=["order_id", "customer_id", "amount", "status"]
+    )
+    writer.writeheader()
+    writer.writerows(rows)
+
+print("Rows written:", len(rows))
+print("Paid amount:", f"{sum(x['amount'] for x in rows):.2f}")</code></pre></section><section class="callout"><b>Контрольний вивід</b><pre><code>Rows written: 5
+Paid amount: 3880.00</code></pre></section><section class="card"><h2>Пояснення</h2><ul><li>Шляхи будуються відносно розташування скрипту.</li><li>Конфігурація відокремлює параметри від коду.</li><li>Вхідний файл не змінюється, результат пишеться в окрему директорію.</li><li>with автоматично закриває файли.</li></ul></section><footer class="footer">Data Engineering Mentor · Python для роботи з даними · Перевіряй рішення на контрольних даних.</footer></main></body></html>

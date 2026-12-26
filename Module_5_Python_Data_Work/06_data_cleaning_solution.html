@@ -1,0 +1,42 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Розбір — 5.6. Очищення та підготовка даних</title><style>:root{--bg:#f2f5f3;--paper:#fff;--ink:#202a26;--muted:#68766f;--line:#dbe4de;--green:#315b45;--sage:#eaf1ec}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,Segoe UI,Arial,sans-serif}.wrap{max-width:960px;margin:32px auto;padding:0 20px}.hero{background:#202a26;color:#fff;border-bottom:5px solid #789681;border-radius:18px;padding:28px;margin-bottom:18px}.eyebrow{color:#b9cbbf;font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}h1{font-size:clamp(27px,4vw,40px);line-height:1.15;margin:10px 0}.hero p{color:#d8e2dc;margin:0}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin:14px 0}h2{font-size:22px;margin:8px 0}li{margin:7px 0}a{color:var(--green);font-weight:700;text-decoration:none}.nav{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px}.pill{display:inline-block;background:var(--sage);color:var(--green);padding:4px 10px;border-radius:99px;margin:4px 5px 0 0;font-size:12px;font-weight:800}.callout{background:#eef5ef;border-left:4px solid #789681;border-radius:9px;padding:14px 17px;margin:16px 0}.warning{background:#fff7ed;border-left:4px solid #a65a24;border-radius:9px;padding:14px 17px;margin:16px 0}pre{background:#17221d;color:#e6eee8;padding:17px;border-radius:10px;overflow:auto;font-size:13px;line-height:1.55}.footer{border-top:1px solid var(--line);padding-top:16px;margin:28px 0;color:var(--muted);font-size:13px}@media(max-width:600px){.wrap{margin:12px auto;padding:0 12px}.hero,.card{padding:16px}pre{font-size:12px}}</style><script src="../course-navigation.js" data-root="../" defer></script></head><body><main class="wrap"><header class="hero"><div class="eyebrow">Data Engineering Mentor · Модуль 5 · Урок 5.6</div><h1>Розбір — 5.6. Очищення та підготовка даних</h1><p>Розбір перевірок якості, причин відхилення та звірки кількості.</p><div class="pill">Розбір завдання</div><div class="pill">Python</div><div class="nav"><a href="06_data_cleaning_homework.html">Домашнє завдання</a><a href="06_data_cleaning_solution.html">Розбір</a><a href="index.html">До модуля</a><a href="../index.html">Головна курсу</a></div></header><section class="card"><h2>Рішення</h2><pre><code>import pandas as pd
+
+df = pd.read_csv("orders_quality.csv", dtype={"order_id": "string"})
+df["amount_num"] = pd.to_numeric(df["amount"], errors="coerce")
+df["parsed_date"] = pd.to_datetime(
+    df["order_date"], format="%Y-%m-%d", errors="coerce"
+)
+
+reasons = [[] for _ in range(len(df))]
+seen = set()
+for i, row in df.iterrows():
+    key = row["order_id"]
+    if pd.isna(key) or not str(key).strip():
+        reasons[i].append("missing order_id")
+    elif key in seen:
+        reasons[i].append("duplicate order_id")
+    else:
+        seen.add(key)
+    if pd.isna(row["customer_id"]) or not str(row["customer_id"]).strip():
+        reasons[i].append("missing customer_id")
+    if pd.isna(row["amount_num"]):
+        reasons[i].append("amount is not numeric")
+    elif row["amount_num"] &lt;= 0:
+        reasons[i].append("amount must be positive")
+    if row["status"] not in {"paid", "pending", "failed"}:
+        reasons[i].append("invalid status")
+    if pd.isna(row["parsed_date"]):
+        reasons[i].append("invalid order_date")
+
+df["reject_reason"] = ["; ".join(x) for x in reasons]
+valid = df[df["reject_reason"].eq("")].copy()
+rejected = df[~df["reject_reason"].eq("")].copy()
+valid.to_csv("valid_orders.csv", index=False)
+rejected.to_csv("rejected_orders.csv", index=False)
+
+print("Valid:", len(valid))
+print("Rejected:", len(rejected))
+print("Valid amount:", valid["amount_num"].sum())
+print("Reconciliation:", len(valid) + len(rejected))</code></pre></section><section class="callout"><b>Контрольний результат</b><pre><code>Valid: 9
+Rejected: 6
+Valid amount: 6140.0
+Reconciliation: 15</code></pre></section><section class="warning">У промисловому процесі причини відхилення потрібно зберігати для кожного рядка. Не видаляй проблемні записи мовчки.</section><footer class="footer">Data Engineering Mentor · Python для роботи з даними · Перевіряй рішення на контрольних даних.</footer></main></body></html>
