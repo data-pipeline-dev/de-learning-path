@@ -16,3 +16,7 @@ python -m pytest homework_tests -v
 ```
 
 Для уроку 10.3 запусти також власні тести: `python -m pytest homework/lesson_10_3 -v`. Перевірки звіряють контрольні значення та структуру артефактів.
+
+## Формат звітів
+
+10.4 `etl_test_report.json`: rows, unique_order_ids, amount_sum, rows_after_repeat, amount_sum_after_repeat, missing_order_id_rejected. 10.5 `run_log.json`: run_id, start_time, end_time, status, received, accepted, rejected, inserted, updated, duration_seconds. `error_log.txt` — запис про невдалий запуск із ERROR та status=failed; у ньому не має бути повідомлення про успішне завершення.
