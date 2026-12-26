@@ -1,0 +1,27 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Розбір — Інтеграція Airflow з іншими інструментами</title><style>body{margin:0;background:#f2f5f3;color:#202a26;font:16px/1.65 Inter,Segoe UI,Arial,sans-serif}.wrap{max-width:920px;margin:28px auto;padding:0 18px}.hero{background:#202a26;color:#fff;border-bottom:5px solid #789681;border-radius:16px;padding:25px}.hero p{color:#d8e2dc}.card{background:white;border:1px solid #dbe4de;border-radius:13px;padding:18px;margin:13px 0}h1{font-size:clamp(26px,4vw,38px);line-height:1.15}a{color:#315b45;font-weight:700;text-decoration:none}.nav{display:flex;gap:14px;flex-wrap:wrap;margin-top:15px}.pill{display:inline-block;background:#eaf1ec;color:#315b45;padding:4px 10px;border-radius:99px;margin:4px;font-size:12px;font-weight:800}pre{background:#17221d;color:#e6eee8;padding:15px;border-radius:9px;overflow:auto;font-size:13px}.callout{background:#eef5ef;border-left:4px solid #789681;padding:14px;border-radius:9px}</style><script src="../course-navigation.js" data-root="../" defer></script></head><body><main class="wrap"><header class="hero"><div>DATA ENGINEERING MENTOR · МОДУЛЬ 11 · 07 integration</div><h1>Розбір — Інтеграція Airflow з іншими інструментами</h1><p>Приклад архітектури DAG та контрольних SQL-перевірок.</p><span class="pill">Розбір</span><div class="nav"><a href="07_integration_homework.html">Домашнє завдання</a><a href="07_integration_solution.html">Розбір</a><a href="index.html">До модуля</a><a href="../index.html">Головна курсу</a></div></header>
+<section class="card"><h2>Послідовність задач</h2><pre><code>check_source
+    >> transform
+    >> load
+    >> quality_check</code></pre><p>Великі дані не передаються через XCom. Transform записує clean/rejected файли у спільний каталог; XCom містить лише шляхи та лічильники.</p></section><section class="card"><h2>Перевірка трансформації</h2><pre><code>orders["amount_num"] = pd.to_numeric(
+    orders["amount"], errors="coerce"
+)
+valid = (
+    orders["amount_num"].gt(0)
+    &amp; orders["status"].isin(["paid", "pending", "failed"])
+    &amp; orders["customer_id"].isin(customers["customer_id"])
+)
+clean = orders.loc[valid].copy()
+rejected = orders.loc[~valid].copy()</code></pre><p>Після об'єднання з довідником використовуй <code>validate="many_to_one"</code>, щоб виявити дублікати customer_id.</p></section><section class="card"><h2>Load та reconciliation</h2><pre><code>INSERT INTO airflow_training.orders
+    (order_id, customer_id, amount, status)
+VALUES
+    (%s, %s, %s, %s)
+ON CONFLICT (order_id) DO UPDATE SET
+    customer_id = EXCLUDED.customer_id,
+    amount = EXCLUDED.amount,
+    status = EXCLUDED.status;
+
+SELECT
+    COUNT(*) AS rows,
+    COUNT(DISTINCT order_id) AS unique_orders,
+    SUM(amount) AS total_amount
+FROM airflow_training.orders;</code></pre><div class="callout"><b>Очікувано:</b> 6 рядків, 6 унікальних order_id, сума 3 990.00. Повторний DAG Run не збільшує кількість рядків.</div></section></main></body></html>
