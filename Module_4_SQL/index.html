@@ -1,7 +1,36 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Модуль 4 — Основи SQL</title><style>body{margin:0;background:#f1f4f2;color:#202a26;font:16px/1.6 Inter,Segoe UI,Arial,sans-serif}.wrap{max-width:900px;margin:36px auto;padding:0 20px}header,.card{background:#fff;border:1px solid #dbe4de;border-radius:14px;padding:22px;margin:14px 0}header{background:#202a26;color:white;border-bottom:5px solid #789681}header p,.muted{color:#aebdb4}.card p{color:#68766f}.card a{color:#315b45;font-weight:700;text-decoration:none;margin-right:16px}.back{color:#315b45;font-weight:700}</style><script src="../course-navigation.js" data-root="../" data-page="m4-index" defer></script></head><body><main class="wrap"><header><small>Data Engineering Mentor · Навчальний шлях</small><h1>Модуль 4. Основи SQL</h1><p>Практичні завдання та розбори SQL-запитів.</p></header>
-<article class="card"><h2>Практика 3. Основи вибірки даних I</h2><p>Початкові SELECT-запити та базова фільтрація.</p><a href="3_basis_of_selection_1/task.py">Завдання</a><a href="3_basis_of_selection_1/solution.py">Розбір</a></article>
-<article class="card"><h2>Практика 4. Основи вибірки даних II</h2><p>Розширені умови вибірки.</p><a href="4_basis_of_selection_2/task.py">Завдання</a><a href="4_basis_of_selection_2/solution.py">Розбір</a></article>
-<article class="card"><h2>Практика 5. Маніпулювання даними</h2><p>Операції зміни даних у базі.</p><a href="5_data_manipulation/task.py">Завдання</a><a href="5_data_manipulation/solution.py">Розбір</a></article>
-<article class="card"><h2>Практика 6. Розширений SQL</h2><p>Складніші запити та конструкції SQL.</p><a href="6_advanced_sql/task.py">Завдання</a><a href="6_advanced_sql/solution.py">Розбір</a></article>
-<article class="card"><h2>Практика 7. Бази даних і таблиці</h2><p>Створення та зміна об'єктів бази даних.</p><a href="7_dabases_and_tables/task.py">Завдання</a><a href="7_dabases_and_tables/solution.py">Розбір</a></article>
-<a class="back" href="../index.html">← Головна курсу</a></main></body></html>
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Практичні матеріали модуля 4 — Основи SQL. Завдання та розбори з PostgreSQL.">
+<title>Модуль 4 — Основи SQL</title>
+<style>
+:root{--bg:#f1f4f2;--paper:#fff;--ink:#202a26;--muted:#68766f;--line:#dbe4de;--green:#315b45;--dark:#202a26}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,Segoe UI,Arial,sans-serif}
+.wrap{max-width:1000px;margin:36px auto;padding:0 22px}
+.hero{background:var(--dark);color:#fff;border-bottom:5px solid #789681;border-radius:18px;padding:32px;margin-bottom:22px}
+.eyebrow{font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:#b9cbbf;font-weight:800}
+h1{font-size:clamp(30px,4vw,42px);line-height:1.15;margin:10px 0}h2{font-size:21px;margin:0 0 8px}
+.hero p{color:#d8e2dc;margin:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:15px}
+.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:21px;display:flex;flex-direction:column;gap:8px}
+.num{color:var(--green);font-size:11px;font-weight:850;letter-spacing:.1em;text-transform:uppercase}
+.card p{color:var(--muted);font-size:14px;margin:0;flex:1}
+.links{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.links a{color:var(--green);font-size:13px;font-weight:750;text-decoration:none}.links a:hover{text-decoration:underline}
+.info{background:#eaf1ec;border-left:4px solid #789681;border-radius:10px;padding:16px 18px;margin:18px 0 22px}
+@media(max-width:600px){.wrap{margin:18px auto;padding:0 12px}.hero{padding:22px}.card{padding:18px}}
+</style>
+<script src="../course-navigation.js" data-root="../" data-page="m4-index" defer></script>
+</head>
+<body><main class="wrap">
+<header class="hero"><div class="eyebrow">Data Engineering Mentor · PostgreSQL</div><h1>Модуль 4. Основи SQL</h1><p>Практичні матеріали до уроків 3–7: умови завдань і готові розбори з наявних файлів репозиторію.</p></header>
+<div class="info"><b>Як працювати:</b> спочатку відкрий завдання, виконай запити у DBeaver, а потім звір результат із розбором. Умови та SQL-код перенесені з наявних файлів GitHub; нові вправи не додавалися.</div>
+<section class="grid">
+<article class="card"><div class="num">Урок 3 · SELECT</div><h2>Основи вибірки даних I</h2><p>Три бізнес-кейси: аналіз зарплат за підрозділами, продажів працівників і сегментація клієнтів.</p><div class="links"><a href="https://app.notion.com/p/4262777810fb801bae93ff555ef9e603" target="_blank" rel="noopener noreferrer">Теорія в Notion</a><a href="03_selection_1_task.html">Завдання</a><a href="03_selection_1_solution.html">Розбір</a></div></article>
+<article class="card"><div class="num">Урок 4 · JOIN / CTE / UNION</div><h2>Основи вибірки даних II</h2><p>Аналіз пасажирів, платежів членів родини, зарплат підрозділів і маршрутів.</p><div class="links"><a href="https://app.notion.com/p/4272777810fb80cd8eefe74f1d08e106" target="_blank" rel="noopener noreferrer">Теорія в Notion</a><a href="04_selection_2_task.html">Завдання</a><a href="04_selection_2_solution.html">Розбір</a></div></article>
+<article class="card"><div class="num">Урок 5 · DML</div><h2>Маніпулювання даними</h2><p>INSERT, UPDATE, DELETE та робота з тимчасовими таблицями в межах п’яти практичних кейсів.</p><div class="links"><a href="https://app.notion.com/p/4272777810fb806e953ec7eadc121da2" target="_blank" rel="noopener noreferrer">Теорія в Notion</a><a href="05_data_manipulation_task.html">Завдання</a><a href="05_data_manipulation_solution.html">Розбір</a></div></article>
+<article class="card"><div class="num">Урок 6 · Advanced SQL</div><h2>Розширений SQL</h2><p>Аналітичні запити, віконні функції, ранжування, часові інтервали та накопичувальні показники.</p><div class="links"><a href="https://app.notion.com/p/4282777810fb80caa8dbe71574be4528" target="_blank" rel="noopener noreferrer">Теорія в Notion</a><a href="06_advanced_sql_task.html">Завдання</a><a href="06_advanced_sql_solution.html">Розбір</a></div></article>
+<article class="card"><div class="num">Урок 7 · Database objects</div><h2>Бази даних і таблиці</h2><p>Створення тимчасових таблиць, обмеження, індекси, представлення та аналіз структури через information_schema.</p><div class="links"><a href="https://app.notion.com/p/42e2777810fb8055912df69774cfd76f" target="_blank" rel="noopener noreferrer">Теорія в Notion</a><a href="07_databases_tables_task.html">Завдання</a><a href="07_databases_tables_solution.html">Розбір</a></div></article>
+</section>
+</main></body></html>
