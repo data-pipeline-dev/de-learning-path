@@ -47,8 +47,8 @@ jobs:
             if (files.length === 0) errors.push("У Pull Request немає змінених файлів.");
 
             const body = pr.body || "";
-            const moduleMatch = body.match(/^Module:\\s*`?(Module_[0-9]+_[A-Za-z0-9_]+)`?\\s*$/im);
-            const taskMatch = body.match(/^Task:\\s*`?([A-Za-z0-9_-]{1,100})`?\\s*$/im);
+            const moduleMatch = body.match(/^Module:\s*`?(Module_[0-9]+_[A-Za-z0-9_]+)`?\s*$/im);
+            const taskMatch = body.match(/^Task:\s*`?([A-Za-z0-9_-]{1,100})`?\s*$/im);
 
             if (!moduleMatch) errors.push("У PR description вкажи окремим рядком: Module: Module_5_Python_Data_Work");
             if (!taskMatch) errors.push("У PR description вкажи окремим рядком: Task: task_5_1");
@@ -104,7 +104,7 @@ jobs:
             }
 
             if (errors.length) {
-              core.setFailed("Перевірка PR не пройдена:\\n- " + [...new Set(errors)].join("\\n- "));
+              core.setFailed("Перевірка PR не пройдена:\n- " + [...new Set(errors)].join("\n- "));
               return;
             }
 
@@ -114,7 +114,7 @@ jobs:
 
             await core.summary
               .addHeading("Перевірка студентської роботи")
-              .addRaw(`✅ Fork, автор, тека студента та межі одного завдання підтверджені.\\n\\n- Файлів: ${files.length}\\n- Модуль: ${moduleMatch[1]}\\n- Завдання: ${taskMatch[1]}\\n\\nСтудентський код не запускався.`)
+              .addRaw(`✅ Fork, автор, тека студента та межі одного завдання підтверджені.\n\n- Файлів: ${files.length}\n- Модуль: ${moduleMatch[1]}\n- Завдання: ${taskMatch[1]}\n\nСтудентський код не запускався.`)
               .write();
 
       - name: Create short-lived GitHub App token for private grader dispatch
