@@ -1,0 +1,38 @@
+name: Validate pytest suites
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  validate-homework-suites:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        module:
+          - Module_5_Python_Data_Work
+          - Module_6_PostgreSQL_Modeling
+          - Module_7_ETL_Pipelines
+          - Module_8_Docker
+          - Module_9_Spark
+          - Module_10_Data_Quality
+          - Module_11_Airflow
+          - Module_12_Final_Project
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pytest
+        run: python -m pip install "pytest>=8,<10"
+      - name: Compile test files
+        working-directory: ${{ matrix.module }}
+        run: |
+          python -m compileall -q homework_tests
+      - name: Collect homework tests
+        working-directory: ${{ matrix.module }}
+        run: |
+          python -m pytest --collect-only -q homework_tests
