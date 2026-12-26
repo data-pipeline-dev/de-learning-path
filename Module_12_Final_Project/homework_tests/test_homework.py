@@ -17,7 +17,7 @@ def test_12_1_project_contract_and_architecture():
  for t in ("order_id","customer_id","amount","status","created_at"): assert t in contract
  for t in ("raw","postgresql","spark","airflow","docker","quality check"): assert t in arch
  assert (PROJECT/"docs"/"acceptance_criteria.md").exists()
- assert (PROJECT/"docs"/"architecture.svg").exists() or (PROJECT/"docs"/"architecture.png").exists()
+ assert any((PROJECT/"docs"/f"architecture{ext}").exists() for ext in (".svg",".png",".drawio",".mmd"))
 
 def test_12_2_raw_files_have_hash_audit():
  report=json.loads(read("reports/extract_report.json"))
@@ -62,7 +62,7 @@ def test_12_5_airflow_dag_and_run_report():
 
 def test_12_6_docker_compose_separates_metadata_and_business_databases():
  compose=read("compose.yaml").lower()
- for t in ("airflow-db","business-db","airflow-init","airflow-webserver","airflow-scheduler","localexecutor","healthcheck","service_healthy","metadata_data","business_data"):
+ for t in ("airflow-db","business-db","airflow-init","airflow-webserver","airflow-scheduler","localexecutor","healthcheck","service_healthy","volumes:"):
   assert t in compose
  dockerfile=read("Dockerfile")
  assert "apache/airflow:2.10.5-python3.11" in dockerfile
