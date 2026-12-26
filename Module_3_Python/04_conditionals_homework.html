@@ -18,15 +18,23 @@ pre code{background:transparent;padding:0;color:inherit}.nav{display:flex;gap:10
 a{color:var(--blue)}
 @media(max-width:600px){.wrap{margin:14px auto;padding:0 12px}.hero,.card{padding:19px}pre{font-size:12px}}
 </style><script src="../course-navigation.js" data-root="../" data-page="m3-04-hw" defer></script></head><body><main class="wrap">
-<header class="hero"><div class="kicker">Data Engineering · Модуль 2 · Урок 4</div>
+<header class="hero"><div class="kicker">Data Engineering · Модуль 3 · Урок 4</div>
 <h1>Домашнє завдання — Урок 4. Умовні конструкції</h1><p class="muted">Побудувати правила прийняття або відхилення замовлення.</p>
 <div class="pill">Домашнє завдання</div><div class="pill">Python</div><div class="pill">Практика</div>
 <div class="nav"><a href="04_conditionals_homework.html">Домашнє завдання</a><a href="04_conditionals_solution.html">Розбір завдання</a><a href="../index.html">До переліку уроків</a></div>
 </header>
 <section class="card"><h2>Мета практики</h2><p>if, elif, else, вкладені умови, складені умови.</p><div class="callout"><strong>Сценарій:</strong> Побудувати правила прийняття або відхилення замовлення.</div></section>
-<section class="card"><h2>Завдання</h2><ol><li><strong>Валідація полів</strong><br>Перевір, що order_id заданий, quantity більша за 0, а unit_price більша за 0. Для кожної помилки виведи зрозуміле повідомлення.</li><li><strong>Статус оплати</strong><br>Для paid виведи, що замовлення готове до наступного етапу; для pending — очікує оплати; для failed — оплату відхилено; для інших значень — невідомий статус.</li><li><strong>Пріоритет обробки</strong><br>Якщо сума від 1000 — high, від 500 — medium, інакше low.</li><li><strong>Рішення</strong><br>Замовлення можна обробляти лише якщо поля коректні та оплата paid. Виведи одне фінальне рішення.</li><li><strong>Тестування</strong><br>Перевір щонайменше п'ять комбінацій, включно з некоректною кількістю та невідомим статусом.</li></ol></section>
-<section class="card"><h2>Додаткове завдання</h2><p>Додай правило: якщо клієнт має premium-рівень і сума від 500, присвоюй пріоритет urgent.</p></section>
-<section class="card"><h2>Що потрібно здати</h2><ul><li>Python-файл або проєкт із виконаним рішенням.</li><li>Короткий опис логіки: які кроки виконує програма.</li><li>Приклади запуску та отриманого результату.</li><li>Перевірку щонайменше на кількох різних вхідних випадках.</li></ul></section>
+<section class="card"><h2>Завдання</h2><p>Перевір п'ять конкретних замовлень. Для кожного застосуй правила: order_id має бути заданий, quantity &gt; 0, unit_price &gt; 0. Якщо поля коректні, визнач статус: paid — ready; pending — waiting; failed або cancelled — rejected; інше значення — unknown.</p>
+<pre><code>orders = [
+    (1001, 2, 150.00, "paid"),
+    (1002, 1, 850.00, "pending"),
+    (1003, 0, 120.00, "paid"),
+    (1004, 1, 1500.00, "failed"),
+    (1005, 3, 100.00, "unknown"),
+]</code></pre>
+<ol><li>Перевір обов'язковий ID, кількість і ціну.</li><li>Використай if/elif/else для класифікації статусу.</li><li>Виведи ID, результат перевірки та фінальне рішення.</li></ol>
+<div class="check"><strong>Контрольний результат</strong><p>1001 — ready; 1002 — waiting; 1003 — rejected через нульову кількість; 1004 — rejected; 1005 — unknown.</p></div></section>
+<section class="card"><h2>Що потрібно здати</h2><ul><li>Файл Python із перевіркою всіх п'яти записів.</li><li>Результат запуску та коротке пояснення порядку умов.</li></ul></section><section class="card"><h2>Що потрібно здати</h2><ul><li>Python-файл або проєкт із виконаним рішенням.</li><li>Короткий опис логіки: які кроки виконує програма.</li><li>Приклади запуску та отриманого результату.</li><li>Перевірку щонайменше на кількох різних вхідних випадках.</li></ul></section>
 <section class="check"><strong>Критерії приймання</strong><p>Гілки взаємовиключні та правильно впорядковані; невідомі статуси обробляються; некоректні записи не отримують статус готових.</p></section>
 <section class="warning"><strong>Порада</strong><p>Спочатку розв'яжи основну частину без підглядання в розбір. Якщо результат відрізняється, перевір вхідні дані, типи значень і послідовність кроків.</p></section>
 
