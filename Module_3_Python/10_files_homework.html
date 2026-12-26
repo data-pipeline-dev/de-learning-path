@@ -18,15 +18,25 @@ pre code{background:transparent;padding:0;color:inherit}.nav{display:flex;gap:10
 a{color:var(--blue)}
 @media(max-width:600px){.wrap{margin:14px auto;padding:0 12px}.hero,.card{padding:19px}pre{font-size:12px}}
 </style><script src="../course-navigation.js" data-root="../" data-page="m3-10-hw" defer></script></head><body><main class="wrap">
-<header class="hero"><div class="kicker">Data Engineering · Модуль 2 · Урок 10</div>
+<header class="hero"><div class="kicker">Data Engineering · Модуль 3 · Урок 10</div>
 <h1>Домашнє завдання — Урок 10. Робота з файлами</h1><p class="muted">Побудувати простий файловий процес: прочитати замовлення, підготувати результат і зберегти його.</p>
 <div class="pill">Домашнє завдання</div><div class="pill">Python</div><div class="pill">Практика</div>
 <div class="nav"><a href="10_files_homework.html">Домашнє завдання</a><a href="10_files_solution.html">Розбір завдання</a><a href="../index.html">До переліку уроків</a></div>
 </header>
 <section class="card"><h2>Мета практики</h2><p>pathlib, open(), with, читання та запис тексту, CSV, JSON, кодування.</p><div class="callout"><strong>Сценарій:</strong> Побудувати простий файловий процес: прочитати замовлення, підготувати результат і зберегти його.</div></section>
-<section class="card"><h2>Завдання</h2><ol><li><strong>Структура файлів</strong><br>Створи папки data/input і data/output. Перевір наявність вхідного CSV через pathlib.</li><li><strong>Читання CSV</strong><br>Прочитай файл orders.csv за допомогою модуля csv. Виведи заголовки та кількість рядків.</li><li><strong>Трансформація</strong><br>Для кожного запису розрахуй total = quantity * unit_price. Збережи тільки записи зі статусом paid.</li><li><strong>Запис результату</strong><br>Запиши результат у processed_orders.csv із заголовками order_id, customer_id, total.</li><li><strong>JSON-звіт</strong><br>Створи summary.json із кількістю вхідних записів, кількістю оплачених записів і сумарною виручкою.</li></ol></section>
-<section class="card"><h2>Додаткове завдання</h2><p>Якщо вхідного файлу немає, створи зрозуміле повідомлення й заверши програму без traceback.</p></section>
-<section class="card"><h2>Що потрібно здати</h2><ul><li>Python-файл або проєкт із виконаним рішенням.</li><li>Короткий опис логіки: які кроки виконує програма.</li><li>Приклади запуску та отриманого результату.</li><li>Перевірку щонайменше на кількох різних вхідних випадках.</li></ul></section>
+<section class="card"><h2>Завдання</h2><p>Створи структуру папок data/input та data/output. У файлі data/input/orders.csv розмісти точний набір:</p>
+<pre><code>order_id,customer_id,order_date,quantity,unit_price,amount,status
+1001,C101,2026-12-01,2,150.00,300.00,paid
+1002,C102,2026-12-01,1,850.00,850.00,paid
+1003,C101,2026-12-02,3,120.00,360.00,pending
+1004,C103,2026-12-02,1,1500.00,1500.00,paid
+1005,C102,2026-12-03,2,75.00,150.00,failed
+1006,C104,2026-12-03,4,200.00,800.00,paid
+1007,C103,2026-12-04,1,430.00,430.00,paid
+1008,C101,2026-12-04,2,90.00,180.00,pending</code></pre>
+<ol><li>Перевір існування файлу за допомогою pathlib.</li><li>Прочитай CSV через csv.DictReader, виведи заголовки та кількість рядків.</li><li>Перетвори quantity та unit_price на числа, розрахуй total.</li><li>Запиши лише paid-замовлення у data/output/processed_orders.csv з колонками order_id, customer_id, total.</li><li>Створи summary.json з input_rows, paid_rows і paid_revenue.</li></ol>
+<div class="check"><strong>Контрольний результат</strong><p>input_rows — 8; paid_rows — 5; paid_revenue — 3880.00. Початковий CSV залишається без змін.</p></div></section>
+<section class="card"><h2>Що потрібно здати</h2><ul><li>Проєкт orders_pipeline із main.py та обома вихідними файлами.</li><li>Результат запуску та коротке пояснення шляхів до файлів.</li></ul></section><section class="card"><h2>Що потрібно здати</h2><ul><li>Python-файл або проєкт із виконаним рішенням.</li><li>Короткий опис логіки: які кроки виконує програма.</li><li>Приклади запуску та отриманого результату.</li><li>Перевірку щонайменше на кількох різних вхідних випадках.</li></ul></section>
 <section class="check"><strong>Критерії приймання</strong><p>Файли відкриваються через with; шляхи формуються через pathlib; CSV читається/записується модулем csv; JSON має валідну структуру.</p></section>
 <section class="warning"><strong>Порада</strong><p>Спочатку розв'яжи основну частину без підглядання в розбір. Якщо результат відрізняється, перевір вхідні дані, типи значень і послідовність кроків.</p></section>
 
