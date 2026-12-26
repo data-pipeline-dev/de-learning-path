@@ -49,6 +49,7 @@ with DAG(
     start_date=pendulum.datetime(2026, 1, 1, tz="UTC"),
     schedule="@daily",
     catchup=False,
+    max_active_runs=1,
     default_args=default_args,
     tags=["final-project", "local", "etl"],
 ) as dag:
