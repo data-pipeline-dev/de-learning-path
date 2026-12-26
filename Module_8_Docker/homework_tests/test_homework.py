@@ -31,6 +31,8 @@ def test_8_4_dockerfile_build_context():
     dockerfile=read("lesson_8_4","Dockerfile")
     for term in ("FROM python:3.12-slim","WORKDIR /app","COPY requirements.txt","RUN pip install","COPY main.py","CMD"):
         assert term.lower() in dockerfile.lower(), f"Dockerfile має містити {term}"
+    requirements=read("lesson_8_4","requirements.txt")
+    assert "pandas==2.2.3" in requirements
     ignore=read("lesson_8_4",".dockerignore")
     for term in (".env",".venv","__pycache__",".git"):
         assert term in ignore
