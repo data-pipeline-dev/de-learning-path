@@ -43,12 +43,12 @@ pre code{font:inherit}.foot{font-size:13px;color:var(--muted);border-top:1px sol
 -- Use WHERE 1=2 to copy the column structure without records.
 
 -- 2. Add the following constraints:
---    employee_id  - PRIMARY KEY
+--    id            - PRIMARY KEY
 --    department_id - NOT NULL
 --    salary        - NOT NULL
 --    salary        - CHECK (salary &gt;= 0)
 
--- 3. Insert employee_id, department_id and salary
+-- 3. Insert id, department_id and salary
 --    from company.employees.
 --    Exclude records where department_id or salary is NULL.
 
