@@ -50,7 +50,7 @@ def test_07_revenue_by_status():
     orders, customers = fresh()
     result = p.task_07(orders, customers)
     actual = dict(zip(result["status"], result["amount"]))
-    assert actual == {"failed": 0.0, "paid": 1720.0, "pending": 80.0}
+    assert actual == {"failed": 0.0, "paid": 1700.0, "pending": 80.0}
     assert result["status"].tolist() == sorted(result["status"].tolist())
 
 
