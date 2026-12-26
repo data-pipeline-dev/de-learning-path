@@ -18,15 +18,29 @@ pre code{background:transparent;padding:0;color:inherit}.nav{display:flex;gap:10
 a{color:var(--blue)}
 @media(max-width:600px){.wrap{margin:14px auto;padding:0 12px}.hero,.card{padding:19px}pre{font-size:12px}}
 </style><script src="../course-navigation.js" data-root="../" data-page="m3-13-hw" defer></script></head><body><main class="wrap">
-<header class="hero"><div class="kicker">Data Engineering · Модуль 2 · Урок 13</div>
+<header class="hero"><div class="kicker">Data Engineering · Модуль 3 · Урок 13</div>
 <h1>Домашнє завдання — Урок 13. Основи роботи з бібліотекою Pandas</h1><p class="muted">Побудувати невеликий аналітичний ETL-крок для набору замовлень.</p>
 <div class="pill">Домашнє завдання</div><div class="pill">Python</div><div class="pill">Практика</div>
 <div class="nav"><a href="13_pandas_homework.html">Домашнє завдання</a><a href="13_pandas_solution.html">Розбір завдання</a><a href="../index.html">До переліку уроків</a></div>
 </header>
 <section class="card"><h2>Мета практики</h2><p>Series, DataFrame, read_csv(), дослідження даних, фільтрація, пропуски, перетворення, groupby(), to_csv().</p><div class="callout"><strong>Сценарій:</strong> Побудувати невеликий аналітичний ETL-крок для набору замовлень.</div></section>
-<section class="card"><h2>Завдання</h2><ol><li><strong>Підготовка набору</strong><br>Створи orders.csv щонайменше з 12 рядками й колонками order_id, customer_id, order_date, amount, status. Додай повторних клієнтів, пропуск і некоректну суму.</li><li><strong>Завантаження та профілювання</strong><br>Зчитай CSV у DataFrame. Виведи head(), shape, columns, dtypes, info() та describe().</li><li><strong>Перевірка схеми</strong><br>Переконайся, що всі обов'язкові колонки існують. Якщо ні — зупини обробку з ValueError.</li><li><strong>Очищення</strong><br>Перетвори amount на число, order_date — на дату, status — у нижній регістр без зайвих пробілів. Порахуй пропуски.</li><li><strong>Фільтрація та агрегування</strong><br>Сформуй окремий DataFrame валідних paid-замовлень. Згрупуй за customer_id та порахуй кількість замовлень, суму й середній чек.</li><li><strong>Експорт</strong><br>Збережи результат у customer_summary.csv без індексу.</li></ol></section>
-<section class="card"><h2>Додаткове завдання</h2><p>Додай окремий файл rejected_orders.csv із записами, які не пройшли перевірку, та поясненням причини відхилення.</p></section>
-<section class="card"><h2>Що потрібно здати</h2><ul><li>Python-файл або проєкт із виконаним рішенням.</li><li>Короткий опис логіки: які кроки виконує програма.</li><li>Приклади запуску та отриманого результату.</li><li>Перевірку щонайменше на кількох різних вхідних випадках.</li></ul></section>
+<section class="card"><h2>Завдання</h2><p>Створи orders.csv із точним вмістом. Перші 8 рядків — базові замовлення, останні 4 навмисно містять проблеми якості даних.</p>
+<pre><code>order_id,customer_id,order_date,amount,status
+1001,C101,2026-12-01,300.00,paid
+1002,C102,2026-12-01,850.00,paid
+1003,C101,2026-12-02,360.00,pending
+1004,C103,2026-12-02,1500.00,paid
+1005,C102,2026-12-03,150.00,failed
+1006,C104,2026-12-03,800.00,paid
+1007,C103,2026-12-04,430.00,paid
+1008,C101,2026-12-04,180.00,pending
+1009,C105,2026-12-05,abc,paid
+1010,,2026-12-05,50.00,paid
+1011,C106,not-a-date,100.00,paid
+1012,C106,2026-12-06,-100.00,paid</code></pre>
+<ol><li>Завантаж CSV у DataFrame та виведи head(), shape, columns, dtypes, info() і describe().</li><li>Перевір наявність колонок order_id, customer_id, order_date, amount, status; якщо колонки бракує — зупини обробку через ValueError.</li><li>Перетвори amount на число, order_date — на дату, status — на рядок у нижньому регістрі без зайвих пробілів.</li><li>Створи окремі DataFrame валідних і відхилених рядків. Валідний рядок має містити order_id, customer_id, коректну дату та додатну числову amount.</li><li>Для валідних paid-замовлень згрупуй дані за customer_id та порахуй кількість, суму й середній чек.</li><li>Збережи customer_summary.csv і rejected_orders.csv без індексу.</li></ol>
+<div class="check"><strong>Контрольний результат</strong><p>8 валідних рядків і 4 відхилені. customer_summary: C101 — 1 замовлення, 300.00; C102 — 1, 850.00; C103 — 2, 1930.00; C104 — 1, 800.00. Загальна сума paid — 3880.00.</p></div></section>
+<section class="card"><h2>Що потрібно здати</h2><ul><li>Python-файл із виконаною обробкою.</li><li>Вихідні customer_summary.csv та rejected_orders.csv.</li><li>Короткий опис правил валідації та результатів.</li></ul></section><section class="card"><h2>Що потрібно здати</h2><ul><li>Python-файл або проєкт із виконаним рішенням.</li><li>Короткий опис логіки: які кроки виконує програма.</li><li>Приклади запуску та отриманого результату.</li><li>Перевірку щонайменше на кількох різних вхідних випадках.</li></ul></section>
 <section class="check"><strong>Критерії приймання</strong><p>Початковий DataFrame не втрачається; типи конвертуються явно; умови Pandas обгорнуті в дужки; групування й експорт дають коректну таблицю.</p></section>
 <section class="warning"><strong>Порада</strong><p>Спочатку розв'яжи основну частину без підглядання в розбір. Якщо результат відрізняється, перевір вхідні дані, типи значень і послідовність кроків.</p></section>
 
