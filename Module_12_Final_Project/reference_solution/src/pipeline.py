@@ -37,9 +37,11 @@ def extract(run_id: str) -> dict:
         raw_dir / "customers.csv",
         dtype={"customer_id": "string"},
     )
-    if not {"order_id", "customer_id", "amount", "status", "created_at"}.issubset(orders.columns):
+    required_orders = {"order_id", "customer_id", "amount", "status", "created_at"}
+    required_customers = {"customer_id", "customer_name", "city"}
+    if not required_orders.issubset(orders.columns):
         raise ValueError("orders.csv does not match the data contract")
-    if not {"customer_id", "customer_name", "city"}.issubset(customers.columns):
+    if not required_customers.issubset(customers.columns):
         raise ValueError("customers.csv does not match the data contract")
 
     result = {
@@ -53,7 +55,7 @@ def extract(run_id: str) -> dict:
     return result
 
 
-def transform(extract_result: dict) -> dict:
+def validate(extract_result: dict) -> dict:
     raw_dir = Path(extract_result["raw_dir"])
     orders = pd.read_csv(
         raw_dir / "orders.csv",
@@ -64,10 +66,10 @@ def transform(extract_result: dict) -> dict:
         dtype={"customer_id": "string"},
     )
 
-    customer_ids = set(customers["customer_id"].dropna().astype(str))
     if customers["customer_id"].duplicated().any():
         raise ValueError("customers.csv contains duplicate customer_id values")
 
+    customer_ids = set(customers["customer_id"].dropna().astype(str))
     df = orders.copy()
     df["order_id"] = df["order_id"].astype("string").str.strip()
     df["customer_id"] = df["customer_id"].astype("string").str.strip()
@@ -115,22 +117,14 @@ def transform(extract_result: dict) -> dict:
     accepted["order_id"] = accepted["order_id"].astype(int)
     accepted["amount"] = accepted["amount_num"].astype(float)
     accepted["created_at"] = accepted["created_at_parsed"].dt.strftime("%Y-%m-%d %H:%M:%S")
-    accepted = accepted.merge(
-        customers[["customer_id", "customer_name", "city"]],
-        on="customer_id",
-        how="left",
-        validate="many_to_one",
-    )
-    if accepted["city"].isna().any():
-        raise ValueError("Validated orders contain a customer without a city")
 
     run_key = extract_result["run_key"]
-    output_dir = DATA_ROOT / "processed" / run_key
+    accepted_dir = DATA_ROOT / "validated" / run_key
     rejected_dir = DATA_ROOT / "rejected" / run_key
-    output_dir.mkdir(parents=True, exist_ok=True)
+    accepted_dir.mkdir(parents=True, exist_ok=True)
     rejected_dir.mkdir(parents=True, exist_ok=True)
 
-    accepted_path = output_dir / "orders_clean.csv"
+    accepted_path = accepted_dir / "orders_accepted.csv"
     rejected_path = rejected_dir / "orders_rejected.csv"
     accepted.drop(columns=["amount_num", "created_at_parsed", "reject_reason"]).to_csv(
         accepted_path, index=False
@@ -149,6 +143,39 @@ def transform(extract_result: dict) -> dict:
     }
     if result["received"] != result["accepted"] + result["rejected"]:
         raise AssertionError("received != accepted + rejected")
+    logger.info("Validate completed: %s", result)
+    return result
+
+
+def transform(validation_result: dict) -> dict:
+    accepted = pd.read_csv(
+        validation_result["accepted_path"],
+        dtype={"customer_id": "string"},
+    )
+    customers = pd.read_csv(
+        Path(validation_result["raw_dir"]) / "customers.csv",
+        dtype={"customer_id": "string"},
+    )
+
+    enriched = accepted.merge(
+        customers[["customer_id", "customer_name", "city"]],
+        on="customer_id",
+        how="left",
+        validate="many_to_one",
+    )
+    if enriched["city"].isna().any() or enriched["customer_name"].isna().any():
+        raise ValueError("Accepted order has no matching customer details")
+
+    output_dir = DATA_ROOT / "processed" / validation_result["run_key"]
+    output_dir.mkdir(parents=True, exist_ok=True)
+    processed_path = output_dir / "orders_clean.csv"
+    enriched.to_csv(processed_path, index=False)
+
+    result = {
+        **validation_result,
+        "processed_path": str(processed_path),
+        "transformed_rows": len(enriched),
+    }
     logger.info("Transform completed: %s", result)
     return result
 
@@ -157,7 +184,7 @@ def load(transform_result: dict) -> dict:
     from airflow.providers.postgres.hooks.postgres import PostgresHook
     from psycopg2.extras import execute_values
 
-    accepted = pd.read_csv(transform_result["accepted_path"])
+    accepted = pd.read_csv(transform_result["processed_path"])
     rows = [
         (
             int(row.order_id),
@@ -255,9 +282,9 @@ def quality_check(load_result: dict) -> dict:
     row_count, unique_orders, total_amount = row
     if load_result["received"] != load_result["accepted"] + load_result["rejected"]:
         raise AssertionError("Input reconciliation failed")
-    if row_count != 6 or unique_orders != 6:
+    if row_count != load_result["accepted"] or unique_orders != load_result["accepted"]:
         raise AssertionError(f"Unexpected target row counts: {row_count}, {unique_orders}")
-    if round(float(total_amount), 2) != 3990.00:
+    if round(float(total_amount), 2) != load_result["accepted_amount"]:
         raise AssertionError(f"Unexpected target amount: {total_amount}")
 
     result = {
@@ -281,8 +308,9 @@ def spark_mart(quality_result: dict) -> dict:
         .getOrCreate()
     )
     try:
-        source = quality_result["accepted_path"]
-        df = spark.read.option("header", True).option("inferSchema", True).csv(source)
+        df = spark.read.option("header", True).option("inferSchema", True).csv(
+            quality_result["processed_path"]
+        )
         mart = (
             df.withColumn("order_month", F.substring("created_at", 1, 7))
             .groupBy("order_month", "city", "status")
@@ -306,7 +334,7 @@ def write_report(result: dict) -> dict:
     path = report_dir / f"{result['run_key']}.json"
     report = {
         key: value for key, value in result.items()
-        if key not in {"raw_dir", "accepted_path", "rejected_path"}
+        if key not in {"raw_dir", "accepted_path", "rejected_path", "processed_path"}
     }
     path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     logger.info("Report written: %s", path)
