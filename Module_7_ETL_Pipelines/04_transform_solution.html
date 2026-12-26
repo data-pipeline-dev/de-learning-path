@@ -7,11 +7,12 @@ valid_amount = orders["amount_num"].notna() &amp; (orders["amount_num"] &gt; 0)
 valid_key = orders["order_id"].notna() &amp; ~orders["order_id"].duplicated(keep="first")
 valid_customer = orders["customer_id"].isin(customers["customer_id"])
 
+duplicate_ids = orders["order_id"].duplicated(keep="first")
 reasons = [[] for _ in range(len(orders))]
 for pos, (_, row) in enumerate(orders.iterrows()):
     if pd.isna(row["order_id"]):
         reasons[pos].append("missing order_id")
-    elif orders["order_id"].duplicated(keep="first").iloc[pos]:
+    elif duplicate_ids.iloc[pos]:
         reasons[pos].append("duplicate order_id")
     if not valid_status.iloc[pos]:
         reasons[pos].append("invalid status")
