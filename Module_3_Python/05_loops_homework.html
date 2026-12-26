@@ -18,15 +18,26 @@ pre code{background:transparent;padding:0;color:inherit}.nav{display:flex;gap:10
 a{color:var(--blue)}
 @media(max-width:600px){.wrap{margin:14px auto;padding:0 12px}.hero,.card{padding:19px}pre{font-size:12px}}
 </style><script src="../course-navigation.js" data-root="../" data-page="m3-05-hw" defer></script></head><body><main class="wrap">
-<header class="hero"><div class="kicker">Data Engineering · Модуль 2 · Урок 5</div>
+<header class="hero"><div class="kicker">Data Engineering · Модуль 3 · Урок 5</div>
 <h1>Домашнє завдання — Урок 5. Цикли</h1><p class="muted">Обробити послідовність замовлень і зібрати операційні показники.</p>
 <div class="pill">Домашнє завдання</div><div class="pill">Python</div><div class="pill">Практика</div>
 <div class="nav"><a href="05_loops_homework.html">Домашнє завдання</a><a href="05_loops_solution.html">Розбір завдання</a><a href="../index.html">До переліку уроків</a></div>
 </header>
 <section class="card"><h2>Мета практики</h2><p>for, while, range(), break, continue, накопичувачі та лічильники.</p><div class="callout"><strong>Сценарій:</strong> Обробити послідовність замовлень і зібрати операційні показники.</div></section>
-<section class="card"><h2>Завдання</h2><ol><li><strong>Підготовка даних</strong><br>Створи список із щонайменше 8 замовлень. Кожне замовлення поки що представ як кортеж (order_id, amount, status).</li><li><strong>Перебір</strong><br>Через for виведи кожне замовлення в читабельному форматі.</li><li><strong>Фільтрація</strong><br>Пропускай неоплачені замовлення через continue. Для оплачених накопичуй загальну суму та кількість.</li><li><strong>Пошук</strong><br>Знайди перше замовлення із сумою понад 1000 і припини пошук через break.</li><li><strong>Контроль</strong><br>Через while імітуй три спроби отримати файл: після третьої невдалої спроби зупини цикл.</li></ol></section>
-<section class="card"><h2>Додаткове завдання</h2><p>Порахуй окремо кількість paid, pending і failed без використання бібліотек.</p></section>
-<section class="card"><h2>Що потрібно здати</h2><ul><li>Python-файл або проєкт із виконаним рішенням.</li><li>Короткий опис логіки: які кроки виконує програма.</li><li>Приклади запуску та отриманого результату.</li><li>Перевірку щонайменше на кількох різних вхідних випадках.</li></ul></section>
+<section class="card"><h2>Завдання</h2><p>Кожне замовлення має формат (order_id, amount, status). Використай готовий список — нічого додатково вигадувати не потрібно.</p>
+<pre><code>orders = [
+    (1001, 300.00, "paid"),
+    (1002, 850.00, "paid"),
+    (1003, 360.00, "pending"),
+    (1004, 1500.00, "paid"),
+    (1005, 150.00, "failed"),
+    (1006, 800.00, "paid"),
+    (1007, 430.00, "paid"),
+    (1008, 180.00, "pending"),
+]</code></pre>
+<ol><li>Через for виведи кожне замовлення.</li><li>Через continue пропускай записи, статус яких не paid. Для paid накопичуй суму та кількість.</li><li>Знайди перше замовлення із сумою понад 1000 і зупини пошук через break.</li><li>Порахуй кількість замовлень кожного статусу.</li><li>Через while оброби результати спроб отримання файлу [False, False, True]. Заверши цикл після успішної третьої спроби.</li></ol>
+<div class="check"><strong>Контрольний результат</strong><p>5 paid-замовлень на суму 3880.00; перше замовлення понад 1000 — №1004; статуси: paid — 5, pending — 2, failed — 1; файл отримано з третьої спроби.</p></div></section>
+<section class="card"><h2>Що потрібно здати</h2><ul><li>Файл loops.py із виконаним кодом.</li><li>Результат запуску та коротке пояснення використання for, while, continue і break.</li></ul></section><section class="card"><h2>Що потрібно здати</h2><ul><li>Python-файл або проєкт із виконаним рішенням.</li><li>Короткий опис логіки: які кроки виконує програма.</li><li>Приклади запуску та отриманого результату.</li><li>Перевірку щонайменше на кількох різних вхідних випадках.</li></ul></section>
 <section class="check"><strong>Критерії приймання</strong><p>Цикли не дублюють код вручну; накопичувачі ініціалізовані до циклу; continue і break застосовані за призначенням.</p></section>
 <section class="warning"><strong>Порада</strong><p>Спочатку розв'яжи основну частину без підглядання в розбір. Якщо результат відрізняється, перевір вхідні дані, типи значень і послідовність кроків.</p></section>
 
