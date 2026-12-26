@@ -61,8 +61,8 @@ pre code{font:inherit}.foot{font-size:13px;color:var(--muted);border-top:1px sol
 --
 -- Tasks:
 -- 1. Create a CTE named member_spending.
--- 2. Join family.familymembers with family.payments using:
---       familymembers.member_id = payments.family_member
+-- 2. Join family.family_members with family.payments using:
+--       family_members.member_id = payments.family_member
 -- 3. For each family member, calculate:
 --       - payment_count
 --       - total_spending as SUM(amount * unit_price)
