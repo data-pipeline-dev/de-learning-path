@@ -1,1 +1,88 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Підсумковий Data Engineering проєкт</title><style>body{margin:0;background:#f2f5f3;color:#202a26;font:16px/1.65 Inter,Segoe UI,Arial,sans-serif}.wrap{max-width:900px;margin:28px auto;padding:0 18px}.hero{background:#202a26;color:#fff;border-bottom:5px solid #789681;border-radius:16px;padding:24px}.hero p{color:#d8e2dc}.card{background:white;border:1px solid #dbe4de;border-radius:13px;padding:18px;margin:13px 0}a{color:#315b45;font-weight:700;text-decoration:none}.nav{display:flex;gap:14px;margin-top:15px}.pill{display:inline-block;background:#eaf1ec;color:#315b45;padding:4px 10px;border-radius:99px;margin:4px;font-size:12px;font-weight:800}.callout{background:#eef5ef;border-left:4px solid #789681;padding:14px;border-radius:9px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}</style><script src="../course-navigation.js" data-root="../" defer></script></head><body><main class="wrap"><header class="hero"><div>DATA ENGINEERING MENTOR</div><h1>Підсумковий Data Engineering проєкт</h1><p>Наскрізний проєкт: джерела, Python, PostgreSQL, PySpark, Data Quality, Airflow та Docker.</p><span class="pill">7 етапів</span><div class="nav"><a href="../index.html">Головна курсу</a><a href="https://app.notion.com/p/4422777810fb81b28684ca2636d11df5">Теорія в Notion</a></div></header><section class="card"><h2>Starter data</h2><a href="starter/orders.csv">orders.csv</a> · <a href="starter/customers.csv">customers.csv</a><p>Очікувані результати: 8 рядків, 6 прийнятих, 2 відхилені, сума прийнятих 3 990.00.</p></section><section class="grid"><article class="card"><span class="pill">12.1</span><h2>Планування</h2><a href="01_planning_homework.html">Завдання</a> · <a href="01_planning_solution.html">Розбір</a></article><article class="card"><span class="pill">12.2</span><h2>Отримання даних</h2><a href="02_extract_homework.html">Завдання</a> · <a href="02_extract_solution.html">Розбір</a></article><article class="card"><span class="pill">12.3</span><h2>Обробка та трансформація</h2><a href="03_transform_homework.html">Завдання</a> · <a href="03_transform_solution.html">Розбір</a></article><article class="card"><span class="pill">12.4</span><h2>Якість даних</h2><a href="04_quality_homework.html">Завдання</a> · <a href="04_quality_solution.html">Розбір</a></article><article class="card"><span class="pill">12.5</span><h2>Airflow</h2><a href="05_airflow_homework.html">Завдання</a> · <a href="05_airflow_solution.html">Розбір</a></article><article class="card"><span class="pill">12.6</span><h2>Docker</h2><a href="06_docker_homework.html">Завдання</a> · <a href="06_docker_solution.html">Розбір</a></article><article class="card"><span class="pill">12.7</span><h2>Документація</h2><a href="07_documentation_homework.html">Завдання</a> · <a href="07_documentation_solution.html">Розбір</a></article></section></main></body></html>
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Підсумковий Data Engineering проєкт</title>
+<style>
+:root{--bg:#f2f5f3;--ink:#202a26;--muted:#68766f;--line:#dbe4de;--green:#315b45;--sage:#eaf1ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,Segoe UI,Arial,sans-serif}
+.wrap{max-width:1040px;margin:32px auto;padding:0 20px}.hero{background:#202a26;color:#fff;border-bottom:5px solid #789681;border-radius:18px;padding:30px;margin-bottom:18px}
+.eyebrow{color:#b9cbbf;font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}h1{font-size:clamp(28px,4vw,42px);line-height:1.12;margin:10px 0}.hero p{color:#d8e2dc;margin:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin:14px 0}h2{font-size:22px;margin:8px 0}
+a{color:var(--green);font-weight:700;text-decoration:none}a:hover{text-decoration:underline}
+.nav{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px}.pill{display:inline-block;background:var(--sage);color:var(--green);padding:4px 10px;border-radius:99px;margin:4px 5px 0 0;font-size:12px;font-weight:800}
+.callout{background:#eef5ef;border-left:4px solid #789681;border-radius:9px;padding:14px 17px;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.step{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff}
+.step h3{margin:7px 0;font-size:18px}.step p{color:var(--muted);margin:4px 0 12px}.links{display:flex;gap:10px;flex-wrap:wrap;font-size:14px}
+.footer{border-top:1px solid var(--line);padding-top:16px;margin:28px 0;color:var(--muted);font-size:13px}
+@media(max-width:600px){.wrap{margin:12px auto;padding:0 12px}.hero,.card{padding:17px}}
+</style>
+<script src="../course-navigation.js" data-root="../" defer></script>
+</head>
+<body>
+<main class="wrap">
+<header class="hero">
+<div class="eyebrow">Data Engineering Mentor · Фінальний проєкт</div>
+<h1>Orders Data Engineering Pipeline</h1>
+<p>Наскрізний локальний проєкт: CSV → Raw → Python/Pandas → PostgreSQL → Data Quality → Spark/Parquet → Airflow → Docker.</p>
+<div class="pill">7 етапів</div><div class="pill">Реальні вхідні файли</div><div class="pill">Локальна інфраструктура</div>
+<div class="nav"><a href="../index.html">Головна курсу</a><a href="https://app.notion.com/p/4422777810fb81b28684ca2636d11df5">Теорія в Notion</a><a href="reference_solution/README.md">Референсна реалізація</a></div>
+</header>
+
+<section class="card">
+<h2>Бізнес-сценарій</h2>
+<p>Інтернет-магазин передає замовлення та довідник клієнтів. Потрібно побудувати відтворюваний pipeline, який зберігає незмінний Raw, перевіряє записи, збагачує їх інформацією про клієнта, завантажує accepted до PostgreSQL, формує Spark-агрегат у Parquet і запускається за розкладом через Airflow у Docker.</p>
+<div class="callout"><b>Вхідні дані та правила вже підготовлені.</b> Не вигадуй додаткові записи чи бізнес-вимоги. Не змінюй оригінальні CSV.</div>
+</section>
+
+<section class="card">
+<h2>Starter files</h2>
+<div class="grid">
+<div class="step"><b>orders.csv</b><p>8 замовлень, включно з двома навмисними помилками.</p><a href="starter/orders.csv" download>Завантажити CSV</a></div>
+<div class="step"><b>customers.csv</b><p>Довідник клієнтів із назвою та містом.</p><a href="starter/customers.csv" download>Завантажити CSV</a></div>
+<div class="step"><b>data_contract.md</b><p>Типи, обов'язковість полів і правила приймання.</p><a href="starter/data_contract.md">Відкрити контракт</a></div>
+<div class="step"><b>init_business_db.sql</b><p>Окрема схема, staging, target та audit.</p><a href="starter/init_business_db.sql">Відкрити SQL</a></div>
+<div class="step"><b>requirements.txt</b><p>Базові Python-залежності.</p><a href="starter/requirements.txt">Відкрити</a></div>
+<div class="step"><b>.env.example</b><p>Шаблон локальних параметрів.</p><a href="starter/.env.example">Відкрити</a></div>
+</div>
+</section>
+
+<section class="card">
+<h2>Етапи реалізації</h2>
+<div class="grid">
+<article class="step"><span class="pill">12.1</span><h3>Планування</h3><p>Data contract, архітектура та правила якості.</p><div class="links"><a href="01_planning_homework.html">Завдання</a><a href="01_planning_solution.html">Розбір</a></div></article>
+<article class="step"><span class="pill">12.2</span><h3>Отримання даних</h3><p>Raw-копії, run_id, контроль структури та row count.</p><div class="links"><a href="02_extract_homework.html">Завдання</a><a href="02_extract_solution.html">Розбір</a></div></article>
+<article class="step"><span class="pill">12.3</span><h3>Обробка й трансформація</h3><p>Pandas, PostgreSQL staging/core та Spark mart.</p><div class="links"><a href="03_transform_homework.html">Завдання</a><a href="03_transform_solution.html">Розбір</a></div></article>
+<article class="step"><span class="pill">12.4</span><h3>Якість даних</h3><p>Accepted/rejected, pytest, reconciliation.</p><div class="links"><a href="04_quality_homework.html">Завдання</a><a href="04_quality_solution.html">Розбір</a></div></article>
+<article class="step"><span class="pill">12.5</span><h3>Airflow</h3><p>DAG, залежності, retries, connection та логи.</p><div class="links"><a href="05_airflow_homework.html">Завдання</a><a href="05_airflow_solution.html">Розбір</a></div></article>
+<article class="step"><span class="pill">12.6</span><h3>Docker</h3><p>Airflow, дві PostgreSQL БД, volumes та networks.</p><div class="links"><a href="06_docker_homework.html">Завдання</a><a href="06_docker_solution.html">Розбір</a></div></article>
+<article class="step"><span class="pill">12.7</span><h3>Документація</h3><p>README, архітектура, запуск і демонстрація.</p><div class="links"><a href="07_documentation_homework.html">Завдання</a><a href="07_documentation_solution.html">Розбір</a></div></article>
+</div>
+</section>
+
+<section class="callout">
+<b>Контрольні значення всього проєкту</b>
+<div class="grid">
+<div><strong>8</strong><br/>отримано</div>
+<div><strong>6</strong><br/>прийнято</div>
+<div><strong>2</strong><br/>відхилено</div>
+<div><strong>3 990.00</strong><br/>сума accepted</div>
+</div>
+</section>
+
+<section class="card">
+<h2>Повна референсна реалізація</h2>
+<p>Після самостійного виконання використовуй повний приклад коду, SQL, DAG, Dockerfile, Compose та тестів.</p>
+<div class="links">
+<a href="reference_solution/README.md">README</a>
+<a href="reference_solution/src/pipeline.py">Python pipeline</a>
+<a href="reference_solution/dags/orders_pipeline.py">Airflow DAG</a>
+<a href="reference_solution/sql/init_business_db.sql">PostgreSQL DDL</a>
+<a href="reference_solution/compose.yaml">Docker Compose</a>
+<a href="reference_solution/Dockerfile">Dockerfile</a>
+</div>
+</section>
+<footer class="footer">Data Engineering Mentor · Підсумковий проєкт · Усі сервіси запускаються локально; хмарні платформи не потрібні.</footer>
+</main>
+</body>
+</html>
