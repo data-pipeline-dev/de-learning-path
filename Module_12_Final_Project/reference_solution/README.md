@@ -4,7 +4,16 @@ This local learning environment uses two PostgreSQL services: one for Airflow me
 
 ## 1. Prepare files
 
-Copy `starter/orders.csv` and `starter/customers.csv` from the parent project directory into `reference_solution/starter/`. Copy `.env.example` to `.env` and set local passwords.
+The Compose project mounts the sibling `../starter/` directory read-only at `/opt/airflow/starter`. Do not copy or edit the starter files. Copy `.env.example` to `.env` and set local passwords.
+
+Generate a Fernet key for this local environment, for example with Python after installing the cryptography package:
+
+```python
+from cryptography.fernet import Fernet
+print(Fernet.generate_key().decode())
+```
+
+Put the generated value into `AIRFLOW_FERNET_KEY` in `.env`. The sample webserver secret is for local development only.
 
 ## 2. Build and start
 
@@ -49,7 +58,11 @@ The DAG uses LocalExecutor. XCom carries only paths and small metadata dictionar
 - Spark output: Parquet aggregate by month, city and status
 - repeated DAG run: same target row count, no duplicate business keys
 
-## 6. Inspect results
+## 6. Tests and inspection
+
+From the reference solution root, install the Python test dependencies and run `pytest -q`. The unit test checks the deterministic transformation result.
+
+Inspect PostgreSQL and Airflow logs:
 
 ```bash
 docker compose exec business-db psql -U etl_user -d etl_db -c "SELECT COUNT(*), COUNT(DISTINCT order_id), SUM(amount) FROM etl_training.orders;"
