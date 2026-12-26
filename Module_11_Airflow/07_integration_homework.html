@@ -1,0 +1,16 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Інтеграція Airflow з іншими інструментами — практичне завдання</title><style>body{margin:0;background:#f2f5f3;color:#202a26;font:16px/1.65 Inter,Segoe UI,Arial,sans-serif}.wrap{max-width:920px;margin:28px auto;padding:0 18px}.hero{background:#202a26;color:#fff;border-bottom:5px solid #789681;border-radius:16px;padding:25px}.hero p{color:#d8e2dc}.card{background:white;border:1px solid #dbe4de;border-radius:13px;padding:18px;margin:13px 0}h1{font-size:clamp(26px,4vw,38px);line-height:1.15}a{color:#315b45;font-weight:700;text-decoration:none}.nav{display:flex;gap:14px;flex-wrap:wrap;margin-top:15px}.pill{display:inline-block;background:#eaf1ec;color:#315b45;padding:4px 10px;border-radius:99px;margin:4px;font-size:12px;font-weight:800}pre{background:#17221d;color:#e6eee8;padding:15px;border-radius:9px;overflow:auto;font-size:13px}.callout{background:#eef5ef;border-left:4px solid #789681;padding:14px;border-radius:9px}</style><script src="../course-navigation.js" data-root="../" defer></script></head><body><main class="wrap"><header class="hero"><div>DATA ENGINEERING MENTOR · МОДУЛЬ 11 · 07 integration</div><h1>Інтеграція Airflow з іншими інструментами — практичне завдання</h1><p>Побудуй локальний DAG, який читає CSV, завантажує accepted і перевіряє результат у PostgreSQL.</p><span class="pill">Завдання</span><div class="nav"><a href="07_integration_homework.html">Завдання</a><a href="07_integration_solution.html">Розбір</a><a href="index.html">До модуля</a><a href="../index.html">Головна курсу</a></div></header>
+<section class="card"><h2>Вхідні дані orders.csv</h2><pre><code>order_id,customer_id,amount,status
+1001,C01,300,paid
+1002,C02,850,paid
+1003,C01,360,pending
+1004,C03,1500,paid
+1005,C02,bad,paid
+1006,C04,800,paid
+1007,C03,-430,paid
+1008,C01,180,pending</code></pre><p>Довідник customers.csv: C01 Anna/Kyiv, C02 Oleh/Lviv, C03 Iryna/Odesa, C04 Marko/Dnipro. Airflow Connection <code>postgres_training</code> має вказувати на локальну навчальну PostgreSQL.</p></section><section class="card"><h2>Цільова таблиця</h2><pre><code>CREATE SCHEMA IF NOT EXISTS airflow_training;
+CREATE TABLE IF NOT EXISTS airflow_training.orders (
+  order_id INTEGER PRIMARY KEY,
+  customer_id TEXT NOT NULL,
+  amount NUMERIC(12,2) NOT NULL,
+  status TEXT NOT NULL
+);</code></pre></section><section class="card"><h2>Завдання</h2><ol><li>Створи DAG із задачами check_source → transform → load → quality_check.</li><li>check_source перевіряє наявність обох CSV.</li><li>transform перевіряє amount > 0, статуси та customer_id у довіднику; формує clean_orders.csv і rejected_orders.csv.</li><li>load використовує Connection <code>postgres_training</code> і UPSERT за order_id.</li><li>quality_check перевіряє COUNT(*), COUNT(DISTINCT order_id) та SUM(amount).</li><li>Запусти DAG двічі й перевір ідемпотентність.</li></ol><div class="callout"><b>Контроль:</b> 8 input; 6 accepted; 2 rejected; accepted amount = 3 990.00; у target 6 унікальних рядків після обох запусків.</div></section></main></body></html>
