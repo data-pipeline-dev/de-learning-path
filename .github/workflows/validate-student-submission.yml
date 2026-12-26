@@ -29,13 +29,14 @@ jobs:
             const owner = context.repo.owner;
             const repo = context.repo.repo;
             const login = pr.user.login.toLowerCase();
-            const expectedPrefix = `Students/${login}/`;
             const errors = [];
 
             if (!pr.head.repo) {
               errors.push("Не вдалося визначити fork репозиторій.");
             } else if (pr.head.repo.full_name.toLowerCase() === pr.base.repo.full_name.toLowerCase()) {
               errors.push("Надсилай роботу з власного fork.");
+            } else if (pr.head.repo.owner.login.toLowerCase() !== login) {
+              errors.push("Власник fork має збігатися з GitHub username автора PR.");
             }
 
             const files = await github.paginate(
@@ -45,37 +46,65 @@ jobs:
 
             if (files.length === 0) errors.push("У Pull Request немає змінених файлів.");
 
+            const body = pr.body || "";
+            const moduleMatch = body.match(/^Module:\\s*`?(Module_[0-9]+_[A-Za-z0-9_]+)`?\\s*$/im);
+            const taskMatch = body.match(/^Task:\\s*`?([A-Za-z0-9_-]{1,100})`?\\s*$/im);
+
+            if (!moduleMatch) errors.push("У PR description вкажи окремим рядком: Module: Module_5_Python_Data_Work");
+            if (!taskMatch) errors.push("У PR description вкажи окремим рядком: Task: task_5_1");
+
             const modules = new Set();
+            const tasks = new Set();
+            const expectedPrefix = moduleMatch && taskMatch
+              ? `Students/${login}/${moduleMatch[1]}/${taskMatch[1]}/`
+              : `Students/${login}/`;
+
             for (const file of files) {
               const paths = [file.filename];
               if (file.previous_filename) paths.push(file.previous_filename);
+
               for (const path of paths) {
-                if (!path.startsWith(expectedPrefix)) {
-                  errors.push(`Файл поза особистою текою ${expectedPrefix}: ${path}`);
+                if (!path.startsWith(`Students/${login}/`)) {
+                  errors.push(`Файл поза особистою текою Students/${login}/: ${path}`);
                   continue;
                 }
+
                 const parts = path.split("/");
-                if (parts.length < 4 || !/^Module_[0-9]+_[A-Za-z0-9_]+$/.test(parts[2])) {
-                  errors.push(`Не вдалося визначити модуль із шляху: ${path}`);
-                } else {
-                  modules.add(parts[2]);
+                if (parts.length < 5 ||
+                    !/^Module_[0-9]+_[A-Za-z0-9_]+$/.test(parts[2]) ||
+                    !/^[A-Za-z0-9_-]{1,100}$/.test(parts[3])) {
+                  errors.push(`Очікується шлях Students/<username>/<module>/<task>/<file>: ${path}`);
+                  continue;
+                }
+
+                modules.add(parts[2]);
+                tasks.add(parts[3]);
+
+                if (moduleMatch && taskMatch && !path.startsWith(expectedPrefix)) {
+                  errors.push(`Усі файли PR мають бути в теці ${expectedPrefix}: ${path}`);
                 }
               }
             }
 
-            const body = pr.body || "";
-            const moduleMatch = body.match(/^Module:\s*`?(Module_[0-9]+_[A-Za-z0-9_]+)`?\s*$/im);
-            const taskMatch = body.match(/^Task:\s*`?([A-Za-z0-9_.-]{1,100})`?\s*$/im);
-            if (!moduleMatch) errors.push("У PR description вкажи окремим рядком: Module: Module_2_Git");
-            if (!taskMatch) errors.push("У PR description вкажи окремим рядком: Task: task_2_1");
             if (modules.size !== 1) errors.push("Один PR має містити завдання лише одного модуля.");
+            if (tasks.size !== 1) errors.push("Один PR має містити лише одну теку завдання.");
 
             if (moduleMatch && modules.size === 1 && !modules.has(moduleMatch[1])) {
               errors.push("Модуль у PR description не відповідає шляху файлів.");
             }
+            if (taskMatch && tasks.size === 1 && !tasks.has(taskMatch[1])) {
+              errors.push("Task у PR description не відповідає теці завдання.");
+            }
+
+            if (moduleMatch && taskMatch &&
+                moduleMatch[1] === "Module_5_Python_Data_Work" &&
+                taskMatch[1] === "task_5_1" &&
+                !files.some(file => file.filename === `${expectedPrefix}main.py`)) {
+              errors.push("Для завдання 5.1 додай файл main.py безпосередньо в теку task_5_1.");
+            }
 
             if (errors.length) {
-              core.setFailed("Перевірка PR не пройдена:\n- " + [...new Set(errors)].join("\n- "));
+              core.setFailed("Перевірка PR не пройдена:\\n- " + [...new Set(errors)].join("\\n- "));
               return;
             }
 
@@ -85,7 +114,7 @@ jobs:
 
             await core.summary
               .addHeading("Перевірка студентської роботи")
-              .addRaw(`✅ Fork і тека студента підтверджені.\n\n- Файлів: ${files.length}\n- Модуль: ${moduleMatch[1]}\n- Завдання: ${taskMatch[1]}\n\nСтудентський код не запускався.`)
+              .addRaw(`✅ Fork, автор, тека студента та межі одного завдання підтверджені.\\n\\n- Файлів: ${files.length}\\n- Модуль: ${moduleMatch[1]}\\n- Завдання: ${taskMatch[1]}\\n\\nСтудентський код не запускався.`)
               .write();
 
       - name: Create short-lived GitHub App token for private grader dispatch
