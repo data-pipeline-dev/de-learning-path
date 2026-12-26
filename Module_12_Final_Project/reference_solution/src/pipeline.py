@@ -4,6 +4,8 @@ import json
 import logging
 import re
 import shutil
+from datetime import datetime, timezone
+from hashlib import sha256
 from pathlib import Path
 
 import pandas as pd
@@ -23,11 +25,29 @@ def extract(run_id: str) -> dict:
     raw_dir = DATA_ROOT / "raw" / run_key
     raw_dir.mkdir(parents=True, exist_ok=True)
 
+    file_audit = []
+    row_counts = {}
     for filename in ("orders.csv", "customers.csv"):
         source = STARTER / filename
         if not source.exists():
             raise FileNotFoundError(f"Starter file not found: {source}")
-        shutil.copy2(source, raw_dir / filename)
+        destination = raw_dir / filename
+        shutil.copy2(source, destination)
+
+        source_hash = sha256(source.read_bytes()).hexdigest()
+        raw_hash = sha256(destination.read_bytes()).hexdigest()
+        if source_hash != raw_hash:
+            raise IOError(f"Raw copy checksum mismatch for {filename}")
+
+        frame = pd.read_csv(destination)
+        row_counts[filename] = len(frame)
+        file_audit.append({
+            "file": filename,
+            "row_count": len(frame),
+            "size_bytes": destination.stat().st_size,
+            "sha256": raw_hash,
+            "status": "success",
+        })
 
     orders = pd.read_csv(
         raw_dir / "orders.csv",
@@ -44,12 +64,28 @@ def extract(run_id: str) -> dict:
     if not required_customers.issubset(customers.columns):
         raise ValueError("customers.csv does not match the data contract")
 
+    report_dir = DATA_ROOT / "reports" / run_key
+    report_dir.mkdir(parents=True, exist_ok=True)
+    extract_report_path = report_dir / "extract_report.json"
+    extract_report = {
+        "run_id": run_id,
+        "extracted_at": datetime.now(timezone.utc).isoformat(),
+        "files": file_audit,
+    }
+    extract_report_path.write_text(
+        json.dumps(extract_report, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
     result = {
         "run_id": run_id,
         "run_key": run_key,
         "raw_dir": str(raw_dir),
         "received": len(orders),
         "customers": len(customers),
+        "orders_source_rows": row_counts["orders.csv"],
+        "customers_source_rows": row_counts["customers.csv"],
+        "extract_report_path": str(extract_report_path),
     }
     logger.info("Extract completed: %s", result)
     return result
