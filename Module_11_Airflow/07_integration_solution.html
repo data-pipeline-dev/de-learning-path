@@ -24,4 +24,4 @@ SELECT
     COUNT(*) AS rows,
     COUNT(DISTINCT order_id) AS unique_orders,
     SUM(amount) AS total_amount
-FROM airflow_training.orders;</code></pre><div class="callout"><b>Очікувано:</b> 6 рядків, 6 унікальних order_id, сума 3 990.00. Повторний DAG Run не збільшує кількість рядків.</div></section></main></body></html>
+FROM airflow_training.orders;</code></pre><div class="callout"><b>Очікувано:</b> 6 рядків, 6 унікальних order_id, сума 3 990.00. Повторний DAG Run не збільшує кількість рядків.</div></section><section class="card"><h2>Повний референсний DAG</h2><p>Готовий файл із реалізацією чотирьох задач, перевіркою вхідних CSV, Decimal для грошових значень, записом accepted/rejected, PostgresHook, UPSERT та quality check:</p><p><a href="reference_solution/airflow_integration_dag.py">Відкрити airflow_integration_dag.py</a></p><p>Скопіюй його до <code>dags/orders_postgres_integration.py</code>, а два CSV — до <code>dags/data/</code>. Перед запуском виконай <a href="starter/init.sql">init.sql</a> та створи Airflow Connection <code>postgres_training</code>.</p></section></main></body></html>
