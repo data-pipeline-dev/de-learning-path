@@ -20,6 +20,18 @@ with open("payment_events.csv", newline="", encoding="utf-8") as file:
         except ValueError as exc:
             rejected.append({**row, "reject_reason": str(exc)})
 
+with open("processed_orders.csv", "w", newline="", encoding="utf-8") as file:
+    fields = ["order_id", "created_date", "payment_minutes"]
+    writer = csv.DictWriter(file, fieldnames=fields)
+    writer.writeheader()
+    writer.writerows(accepted)
+
+with open("rejected_orders.csv", "w", newline="", encoding="utf-8") as file:
+    fields = ["order_id", "created_at", "paid_at", "reject_reason"]
+    writer = csv.DictWriter(file, fieldnames=fields)
+    writer.writeheader()
+    writer.writerows(rejected)
+
 avg = sum(x["payment_minutes"] for x in accepted) / len(accepted)
 print("Accepted:", len(accepted))
 print("Rejected:", len(rejected))
