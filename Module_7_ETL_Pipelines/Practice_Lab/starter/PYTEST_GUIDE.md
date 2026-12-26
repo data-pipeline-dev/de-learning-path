@@ -16,3 +16,7 @@ python -m pytest -v
 ```
 
 Без `DATABASE_URL` unit tests працюватимуть, а чотири PostgreSQL-перевірки будуть пропущені.
+
+
+## Відповідність завдань
+Реалізуй task 1–12 через функції з `practice.py`: контракт, watermark, інтервали, Raw, pagination, transform, quarantine, staging, UPSERT, retries, backfill CLI та reconciliation. Інтеграційні завдання 2, 8 і 9 використовують тимчасову схему PostgreSQL.
