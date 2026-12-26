@@ -9,7 +9,8 @@ const modules=[
  {n:'2',label:'Git та інструменти розробки',path:'Module_2_Git_and_Development_Tools/index.html'},
  {n:'3',label:'Основи Python',path:'Module_3_Python/index.html'},
  {n:'4',label:'Основи SQL',path:'Module_4_SQL/index.html'}
-];
+ ];
+const modulePaths=Object.fromEntries(modules.map(m=>[m.n,m.path]));
 const p=pages[key]||{};
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const url=path=>path?root+path:'#';
