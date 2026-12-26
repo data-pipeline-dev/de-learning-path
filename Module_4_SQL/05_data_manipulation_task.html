@@ -31,9 +31,9 @@ pre code{font:inherit}.foot{font-size:13px;color:var(--muted);border-top:1px sol
 -- 0. PREPARATION
 -- ============================================================
 
--- COMPANY: source employee_id is renamed to id to match the tasks.
+-- COMPANY: employees use id as their primary key.
 CREATE TEMP TABLE employees_temp AS
-SELECT employee_id AS id, department_id, salary
+SELECT id, department_id, salary
 FROM company.employees;
 
 CREATE TEMP TABLE orders_temp AS
@@ -43,7 +43,7 @@ FROM company.orders;
 -- FAMILY
 CREATE TEMP TABLE familymembers_temp AS
 SELECT member_id, member_name, status
-FROM family.familymembers;
+FROM family.family_members;
 
 CREATE TEMP TABLE payments_temp AS
 SELECT family_member, date, amount, unit_price
