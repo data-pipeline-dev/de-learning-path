@@ -202,4 +202,34 @@ document.querySelectorAll('.dem-nav-link').forEach(a=>{
  if(!a.target&&pathNow.endsWith('/'+a.dataset.path)){a.classList.add('dem-active');a.setAttribute('aria-current','page')}
 });
 document.querySelectorAll('.dem-nav-module').forEach(mod=>{if(mod.querySelector('.dem-active'))mod.open=true});
+
+/* Shared portal header and reading progress for every course page */
+const portalBar=document.createElement('div');
+portalBar.className='dem-portal-bar';
+const portalTitle=(document.title||'Навчальний портал').replace(/\\s*[—|·].*$/,'').trim();
+portalBar.innerHTML='<div class="dem-portal-crumb"><a href="'+esc(root+'index.html')+'">Навчальний портал</a><span>／</span><span>'+esc(portalTitle)+'</span></div><div class="dem-portal-actions"><a href="https://app.notion.com/p/40b2777810fb809f85f6c4719e14ed46" target="_blank" rel="noopener">Програма курсу ↗</a><a href="https://github.com/data-pipeline-dev/de-learning-path" target="_blank" rel="noopener">GitHub ↗</a></div>';
+document.body.insertBefore(portalBar,document.body.firstChild);
+const readingProgress=document.createElement('div');
+readingProgress.className='dem-reading-progress';
+readingProgress.innerHTML='<span></span>';
+document.body.appendChild(readingProgress);
+const readingFill=readingProgress.firstElementChild;
+const updateReadingProgress=()=>{
+ const doc=document.documentElement;
+ const max=doc.scrollHeight-doc.clientHeight;
+ readingFill.style.width=(max>0?Math.min(100,Math.max(0,doc.scrollTop/max*100)):0)+'%';
+};
+window.addEventListener('scroll',updateReadingProgress,{passive:true});
+window.addEventListener('resize',updateReadingProgress);
+updateReadingProgress();
+const portalStyle=document.createElement('style');
+portalStyle.textContent=
+'.dem-portal-bar{position:sticky;top:0;z-index:9000;min-height:54px;margin:0 0 22px;padding:0 clamp(18px,3vw,42px);display:flex;align-items:center;justify-content:space-between;gap:18px;background:rgba(255,255,255,.9);border-bottom:1px solid #dce5de;backdrop-filter:blur(14px);font:13px/1.4 Inter,"Segoe UI",Arial,sans-serif}'+
+'.dem-portal-crumb{display:flex;align-items:center;gap:10px;min-width:0;color:#64736a}.dem-portal-crumb a{font-weight:800;text-decoration:none;color:#315b45!important;white-space:nowrap}.dem-portal-crumb span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#53645a}'+
+'.dem-portal-actions{display:flex;gap:18px;flex-shrink:0}.dem-portal-actions a{font-size:12px;color:#53645a!important;text-decoration:none;font-weight:700}.dem-portal-actions a:hover{color:#244735!important}'+
+'.dem-reading-progress{position:fixed;z-index:10003;top:0;left:292px;right:0;height:3px;background:transparent;pointer-events:none}.dem-reading-progress span{display:block;width:0;height:100%;background:#789681;transition:width .08s linear}'+
+'@media(max-width:850px){.dem-portal-bar{margin:0 0 18px;padding:0 16px 0 154px;min-height:56px}.dem-portal-actions{gap:10px}.dem-portal-actions a{font-size:11px}.dem-reading-progress{left:0}}'+
+'@media(max-width:520px){.dem-portal-bar{padding-right:10px}.dem-portal-actions a:first-child{display:none}.dem-portal-crumb{font-size:11px}}';
+document.head.appendChild(portalStyle);
+
 })();
