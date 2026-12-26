@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 import pandas as pd
 
 import src.pipeline as pipeline
@@ -28,6 +31,9 @@ def test_full_transform_path(tmp_path, monkeypatch):
     monkeypatch.setattr(pipeline, "STARTER", starter)
 
     extracted = pipeline.extract("test_run")
+    extract_report = json.loads(Path(extracted["extract_report_path"]).read_text(encoding="utf-8"))
+    assert extract_report["files"][0]["row_count"] == 8
+    assert extract_report["files"][0]["status"] == "success"
     validated = pipeline.validate(extracted)
     transformed = pipeline.transform(validated)
 
