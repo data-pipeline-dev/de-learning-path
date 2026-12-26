@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Практика 7. Бази даних і таблиці — розбір практичного завдання з SQL для Data Engineering Mentor.">
+<title>Практика 7. Бази даних і таблиці — розбір</title>
+<style>
+:root{--bg:#f1f4f2;--paper:#fff;--ink:#202a26;--muted:#68766f;--line:#dbe4de;--green:#315b45;--sage:#eaf1ec;--dark:#202a26}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,Segoe UI,Arial,sans-serif}
+.wrap{max-width:1050px;margin:34px auto;padding:0 22px}.hero,.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:24px;margin:16px 0}
+.hero{background:var(--dark);color:#fff;border-bottom:5px solid #789681}.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#b9cbbf;font-weight:800}
+h1{font-size:clamp(27px,4vw,38px);line-height:1.2;margin:10px 0}p{margin:8px 0}.muted{color:var(--muted)}.hero .muted{color:#d8e2dc}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+a,.btn{color:var(--green);font-weight:700}.btn{border:1px solid var(--line);border-radius:9px;background:#f8faf8;padding:8px 12px;cursor:pointer;font:inherit}
+pre{background:#111b17;color:#e6eee8;border-radius:12px;padding:22px;overflow:auto;white-space:pre;tab-size:4;line-height:1.55;font:13px/1.6 Consolas,Monaco,monospace}
+pre code{font:inherit}.foot{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px;margin-top:28px}
+@media(max-width:600px){.wrap{margin:18px auto;padding:0 12px}.hero,.panel{padding:17px}pre{padding:15px;font-size:12px}}
+</style>
+<script src="../course-navigation.js" data-root="../" data-page="m4-7-sol" defer></script>
+</head>
+<body><main class="wrap">
+<header class="hero"><div class="eyebrow">Data Engineering Mentor · Модуль 4</div><h1>Практика 7. Бази даних і таблиці</h1><p class="muted">Розбір із наявного SQL-файлу GitHub. Код подано без додавання нових завдань.</p></header>
+<section class="panel"><h2>Рішення</h2><p class="muted">Переглядай розбір після самостійного виконання завдання. За потреби скопіюй запити в DBeaver.</p>
+<div class="toolbar"><button class="btn" type="button" onclick="copySql()">Копіювати SQL-код</button><a href="07_databases_tables_task.html">До завдання</a><a href="index.html">До модуля SQL</a></div>
+<pre><code id="sql-source">-- ============================================================
+-- MODULE 7 | PRACTICAL WORK
+-- SOLUTIONS
+-- DBMS: PostgreSQL
+-- ============================================================
+
+
+-- ============================================================
+-- CASE 1. EMPLOYEE DATA STRUCTURE
+-- ============================================================
+
+-- 1. Create an empty temporary table.
+
+CREATE TEMP TABLE tmp_employee_data AS
+SELECT
+    id,
+    department_id,
+    salary
+FROM company.employees
+WHERE 1=2;
+
+-- 2. Add constraints.
+
+ALTER TABLE tmp_employee_data
+    ALTER COLUMN department_id SET NOT NULL,
+    ALTER COLUMN salary SET NOT NULL;
+
+ALTER TABLE tmp_employee_data
+    ADD CONSTRAINT pk_tmp_employee_data
+        PRIMARY KEY (id),
+    ADD CONSTRAINT chk_tmp_employee_salary
+        CHECK (salary &gt;= 0);
+
+-- 3. Insert data from the original table.
+
+INSERT INTO tmp_employee_data (
+    id,
+    department_id,
+    salary
+)
+SELECT
+    id,
+    department_id,
+    salary
+FROM company.employees
+WHERE department_id IS NOT NULL
+  AND salary IS NOT NULL;
+
+-- 4. Create an index.
+
+CREATE INDEX idx_tmp_employee_department
+ON tmp_employee_data(department_id);
+
+-- 5. Create a temporary view.
+
+CREATE TEMP VIEW tmp_department_salary AS
+SELECT
+    department_id,
+    COUNT(*) AS employee_count,
+    ROUND(AVG(salary), 2) AS average_salary,
+    MIN(salary) AS minimum_salary,
+    MAX(salary) AS maximum_salary
+FROM tmp_employee_data
+GROUP BY department_id;
+
+-- 6. Retrieve departments with at least two employees.
+
+SELECT *
+FROM tmp_department_salary
+WHERE employee_count &gt;= 2
+ORDER BY average_salary DESC;
+
+
+-- ============================================================
+-- CASE 2. FAMILY PAYMENT DATA MANAGEMENT
+-- ============================================================
+
+-- 1. Create an empty temporary table.
+
+CREATE TEMP TABLE tmp_family_payments AS
+SELECT
+    family_member,
+    date AS payment_date,
+    amount,
+    unit_price
+FROM family.payments
+WHERE 1=2;
+
+-- 2. Add constraints.
+
+ALTER TABLE tmp_family_payments
+    ALTER COLUMN family_member SET NOT NULL,
+    ALTER COLUMN payment_date SET NOT NULL;
+
+ALTER TABLE tmp_family_payments
+    ADD CONSTRAINT chk_tmp_payment_amount
+        CHECK (amount &gt;= 0),
+    ADD CONSTRAINT chk_tmp_payment_unit_price
+        CHECK (unit_price &gt;= 0);
+
+-- 3. Insert data.
+
+INSERT INTO tmp_family_payments (
+    family_member,
+    payment_date,
+    amount,
+    unit_price
+)
+SELECT
+    family_member,
+    date,
+    amount,
+    unit_price
+FROM family.payments;
+
+-- 4. Create another temporary table for deletion practice.
+
+CREATE TEMP TABLE tmp_family_payments_work AS
+SELECT *
+FROM tmp_family_payments;
+
+-- 5. Delete records where amount = 0.
+
+DELETE FROM tmp_family_payments_work
+WHERE amount = 0;
+
+-- Check the number of remaining records.
+
+SELECT COUNT(*) AS remaining_records
+FROM tmp_family_payments_work;
+
+-- 6. Remove all remaining records.
+
+TRUNCATE TABLE tmp_family_payments_work;
+
+-- Check that the table is empty.
+
+SELECT COUNT(*) AS remaining_records
+FROM tmp_family_payments_work;
+
+
+-- ============================================================
+-- CASE 3. FLIGHT ROUTES AND DATABASE OBJECTS
+-- ============================================================
+
+-- 1. Create an empty temporary table.
+
+CREATE TEMP TABLE tmp_flight_data AS
+SELECT
+    id,
+    town_from,
+    town_to,
+    time_out,
+    time_in
+FROM flights.trip
+WHERE 1=2;
+
+-- 2. Copy data into the temporary table.
+
+INSERT INTO tmp_flight_data (
+    id,
+    town_from,
+    town_to,
+    time_out,
+    time_in
+)
+SELECT
+    id,
+    town_from,
+    town_to,
+    time_out,
+    time_in
+FROM flights.trip;
+
+-- 3. Create an index on the departure town.
+
+CREATE INDEX idx_tmp_flight_town_from
+ON tmp_flight_data(town_from);
+
+-- 4. Create a temporary view.
+
+CREATE TEMP VIEW tmp_flight_routes AS
+SELECT
+    id,
+    town_from,
+    town_to,
+    time_out,
+    time_in
+FROM tmp_flight_data;
+
+-- 5. Calculate the number of trips by departure town.
+
+SELECT
+    town_from,
+    COUNT(*) AS trip_count
+FROM tmp_flight_routes
+GROUP BY town_from
+ORDER BY trip_count DESC;
+
+-- 6. Explore table structures in the four schemas.
+
+SELECT
+    table_schema,
+    table_name,
+    column_name,
+    data_type,
+    is_nullable
+FROM information_schema.columns
+WHERE table_schema IN (
+    'company',
+    'family',
+    'flights',
+    'schedule'
+)
+ORDER BY
+    table_schema,
+    table_name,
+    ordinal_position;
+
+-- 7. Retrieve the list of tables in the four schemas.
+
+SELECT
+    table_schema,
+    table_name
+FROM information_schema.tables
+WHERE table_schema IN (
+    'company',
+    'family',
+    'flights',
+    'schedule'
+)
+AND table_type = 'BASE TABLE'
+ORDER BY
+    table_schema,
+    table_name;</code></pre>
+</section>
+<footer class="foot">Розбір практичного матеріалу · PostgreSQL</footer>
+</main>
+<script>function copySql(){const text=document.getElementById('sql-source').textContent;navigator.clipboard.writeText(text).then(()=>{const b=document.querySelector('.btn');const old=b.textContent;b.textContent='Скопійовано';setTimeout(()=>b.textContent=old,1600)}).catch(()=>alert('Не вдалося скопіювати автоматично. Виділи код і скопіюй його вручну.'))}</script>
+</body></html>
