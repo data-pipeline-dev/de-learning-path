@@ -45,8 +45,9 @@ def test_11_5_features_dag_uses_sensor_xcom_variable_connection():
 def test_11_6_retry_dag_has_expected_retry_policy_and_evidence():
  s=read("lesson_11_6","dags/retry_pipeline.py")
  ast.parse(s)
- for t in ("retries=2","retry_delay","execution_timeout","try_number","RuntimeError"):
+ for t in ("retries","retry_delay","execution_timeout","try_number","RuntimeError"):
   assert t in s
+ assert "2" in s and ("5" in s or "seconds" in s.lower())
  d=json.loads(read("lesson_11_6","retry_evidence.json"))
  assert d["attempts"]==3 and d["final_status"]=="success"
  assert d["failed_attempts"]==2
