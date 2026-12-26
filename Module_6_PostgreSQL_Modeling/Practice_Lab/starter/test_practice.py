@@ -23,7 +23,7 @@ def db():
     conn.autocommit = False
     try:
         with conn.cursor() as cur:
-            cur.execute(f'SET LOCAL search_path TO "{schema}"')
+            cur.execute(f'SET search_path TO "{schema}"')
         yield conn, schema
     finally:
         conn.rollback()
