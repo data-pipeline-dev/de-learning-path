@@ -1,29 +1,163 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Розбір — 5.4. Робота з API</title><style>:root{--bg:#f2f5f3;--paper:#fff;--ink:#202a26;--muted:#68766f;--line:#dbe4de;--green:#315b45;--sage:#eaf1ec}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,Segoe UI,Arial,sans-serif}.wrap{max-width:960px;margin:32px auto;padding:0 20px}.hero{background:#202a26;color:#fff;border-bottom:5px solid #789681;border-radius:18px;padding:28px;margin-bottom:18px}.eyebrow{color:#b9cbbf;font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}h1{font-size:clamp(27px,4vw,40px);line-height:1.15;margin:10px 0}.hero p{color:#d8e2dc;margin:0}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin:14px 0}h2{font-size:22px;margin:8px 0}li{margin:7px 0}a{color:var(--green);font-weight:700;text-decoration:none}.nav{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px}.pill{display:inline-block;background:var(--sage);color:var(--green);padding:4px 10px;border-radius:99px;margin:4px 5px 0 0;font-size:12px;font-weight:800}.callout{background:#eef5ef;border-left:4px solid #789681;border-radius:9px;padding:14px 17px;margin:16px 0}.warning{background:#fff7ed;border-left:4px solid #a65a24;border-radius:9px;padding:14px 17px;margin:16px 0}pre{background:#17221d;color:#e6eee8;padding:17px;border-radius:10px;overflow:auto;font-size:13px;line-height:1.55}.footer{border-top:1px solid var(--line);padding-top:16px;margin:28px 0;color:var(--muted);font-size:13px}@media(max-width:600px){.wrap{margin:12px auto;padding:0 12px}.hero,.card{padding:16px}pre{font-size:12px}}</style><script src="../course-navigation.js" data-root="../" defer></script></head><body><main class="wrap"><header class="hero"><div class="eyebrow">Data Engineering Mentor · Модуль 5 · Урок 5.4</div><h1>Розбір — 5.4. Робота з API</h1><p>Розбір пагінації, перевірки HTTP-статусу та дедуплікації.</p><div class="pill">Розбір завдання</div><div class="pill">Python</div><div class="nav"><a href="04_api_homework.html">Домашнє завдання</a><a href="04_api_solution.html">Розбір</a><a href="index.html">До модуля</a><a href="../index.html">Головна курсу</a></div></header><section class="card"><h2>Рішення для локальних відповідей</h2><pre><code>import json
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Розбір — 5.4. Робота з API</title>
+<style>
+:root{--bg:#f2f5f3;--ink:#202a26;--muted:#68766f;--line:#dbe4de;--green:#315b45;--sage:#eaf1ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,Segoe UI,Arial,sans-serif}
+.wrap{max-width:960px;margin:32px auto;padding:0 20px}.hero{background:#202a26;color:#fff;border-bottom:5px solid #789681;border-radius:18px;padding:28px;margin-bottom:18px}
+.eyebrow{color:#b9cbbf;font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}h1{font-size:clamp(27px,4vw,40px);line-height:1.15;margin:10px 0}.hero p{color:#d8e2dc;margin:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin:14px 0}h2{font-size:22px;margin:8px 0}
+a{color:var(--green);font-weight:700;text-decoration:none}.nav{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px}
+.pill{display:inline-block;background:var(--sage);color:var(--green);padding:4px 10px;border-radius:99px;margin:4px 5px 0 0;font-size:12px;font-weight:800}
+.callout{background:#eef5ef;border-left:4px solid #789681;border-radius:9px;padding:14px 17px;margin:16px 0}
+.warning{background:#fff7ed;border-left:4px solid #a65a24;border-radius:9px;padding:14px 17px;margin:16px 0}
+pre{background:#17221d;color:#e6eee8;padding:17px;border-radius:10px;overflow:auto;font-size:13px;line-height:1.55}
+.footer{border-top:1px solid var(--line);padding-top:16px;margin:28px 0;color:var(--muted);font-size:13px}
+@media(max-width:600px){.wrap{margin:12px auto;padding:0 12px}.hero,.card{padding:16px}pre{font-size:12px}}
+</style>
+<script src="../course-navigation.js" data-root="../" defer></script>
+</head>
+<body>
+<main class="wrap">
+<header class="hero">
+<div class="eyebrow">Data Engineering Mentor · Модуль 5 · Урок 5.4</div>
+<h1>Розбір — 5.4. Робота з API</h1>
+<p>Розбір пагінації, перевірки HTTP-статусу та дедуплікації.</p>
+<div class="pill">Розбір завдання</div><div class="pill">Python</div>
+<div class="nav"><a href="04_api_homework.html">Домашнє завдання</a><a href="04_api_solution.html">Розбір</a><a href="index.html">До модуля</a><a href="../index.html">Головна курсу</a></div>
+</header>
 
-responses = [
-    {"status_code": 200, "file": "api_page_1.json"},
-    {"status_code": 200, "file": "api_page_2.json"},
-]
-by_id = {}
+<section class="card">
+<h2>1. Підготуємо відповіді</h2>
+<p>У домашньому завданні JSON-об'єкти наведені безпосередньо в умові. Тому для цього розбору не потрібно створювати окремі файли <code>api_page_1.json</code> та <code>api_page_2.json</code> або звертатися до зовнішнього API: збережемо ті самі об'єкти в Python-змінних.</p>
+<pre><code>pages = [
+    {
+        "status_code": 200,
+        "payload": {
+            "page": 1,
+            "has_next": True,
+            "results": [
+                {"order_id": 501, "amount": 1000, "status": "paid"},
+                {"order_id": 502, "amount": 850, "status": "paid"},
+                {"order_id": 503, "amount": 700, "status": "pending"},
+            ],
+        },
+    },
+    {
+        "status_code": 200,
+        "payload": {
+            "page": 2,
+            "has_next": False,
+            "results": [
+                {"order_id": 502, "amount": 850, "status": "paid"},
+                {"order_id": 504, "amount": 1200, "status": "paid"},
+                {"order_id": 505, "amount": 500, "status": "paid"},
+            ],
+        },
+    },
+]</code></pre>
+</section>
 
-for response in responses:
-    if not 200 &lt;= response["status_code"] &lt; 300:
-        print(f"API error: HTTP {response['status_code']}")
-        continue
-    with open(response["file"], encoding="utf-8") as file:
-        payload = json.load(file)
+<section class="card">
+<h2>2. Перевіримо HTTP-статус до обробки JSON</h2>
+<pre><code>def checked_payload(status_code, payload):
+    if not 200 &lt;= status_code &lt; 300:
+        raise RuntimeError(f"API error: HTTP {status_code}")
+    if not isinstance(payload, dict):
+        raise ValueError("Expected a JSON object")
+    if "results" not in payload or "has_next" not in payload:
+        raise ValueError("API response does not match the expected contract")
+    return payload</code></pre>
+<p>Функція не намагається читати JSON, якщо HTTP-запит завершився помилкою. У навчальному прикладі payload уже підготовлений, а статус зберігається окремо.</p>
+</section>
+
+<section class="card">
+<h2>3. Пройдемо сторінки та приберемо дублікати</h2>
+<pre><code>import json
+
+orders_by_id = {}
+page_index = 0
+has_next = True
+
+while has_next and page_index &lt; len(pages):
+    response = pages[page_index]
+    payload = checked_payload(
+        response["status_code"],
+        response["payload"],
+    )
+
     for order in payload["results"]:
-        by_id.setdefault(order["order_id"], order)
+        order_id = order["order_id"]
+        # setdefault залишає першу появу ключа.
+        orders_by_id.setdefault(order_id, order)
 
-orders = list(by_id.values())
+    has_next = payload["has_next"]
+    page_index += 1
+
+if has_next:
+    raise RuntimeError("The input ended before pagination was complete")
+
+unique_orders = list(orders_by_id.values())
+
 with open("api_orders.json", "w", encoding="utf-8") as file:
-    json.dump(orders, file, ensure_ascii=False, indent=2)
+    json.dump(unique_orders, file, ensure_ascii=False, indent=2)
 
-print("Unique orders:", len(orders))
-print("Total amount:", sum(x["amount"] for x in orders))
+print("Unique orders:", len(unique_orders))
+print("Total amount:", sum(order["amount"] for order in unique_orders))</code></pre>
+<div class="callout"><b>Чому тут важливий while?</b> Ми продовжуємо обробку, поки API повідомляє про наступну сторінку. У цьому наборі перша сторінка має <code>has_next=True</code>, друга — <code>False</code>. Якщо вхідні сторінки закінчилися, але прапорець усе ще True, процес повідомляє про неповні дані.</div>
+</section>
 
-# Реальний запит:
-# response = requests.get(url, params={"page": page}, timeout=15)
-# response.raise_for_status()
-# payload = response.json()</code></pre></section><section class="callout"><b>Контрольний результат</b><pre><code>Unique orders: 5
-Total amount: 4250</code></pre></section><section class="card"><h2>Пояснення</h2><p>setdefault() зберігає першу появу order_id. Перевірка статусу виконується до обробки JSON. У реальному клієнті додай timeout, обробку мережевих помилок і цикл за has_next.</p></section><footer class="footer">Data Engineering Mentor · Python для роботи з даними · Перевіряй рішення на контрольних даних.</footer></main></body></html>
+<section class="card">
+<h2>4. Окремо змоделюємо HTTP 503</h2>
+<pre><code>error_response = {
+    "status_code": 503,
+    "payload": None,
+}
+
+try:
+    checked_payload(
+        error_response["status_code"],
+        error_response["payload"],
+    )
+except RuntimeError as error:
+    print(error)</code></pre>
+<p>Очікувано отримаємо повідомлення <code>API error: HTTP 503</code>. Помилкова відповідь не додається до набору замовлень і не передається в JSON-обробник.</p>
+</section>
+
+<section class="callout">
+<b>Контрольний результат</b>
+<pre><code>Unique orders: 5
+Total amount: 4250</code></pre>
+</section>
+
+<section class="card">
+<h2>5. Як виглядав би реальний запит</h2>
+<pre><code>import requests
+
+response = requests.get(
+    "https://api.example.test/orders",
+    params={"page": 1},
+    timeout=(5, 30),
+)
+response.raise_for_status()
+payload = response.json()</code></pre>
+<p>У реальному pipeline спочатку перевіряємо HTTP-статус, потім читаємо JSON і перевіряємо його структуру. Адреса <code>api.example.test</code> — умовний приклад, а не сервіс, до якого потрібно підключатися в цьому завданні.</p>
+</section>
+
+<section class="warning">
+<b>Типові помилки</b>
+<ul>
+<li>Читати JSON до перевірки HTTP-статусу.</li>
+<li>Забувати про пагінацію й отримувати лише першу сторінку.</li>
+<li>Додавати повторні записи, не перевіряючи бізнес-ключ.</li>
+<li>Не контролювати, чи всі сторінки були оброблені.</li>
+<li>Повторювати запити без таймауту та обмеження кількості спроб.</li>
+</ul>
+</section>
+<footer class="footer">Data Engineering Mentor · Python для роботи з даними · Перевіряй рішення на контрольних даних.</footer>
+</main>
+</body>
+</html>
