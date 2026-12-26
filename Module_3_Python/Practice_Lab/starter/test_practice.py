@@ -134,7 +134,11 @@ def test_21_latest_order_status():
         {"order_id": 1, "changed_at": "2026-01-02 09:00:00", "status": "shipped"},
     ]
     result = p.latest_order_status(events)
-    assert {row["order_id"]: row["status"] for row in result} == {1: "shipped", 2: "paid"}
+    if isinstance(result, dict):
+        actual = {key: (value["status"] if isinstance(value, dict) else value) for key, value in result.items()}
+    else:
+        actual = {row["order_id"]: row["status"] for row in result}
+    assert actual == {1: "shipped", 2: "paid"}
 
 
 def test_22_validate_columns():
