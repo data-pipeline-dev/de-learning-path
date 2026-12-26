@@ -71,7 +71,7 @@ else:
     print(f"Processed {len(processed)} paid orders")
     print(f"Paid revenue: {revenue:.2f}")</code></pre></section>
 <section class="card"><h2>Пояснення логіки</h2><p>pathlib будує шляхи незалежно від ручного з'єднання рядків. with гарантує закриття файлу. DictReader читає рядки CSV як словники. DictWriter записує заголовки та рядки, а json.dump() зберігає підсумок у JSON.</p><p>Зверни увагу на межі відповідальності окремих частин коду: вхідні значення, перевірки, основна операція та виведення або збереження результату.</p></section>
-<section class="callout"><strong>Очікуваний результат / контрольна перевірка</strong><p>У processed_orders.csv залишаються тільки paid-записи. summary.json містить input_rows, paid_rows і revenue.</p></section>
+<section class="callout"><strong>Очікуваний результат / контрольна перевірка</strong><p>processed_orders.csv містить п'ять paid-замовлень; summary.json: input_rows = 8, paid_rows = 5, paid_revenue = 3880.00.</p></section>
 <section class="card"><h2>Що перевірити у власному рішенні</h2><ul><li>Чи відповідають типи даних очікуваним операціям?</li><li>Чи обробляються граничні та некоректні значення?</li><li>Чи не змінюється початковий набір даних без потреби?</li><li>Чи можна прочитати код і зрозуміти послідовність дій?</li></ul></section>
 
 <footer class="footer">Навчальні матеріали модуля «Основи Python». Виконуй завдання самостійно, а розбір використовуй для перевірки логіки та пошуку помилок.</footer>
