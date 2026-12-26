@@ -4,13 +4,38 @@ customers = pd.read_csv("customers.csv")
 orders["amount_num"] = pd.to_numeric(orders["amount"], errors="coerce")
 valid_status = orders["status"].isin(["paid", "pending", "failed"])
 valid_amount = orders["amount_num"].notna() &amp; (orders["amount_num"] &gt; 0)
-valid_key = orders["order_id"].notna() &amp; ~orders["order_id"].duplicated()
-accepted_mask = valid_status &amp; valid_amount &amp; valid_key
+valid_key = orders["order_id"].notna() &amp; ~orders["order_id"].duplicated(keep="first")
+valid_customer = orders["customer_id"].isin(customers["customer_id"])
 
+reasons = [[] for _ in range(len(orders))]
+for pos, (_, row) in enumerate(orders.iterrows()):
+    if pd.isna(row["order_id"]):
+        reasons[pos].append("missing order_id")
+    elif orders["order_id"].duplicated(keep="first").iloc[pos]:
+        reasons[pos].append("duplicate order_id")
+    if not valid_status.iloc[pos]:
+        reasons[pos].append("invalid status")
+    if pd.isna(row["amount_num"]):
+        reasons[pos].append("amount is not numeric")
+    elif row["amount_num"] &lt;= 0:
+        reasons[pos].append("amount must be positive")
+    if not valid_customer.iloc[pos]:
+        reasons[pos].append("customer_id not found in customers")
+
+orders["reject_reason"] = ["; ".join(items) for items in reasons]
+accepted_mask = valid_status &amp; valid_amount &amp; valid_key &amp; valid_customer
 accepted = orders.loc[accepted_mask].copy()
 rejected = orders.loc[~accepted_mask].copy()
-accepted = accepted.merge(customers, on="customer_id", how="left", validate="many_to_one")
 
-summary = (accepted.groupby(["city", "status"], as_index=False)
-           .agg(order_count=("order_id", "count"),
-                total_amount=("amount_num", "sum")))</code></pre></section><section class="card"><h2>Контрольні перевірки</h2><ul><li>len(accepted) + len(rejected) дорівнює 8.</li><li>JOIN із validate=many_to_one не розмножує рядки.</li><li>Клієнти з довідника: C01 — Anna/Kyiv; C02 — Oleh/Lviv; C03 — Iryna/Odesa; C04 — Marko/Dnipro.</li><li>Для повноти в реальному пайплайні потрібно також відхиляти рядки, де customer_id відсутній у довіднику.</li></ul></section><footer class="footer">Data Engineering Mentor · Модуль 7. Перевір результати за контрольними значеннями та не змінюй вихідні файли.</footer></main></body></html>
+accepted = accepted.merge(
+    customers, on="customer_id", how="left", validate="many_to_one"
+)
+accepted.to_csv("clean_orders.csv", index=False)
+rejected.to_csv("rejected_orders.csv", index=False)
+
+summary = (
+    accepted.groupby(["city", "status"], as_index=False)
+    .agg(order_count=("order_id", "count"),
+         total_amount=("amount_num", "sum"))
+)
+summary.to_csv("sales_summary.csv", index=False)</code></pre></section><section class="card"><h2>Контрольні перевірки</h2><ul><li>len(accepted) + len(rejected) дорівнює 8.</li><li>JOIN із validate=many_to_one не розмножує рядки.</li><li>Клієнти з довідника: C01 — Anna/Kyiv; C02 — Oleh/Lviv; C03 — Iryna/Odesa; C04 — Marko/Dnipro.</li><li>Рядки з customer_id, якого немає в довіднику, також відхиляються з причиною customer_id not found in customers.</li></ul></section><footer class="footer">Data Engineering Mentor · Модуль 7. Перевір результати за контрольними значеннями та не змінюй вихідні файли.</footer></main></body></html>
