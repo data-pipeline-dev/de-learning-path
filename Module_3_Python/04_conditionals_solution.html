@@ -18,68 +18,36 @@ pre code{background:transparent;padding:0;color:inherit}.nav{display:flex;gap:10
 a{color:var(--blue)}
 @media(max-width:600px){.wrap{margin:14px auto;padding:0 12px}.hero,.card{padding:19px}pre{font-size:12px}}
 </style><script src="../course-navigation.js" data-root="../" data-page="m3-04-sol" defer></script></head><body><main class="wrap">
-<header class="hero"><div class="kicker">Data Engineering · Модуль 2 · Урок 4</div>
+<header class="hero"><div class="kicker">Data Engineering · Модуль 3 · Урок 4</div>
 <h1>Розбір — Урок 4. Умовні конструкції</h1><p class="muted">Пояснення підходу, приклад коду та контрольні результати.</p>
 <div class="pill">Розбір завдання</div><div class="pill">Python</div><div class="pill">Практика</div>
 <div class="nav"><a href="04_conditionals_homework.html">Домашнє завдання</a><a href="04_conditionals_solution.html">Розбір завдання</a><a href="../index.html">До переліку уроків</a></div>
 </header>
 <section class="card"><h2>Ідея розв'язання</h2><p>Спочатку перевіряються обов'язкові поля. Якщо є помилки, функція повертає rejected і не переходить до розрахунку бізнес-пріоритету. Ланцюжок if/elif/else вибирає одну категорію статусу та пріоритету.</p></section>
-<section class="card"><h2>Приклад рішення</h2><p class="muted">Це один із можливих варіантів. Назви змінних і спосіб організації коду можуть відрізнятися, якщо вимоги завдання виконані.</p><pre><code>def evaluate_order(order_id, quantity, unit_price, payment_status, customer_level=&quot;standard&quot;):
-    errors = []
+<section class="card"><h2>Приклад рішення</h2><p class="muted">Це один із можливих варіантів. Назви змінних і спосіб організації коду можуть відрізнятися, якщо вимоги завдання виконані.</p><pre><code>def evaluate_order(order_id, quantity, unit_price, payment_status):
+    if order_id is None or quantity &lt;= 0 or unit_price &lt;= 0:
+        return "rejected"
 
-    if order_id is None:
-        errors.append(&quot;order_id is missing&quot;)
-    if quantity &lt;= 0:
-        errors.append(&quot;quantity must be greater than 0&quot;)
-    if unit_price &lt;= 0:
-        errors.append(&quot;unit_price must be greater than 0&quot;)
-
-    if errors:
-        return {&quot;decision&quot;: &quot;rejected&quot;, &quot;errors&quot;: errors}
-
-    total = quantity * unit_price
-
-    if payment_status == &quot;paid&quot;:
-        payment_message = &quot;Payment confirmed&quot;
-    elif payment_status == &quot;pending&quot;:
-        payment_message = &quot;Waiting for payment&quot;
-    elif payment_status == &quot;failed&quot;:
-        payment_message = &quot;Payment failed&quot;
+    if payment_status == "paid":
+        return "ready"
+    elif payment_status == "pending":
+        return "waiting"
+    elif payment_status in ("failed", "cancelled"):
+        return "rejected"
     else:
-        payment_message = &quot;Unknown payment status&quot;
+        return "unknown"
 
-    if customer_level == &quot;premium&quot; and total &gt;= 500:
-        priority = &quot;urgent&quot;
-    elif total &gt;= 1000:
-        priority = &quot;high&quot;
-    elif total &gt;= 500:
-        priority = &quot;medium&quot;
-    else:
-        priority = &quot;low&quot;
-
-    if payment_status == &quot;paid&quot;:
-        decision = &quot;ready&quot;
-    else:
-        decision = &quot;on_hold&quot;
-
-    return {
-        &quot;decision&quot;: decision,
-        &quot;payment_message&quot;: payment_message,
-        &quot;priority&quot;: priority,
-        &quot;total&quot;: total,
-        &quot;errors&quot;: errors,
-    }
 
 tests = [
-    (101, 2, 300, &quot;paid&quot;, &quot;standard&quot;),
-    (102, 1, 100, &quot;pending&quot;, &quot;standard&quot;),
-    (103, 0, 200, &quot;paid&quot;, &quot;standard&quot;),
-    (104, 3, 400, &quot;failed&quot;, &quot;premium&quot;),
-    (105, 1, 50, &quot;unknown&quot;, &quot;standard&quot;),
+    (1001, 2, 150.00, "paid"),
+    (1002, 1, 850.00, "pending"),
+    (1003, 0, 120.00, "paid"),
+    (1004, 1, 1500.00, "failed"),
+    (1005, 3, 100.00, "unknown"),
 ]
 
-for test in tests:
-    print(evaluate_order(*test))</code></pre></section>
+for order_id, quantity, unit_price, status in tests:
+    print(order_id, evaluate_order(order_id, quantity, unit_price, status))</code></pre></section>
 <section class="card"><h2>Пояснення логіки</h2><p>Спочатку перевіряються обов'язкові поля. Якщо є помилки, функція повертає rejected і не переходить до розрахунку бізнес-пріоритету. Ланцюжок if/elif/else вибирає одну категорію статусу та пріоритету.</p><p>Зверни увагу на межі відповідальності окремих частин коду: вхідні значення, перевірки, основна операція та виведення або збереження результату.</p></section>
 <section class="callout"><strong>Очікуваний результат / контрольна перевірка</strong><p>Запис із quantity=0 відхиляється; paid отримує ready; pending/failed/unknown не переходять у ready.</p></section>
 <section class="card"><h2>Що перевірити у власному рішенні</h2><ul><li>Чи відповідають типи даних очікуваним операціям?</li><li>Чи обробляються граничні та некоректні значення?</li><li>Чи не змінюється початковий набір даних без потреби?</li><li>Чи можна прочитати код і зрозуміти послідовність дій?</li></ul></section>
