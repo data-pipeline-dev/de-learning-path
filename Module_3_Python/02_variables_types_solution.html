@@ -18,40 +18,40 @@ pre code{background:transparent;padding:0;color:inherit}.nav{display:flex;gap:10
 a{color:var(--blue)}
 @media(max-width:600px){.wrap{margin:14px auto;padding:0 12px}.hero,.card{padding:19px}pre{font-size:12px}}
 </style><script src="../course-navigation.js" data-root="../" data-page="m3-02-sol" defer></script></head><body><main class="wrap">
-<header class="hero"><div class="kicker">Data Engineering · Модуль 2 · Урок 2</div>
+<header class="hero"><div class="kicker">Data Engineering · Модуль 3 · Урок 2</div>
 <h1>Розбір — Урок 2. Змінні та типи даних</h1><p class="muted">Пояснення підходу, приклад коду та контрольні результати.</p>
 <div class="pill">Розбір завдання</div><div class="pill">Python</div><div class="pill">Практика</div>
 <div class="nav"><a href="02_variables_types_homework.html">Домашнє завдання</a><a href="02_variables_types_solution.html">Розбір завдання</a><a href="../index.html">До переліку уроків</a></div>
 </header>
 <section class="card"><h2>Ідея розв'язання</h2><p>У словнику зібрано поля одного замовлення, а цикл дозволяє перевірити тип кожного значення. input() завжди повертає str, тому для математичних операцій потрібне перетворення на int. None перевіряється через is None.</p></section>
-<section class="card"><h2>Приклад рішення</h2><p class="muted">Це один із можливих варіантів. Назви змінних і спосіб організації коду можуть відрізнятися, якщо вимоги завдання виконані.</p><pre><code>order_id = 1052
-customer_name = &quot;Olena&quot;
-quantity = 3
-unit_price = 249.90
+<section class="card"><h2>Приклад рішення</h2><p class="muted">Це один із можливих варіантів. Назви змінних і спосіб організації коду можуть відрізнятися, якщо вимоги завдання виконані.</p><pre><code>order_id = 1001
+customer_name = "Olena"
+quantity = 2
+unit_price = 150.00
 is_paid = True
 delivery_date = None
 
 order = {
-    &quot;order_id&quot;: order_id,
-    &quot;customer_name&quot;: customer_name,
-    &quot;quantity&quot;: quantity,
-    &quot;unit_price&quot;: unit_price,
-    &quot;is_paid&quot;: is_paid,
-    &quot;delivery_date&quot;: delivery_date,
+    "order_id": order_id,
+    "customer_name": customer_name,
+    "quantity": quantity,
+    "unit_price": unit_price,
+    "is_paid": is_paid,
+    "delivery_date": delivery_date,
 }
 
 for name, value in order.items():
-    print(f&quot;{name}: {value!r}, type={type(value).__name__}&quot;)
+    print(f"{name}: {value!r}, type={type(value).__name__}")
 
 total = quantity * unit_price
-print(f&quot;Order #{order_id}: {quantity} item(s), total={total:.2f}&quot;)
+print(f"Order #{order_id}: {quantity} item(s), total={total:.2f}")
 
 if delivery_date is None:
-    print(&quot;Delivery date is not available&quot;)
+    print("Delivery date is not set")
 
-quantity_from_input = int(input(&quot;Enter quantity: &quot;))
+quantity_from_input = int(input("Enter quantity: "))
 input_total = quantity_from_input * unit_price
-print(f&quot;New total: {input_total:.2f}&quot;)</code></pre></section>
+print(f"New total: {input_total:.2f}")</code></pre></section>
 <section class="card"><h2>Пояснення логіки</h2><p>У словнику зібрано поля одного замовлення, а цикл дозволяє перевірити тип кожного значення. input() завжди повертає str, тому для математичних операцій потрібне перетворення на int. None перевіряється через is None.</p><p>Зверни увагу на межі відповідальності окремих частин коду: вхідні значення, перевірки, основна операція та виведення або збереження результату.</p></section>
 <section class="callout"><strong>Очікуваний результат / контрольна перевірка</strong><p>Для початкового замовлення total = 749.70. Дата доставки позначена як недоступна. Значення введеної кількості залежить від користувача.</p></section>
 <section class="card"><h2>Що перевірити у власному рішенні</h2><ul><li>Чи відповідають типи даних очікуваним операціям?</li><li>Чи обробляються граничні та некоректні значення?</li><li>Чи не змінюється початковий набір даних без потреби?</li><li>Чи можна прочитати код і зрозуміти послідовність дій?</li></ul></section>
