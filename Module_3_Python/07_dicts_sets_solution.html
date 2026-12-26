@@ -18,53 +18,46 @@ pre code{background:transparent;padding:0;color:inherit}.nav{display:flex;gap:10
 a{color:var(--blue)}
 @media(max-width:600px){.wrap{margin:14px auto;padding:0 12px}.hero,.card{padding:19px}pre{font-size:12px}}
 </style><script src="../course-navigation.js" data-root="../" data-page="m3-07-sol" defer></script></head><body><main class="wrap">
-<header class="hero"><div class="kicker">Data Engineering · Модуль 2 · Урок 7</div>
+<header class="hero"><div class="kicker">Data Engineering · Модуль 3 · Урок 7</div>
 <h1>Розбір — Урок 7. Структури даних: словники та множини</h1><p class="muted">Пояснення підходу, приклад коду та контрольні результати.</p>
 <div class="pill">Розбір завдання</div><div class="pill">Python</div><div class="pill">Практика</div>
 <div class="nav"><a href="07_dicts_sets_homework.html">Домашнє завдання</a><a href="07_dicts_sets_solution.html">Розбір завдання</a><a href="../index.html">До переліку уроків</a></div>
 </header>
 <section class="card"><h2>Ідея розв'язання</h2><p>Словник зберігає значення у форматі ключ-значення. get() не спричиняє KeyError, якщо необов'язкового ключа немає. Множина зберігає лише унікальні елементи; оператор & знаходить перетин.</p></section>
 <section class="card"><h2>Приклад рішення</h2><p class="muted">Це один із можливих варіантів. Назви змінних і спосіб організації коду можуть відрізнятися, якщо вимоги завдання виконані.</p><pre><code>order = {
-    &quot;order_id&quot;: 101,
-    &quot;customer_id&quot;: 10,
-    &quot;amount&quot;: 250,
-    &quot;status&quot;: &quot;pending&quot;,
+    "order_id": 1001, "customer_id": "C101",
+    "amount": 300, "status": "pending",
 }
-
-print(order[&quot;order_id&quot;])
-print(order.get(&quot;delivery_city&quot;, &quot;unknown&quot;))
-
-order[&quot;status&quot;] = &quot;paid&quot;
-order.update({&quot;processed_at&quot;: &quot;2026-12-09 10:00&quot;})
+print(order["order_id"])
+print(order.get("delivery_city", "unknown"))
+order["status"] = "processed"
+order.update({"processed_at": "2026-12-26 10:00"})
 
 orders = [
-    {&quot;order_id&quot;: 101, &quot;customer_id&quot;: 10, &quot;amount&quot;: 250, &quot;status&quot;: &quot;paid&quot;},
-    {&quot;order_id&quot;: 102, &quot;customer_id&quot;: 11, &quot;amount&quot;: 700, &quot;status&quot;: &quot;pending&quot;},
-    {&quot;order_id&quot;: 103, &quot;customer_id&quot;: 10, &quot;amount&quot;: 120, &quot;status&quot;: &quot;paid&quot;},
-    {&quot;order_id&quot;: 104, &quot;customer_id&quot;: 12, &quot;amount&quot;: 450, &quot;status&quot;: &quot;failed&quot;},
-    {&quot;order_id&quot;: 105, &quot;customer_id&quot;: 11, &quot;amount&quot;: 300, &quot;status&quot;: &quot;paid&quot;},
+    {"order_id": 1001, "customer_id": "C101", "amount": 300, "status": "paid"},
+    {"order_id": 1002, "customer_id": "C102", "amount": 850, "status": "paid"},
+    {"order_id": 1003, "customer_id": "C101", "amount": 360, "status": "pending"},
+    {"order_id": 1004, "customer_id": "C103", "amount": 1500, "status": "paid"},
+    {"order_id": 1005, "customer_id": "C102", "amount": 150, "status": "failed"},
+    {"order_id": 1006, "customer_id": "C104", "amount": 800, "status": "paid"},
+    {"order_id": 1007, "customer_id": "C103", "amount": 430, "status": "paid"},
+    {"order_id": 1008, "customer_id": "C101", "amount": 180, "status": "pending"},
 ]
-
-paid_total = sum(
-    item[&quot;amount&quot;] for item in orders
-    if item[&quot;status&quot;] == &quot;paid&quot;
-)
-unique_customers = {item[&quot;customer_id&quot;] for item in orders}
-statuses = {item[&quot;status&quot;] for item in orders}
-
+paid_total = sum(x["amount"] for x in orders if x["status"] == "paid")
+unique_customers = {x["customer_id"] for x in orders}
+statuses = {x["status"] for x in orders}
 customer_counts = {}
 for item in orders:
-    customer_id = item[&quot;customer_id&quot;]
+    customer_id = item["customer_id"]
     customer_counts[customer_id] = customer_counts.get(customer_id, 0) + 1
 
-batch_a = {10, 11, 12}
-batch_b = {11, 12, 13}
-
-print(&quot;Paid total:&quot;, paid_total)
-print(&quot;Customers:&quot;, unique_customers)
-print(&quot;Statuses:&quot;, statuses)
-print(&quot;Customer counts:&quot;, customer_counts)
-print(&quot;Common customers:&quot;, batch_a &amp; batch_b)</code></pre></section>
+batch_a = {"C101", "C102", "C103"}
+batch_b = {"C102", "C103", "C104"}
+print("Paid total:", paid_total)
+print("Customers:", unique_customers)
+print("Statuses:", statuses)
+print("Customer counts:", customer_counts)
+print("Common customers:", batch_a &amp; batch_b)</code></pre></section>
 <section class="card"><h2>Пояснення логіки</h2><p>Словник зберігає значення у форматі ключ-значення. get() не спричиняє KeyError, якщо необов'язкового ключа немає. Множина зберігає лише унікальні елементи; оператор & знаходить перетин.</p><p>Зверни увагу на межі відповідальності окремих частин коду: вхідні значення, перевірки, основна операція та виведення або збереження результату.</p></section>
 <section class="callout"><strong>Очікуваний результат / контрольна перевірка</strong><p>Paid total: 670; унікальні клієнти: {10, 11, 12}; customer_counts: {10: 2, 11: 2, 12: 1}; перетин партій: {11, 12}.</p></section>
 <section class="card"><h2>Що перевірити у власному рішенні</h2><ul><li>Чи відповідають типи даних очікуваним операціям?</li><li>Чи обробляються граничні та некоректні значення?</li><li>Чи не змінюється початковий набір даних без потреби?</li><li>Чи можна прочитати код і зрозуміти послідовність дій?</li></ul></section>
