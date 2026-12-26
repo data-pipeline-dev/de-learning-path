@@ -1,8 +1,8 @@
-name: Validate student submission
+name: Validate and dispatch student submission
 
 on:
   pull_request_target:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
     paths:
       - "Students/**"
 
@@ -15,11 +15,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  validate-submission:
-    name: Check student folder and PR scope
+  validate-and-dispatch:
+    name: Validate PR and notify private grader
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - name: Validate submission paths
+      - name: Validate fork, student folder, and PR scope
+        id: validate
         uses: actions/github-script@v7
         with:
           script: |
@@ -28,12 +30,12 @@ jobs:
             const repo = context.repo.repo;
             const login = pr.user.login.toLowerCase();
             const expectedPrefix = `Students/${login}/`;
-
             const errors = [];
+
             if (!pr.head.repo) {
               errors.push("Не вдалося визначити fork репозиторій.");
             } else if (pr.head.repo.full_name.toLowerCase() === pr.base.repo.full_name.toLowerCase()) {
-              errors.push("Надсилай роботу з власного fork, а не з гілки основного репозиторію.");
+              errors.push("Надсилай роботу з власного fork.");
             }
 
             const files = await github.paginate(
@@ -41,34 +43,82 @@ jobs:
               { owner, repo, pull_number: pr.number, per_page: 100 }
             );
 
-            if (files.length === 0) {
-              errors.push("У Pull Request немає змінених файлів.");
-            }
+            if (files.length === 0) errors.push("У Pull Request немає змінених файлів.");
 
+            const modules = new Set();
             for (const file of files) {
               const paths = [file.filename];
               if (file.previous_filename) paths.push(file.previous_filename);
-
               for (const path of paths) {
                 if (!path.startsWith(expectedPrefix)) {
                   errors.push(`Файл поза особистою текою ${expectedPrefix}: ${path}`);
+                  continue;
+                }
+                const parts = path.split("/");
+                if (parts.length < 4 || !/^Module_[0-9]+_[A-Za-z0-9_]+$/.test(parts[2])) {
+                  errors.push(`Не вдалося визначити модуль із шляху: ${path}`);
+                } else {
+                  modules.add(parts[2]);
                 }
               }
             }
 
-            if (errors.length) {
-              core.setFailed(
-                "Перевірка студентського Pull Request не пройдена:\n- " +
-                [...new Set(errors)].join("\n- ")
-              );
-            } else {
-              core.notice(`Перевірено ${files.length} файлів. Усі зміни знаходяться в ${expectedPrefix}`);
+            const body = pr.body || "";
+            const moduleMatch = body.match(/^Module:\s*`?(Module_[0-9]+_[A-Za-z0-9_]+)`?\s*$/im);
+            const taskMatch = body.match(/^Task:\s*`?([A-Za-z0-9_.-]{1,100})`?\s*$/im);
+            if (!moduleMatch) errors.push("У PR description вкажи окремим рядком: Module: Module_2_Git");
+            if (!taskMatch) errors.push("У PR description вкажи окремим рядком: Task: task_2_1");
+            if (modules.size !== 1) errors.push("Один PR має містити завдання лише одного модуля.");
+
+            if (moduleMatch && modules.size === 1 && !modules.has(moduleMatch[1])) {
+              errors.push("Модуль у PR description не відповідає шляху файлів.");
             }
 
+            if (errors.length) {
+              core.setFailed("Перевірка PR не пройдена:\n- " + [...new Set(errors)].join("\n- "));
+              return;
+            }
+
+            core.setOutput("module", moduleMatch[1]);
+            core.setOutput("task", taskMatch[1]);
+            core.notice(`Структуру перевірено: ${files.length} файлів, ${moduleMatch[1]} / ${taskMatch[1]}.`);
+
             await core.summary
-              .addHeading("Перевірка структури студентської роботи")
-              .addRaw(errors.length
-                ? errors.map(e => `- ❌ ${e}`).join("\n")
-                : `✅ ${files.length} файлів у теці ${expectedPrefix}`)
-              .addRaw("\n\nЦей workflow перевіряє лише структуру PR. Він не запускає код студента.")
+              .addHeading("Перевірка студентської роботи")
+              .addRaw(`✅ Fork і тека студента підтверджені.\n\n- Файлів: ${files.length}\n- Модуль: ${moduleMatch[1]}\n- Завдання: ${taskMatch[1]}\n\nСтудентський код не запускався.`)
               .write();
+
+      - name: Create short-lived GitHub App token for private grader dispatch
+        id: app-token
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.GRADER_APP_ID }}
+          private-key: ${{ secrets.GRADER_APP_PRIVATE_KEY }}
+          owner: data-pipeline-dev
+          repositories: de-learning-path-grader
+          permission-contents: write
+
+      - name: Dispatch immutable PR reference to private grader
+        uses: actions/github-script@v7
+        env:
+          MODULE: ${{ steps.validate.outputs.module }}
+          TASK: ${{ steps.validate.outputs.task }}
+        with:
+          github-token: ${{ steps.app-token.outputs.token }}
+          script: |
+            const pr = context.payload.pull_request;
+            await github.rest.repos.createDispatchEvent({
+              owner: "data-pipeline-dev",
+              repo: "de-learning-path-grader",
+              event_type: "student_submission",
+              client_payload: {
+                base_repository: "data-pipeline-dev/de-learning-path",
+                head_repository: pr.head.repo.full_name,
+                head_sha: pr.head.sha,
+                pr_number: pr.number,
+                student: pr.user.login,
+                module: process.env.MODULE,
+                task: process.env.TASK
+              }
+            });
+            core.notice("Приватний Grader отримав запит на перевірку.");
