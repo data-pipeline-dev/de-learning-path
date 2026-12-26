@@ -20,3 +20,7 @@ python -m pytest homework_tests -v
 ```
 
 Перевірки звіряють структуру рішень і контрольні результати з умов. Для уроків 7.4 та 7.7 тестуються також фактичні CSV/JSON-результати. SQL-процедури та підключення до PostgreSQL додатково перевіряй у навчальній БД.
+
+## Формат контрольних звітів
+
+Для `lesson_7_6/run_report.json` використовуй об'єкт із ключами `after_runs_1_3` (unique_events), `after_run_4a_rollback` (unique_events, watermark_unchanged), `after_run_4b_commit` (unique_events, inserted). Для 7.7 `reports/reconciliation.json` має містити input_rows, accepted_rows, rejected_rows, accepted_amount, target_unique_orders, second_run_inserted та second_run_updated.
