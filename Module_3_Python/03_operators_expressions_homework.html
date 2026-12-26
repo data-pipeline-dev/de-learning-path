@@ -24,9 +24,15 @@ a{color:var(--blue)}
 <div class="nav"><a href="03_operators_expressions_homework.html">Домашнє завдання</a><a href="03_operators_expressions_solution.html">Розбір завдання</a><a href="../index.html">До переліку уроків</a></div>
 </header>
 <section class="card"><h2>Мета практики</h2><p>Арифметичні оператори, порівняння, логічні оператори, пріоритет і дужки.</p><div class="callout"><strong>Сценарій:</strong> Розрахувати вартість замовлення та визначити, чи відповідає воно простим бізнес-правилам.</div></section>
-<section class="card"><h2>Завдання</h2><ol><li><strong>Розрахунок</strong><br>Для замовлення з 4 одиниць товару по 125.50 та знижкою 30 розрахуй subtotal і total.</li><li><strong>Доставка</strong><br>Доставка безкоштовна, якщо сума після знижки не менша за 500. Інакше її вартість — 60. Розрахуй фінальну суму.</li><li><strong>Перевірки</strong><br>Створи логічні змінні: сума додатна; кількість більша за нуль; замовлення оплачене; замовлення можна передавати в обробку.</li><li><strong>Порівняння</strong><br>Визнач, чи є замовлення великим (від 500), та чи кратна кількість двом.</li><li><strong>Пріоритет</strong><br>Порівняй результат виразів <code>10 + 5 * 2</code> і <code>(10 + 5) * 2</code>. Поясни різницю.</li></ol></section>
-<section class="card"><h2>Додаткове завдання</h2><p>Перевір, чи замовлення потребує уваги, якщо статус payment_status — pending або failed, використавши or.</p></section>
-<section class="card"><h2>Що потрібно здати</h2><ul><li>Python-файл або проєкт із виконаним рішенням.</li><li>Короткий опис логіки: які кроки виконує програма.</li><li>Приклади запуску та отриманого результату.</li><li>Перевірку щонайменше на кількох різних вхідних випадках.</li></ul></section>
+<section class="card"><h2>Завдання</h2><p>Використай три замовлення з нашого навчального набору:</p>
+<pre><code>orders = [
+    {"order_id": 1001, "quantity": 2, "unit_price": 150.00, "discount": 0, "status": "paid"},
+    {"order_id": 1002, "quantity": 1, "unit_price": 850.00, "discount": 50, "status": "paid"},
+    {"order_id": 1003, "quantity": 3, "unit_price": 120.00, "discount": 0, "status": "pending"},
+]</code></pre>
+<ol><li>Для кожного замовлення розрахуй subtotal = quantity * unit_price.</li><li>Відніми discount та отримай total.</li><li>Перевір, чи кількість і ціна більші за нуль.</li><li>Перевір, чи total не менший за 500.</li><li>Створи логічну змінну can_process: запис коректний і статус дорівнює paid.</li><li>Виведи ID, subtotal, total та результати перевірок.</li></ol>
+<div class="check"><strong>Контрольний результат</strong><p>№1001 — subtotal 300.00, total 300.00, can_process=True; №1002 — subtotal 850.00, total 800.00, can_process=True; №1003 — subtotal 360.00, total 360.00, can_process=False.</p></div></section>
+<section class="card"><h2>Що потрібно здати</h2><ul><li>Файл operators.py.</li><li>Вивід розрахунків і логічних перевірок для трьох замовлень.</li><li>Коротке пояснення пріоритету операторів.</li></ul></section><section class="card"><h2>Що потрібно здати</h2><ul><li>Python-файл або проєкт із виконаним рішенням.</li><li>Короткий опис логіки: які кроки виконує програма.</li><li>Приклади запуску та отриманого результату.</li><li>Перевірку щонайменше на кількох різних вхідних випадках.</li></ul></section>
 <section class="check"><strong>Критерії приймання</strong><p>У формулах застосовані дужки там, де вони підвищують зрозумілість; == не плутається з =; логічні умови дають очікувані True/False.</p></section>
 <section class="warning"><strong>Порада</strong><p>Спочатку розв'яжи основну частину без підглядання в розбір. Якщо результат відрізняється, перевір вхідні дані, типи значень і послідовність кроків.</p></section>
 
