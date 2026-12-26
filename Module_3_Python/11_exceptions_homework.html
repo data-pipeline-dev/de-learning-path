@@ -18,15 +18,24 @@ pre code{background:transparent;padding:0;color:inherit}.nav{display:flex;gap:10
 a{color:var(--blue)}
 @media(max-width:600px){.wrap{margin:14px auto;padding:0 12px}.hero,.card{padding:19px}pre{font-size:12px}}
 </style><script src="../course-navigation.js" data-root="../" data-page="m3-11-hw" defer></script></head><body><main class="wrap">
-<header class="hero"><div class="kicker">Data Engineering · Модуль 2 · Урок 11</div>
+<header class="hero"><div class="kicker">Data Engineering · Модуль 3 · Урок 11</div>
 <h1>Домашнє завдання — Урок 11. Обробка помилок</h1><p class="muted">Зробити файлову обробку стійкішою до пошкоджених або неповних записів.</p>
 <div class="pill">Домашнє завдання</div><div class="pill">Python</div><div class="pill">Практика</div>
 <div class="nav"><a href="11_exceptions_homework.html">Домашнє завдання</a><a href="11_exceptions_solution.html">Розбір завдання</a><a href="../index.html">До переліку уроків</a></div>
 </header>
 <section class="card"><h2>Мета практики</h2><p>try, except, else, finally, типи винятків, raise, контроль помилкових даних.</p><div class="callout"><strong>Сценарій:</strong> Зробити файлову обробку стійкішою до пошкоджених або неповних записів.</div></section>
-<section class="card"><h2>Завдання</h2><ol><li><strong>Перетворення значень</strong><br>Створи функцію safe_float(value), яка перетворює рядок на float і коректно обробляє ValueError та TypeError.</li><li><strong>Перевірка запису</strong><br>Напиши функцію, яка перевіряє наявність order_id, коректність quantity і unit_price. Для некоректних значень сформуй зрозумілу помилку.</li><li><strong>Обробка файлу</strong><br>Оброби список із валідних і невалідних рядків. Помилка одного рядка не повинна зупиняти всю партію.</li><li><strong>Розділення результатів</strong><br>Збери валідні записи окремо від помилок. Для кожної помилки збережи номер рядка та причину.</li><li><strong>Фінальний звіт</strong><br>Виведи кількість успішних і відхилених записів. Використай finally для повідомлення про завершення процесу.</li></ol></section>
-<section class="card"><h2>Додаткове завдання</h2><p>Використай raise ValueError у власній функції валідації, а перехоплюй цей виняток на рівні циклу обробки.</p></section>
-<section class="card"><h2>Що потрібно здати</h2><ul><li>Python-файл або проєкт із виконаним рішенням.</li><li>Короткий опис логіки: які кроки виконує програма.</li><li>Приклади запуску та отриманого результату.</li><li>Перевірку щонайменше на кількох різних вхідних випадках.</li></ul></section>
+<section class="card"><h2>Завдання</h2><p>Перевір ці шість записів. Перші два коректні, решта містять конкретні помилки:</p>
+<pre><code>rows = [
+    {"order_id": "1001", "customer_id": "C101", "quantity": "2", "unit_price": "150.00"},
+    {"order_id": "1002", "customer_id": "C102", "quantity": "1", "unit_price": "850.00"},
+    {"order_id": "", "customer_id": "C103", "quantity": "1", "unit_price": "100.00"},
+    {"order_id": "1004", "customer_id": "C104", "quantity": "0", "unit_price": "200.00"},
+    {"order_id": "1005", "customer_id": "C105", "quantity": "two", "unit_price": "50.00"},
+    {"order_id": "1006", "customer_id": "C106", "quantity": "1", "unit_price": "abc"},
+]</code></pre>
+<ol><li>Створи safe_float(value), яка повертає число або None у разі ValueError чи TypeError.</li><li>Створи validate_and_transform(row): перевіряє ID, перетворює кількість і ціну, відхиляє непозитивні значення та повертає нормалізований запис.</li><li>Обробляй кожен рядок окремо: помилка одного запису не повинна зупиняти партію.</li><li>Збережи валідні записи та список помилок із номером рядка і причиною.</li><li>Виведи кількість успішних і відхилених записів. Використай finally для повідомлення про завершення.</li></ol>
+<div class="check"><strong>Контрольний результат</strong><p>2 валідні записи; 4 відхилені: відсутній ID, нульова кількість, некоректна кількість, некоректна ціна.</p></div></section>
+<section class="card"><h2>Що потрібно здати</h2><ul><li>Файл exceptions.py.</li><li>Окремі списки валідних записів і помилок.</li><li>Підсумковий вивід програми.</li></ul></section><section class="card"><h2>Що потрібно здати</h2><ul><li>Python-файл або проєкт із виконаним рішенням.</li><li>Короткий опис логіки: які кроки виконує програма.</li><li>Приклади запуску та отриманого результату.</li><li>Перевірку щонайменше на кількох різних вхідних випадках.</li></ul></section>
 <section class="check"><strong>Критерії приймання</strong><p>Перехоплюються конкретні типи винятків; помилковий запис не зупиняє партію; помилки не приховуються порожнім except.</p></section>
 <section class="warning"><strong>Порада</strong><p>Спочатку розв'яжи основну частину без підглядання в розбір. Якщо результат відрізняється, перевір вхідні дані, типи значень і послідовність кроків.</p></section>
 
