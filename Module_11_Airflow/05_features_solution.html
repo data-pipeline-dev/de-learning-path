@@ -40,4 +40,6 @@ with DAG(
         print("Batch size:", metadata["batch_size"])
 
     wait_for_file >> announce
-    report(extract_metadata()) << announce</code></pre><div class="callout"><b>Очікуваний результат:</b> Sensor чекає на файл; BashOperator виконується після нього; Python task передає лише компактні метадані. Для роботи FileSensor потрібен коректно налаштований filesystem connection і змонтований каталог.</div></section><section class="card"><h2>Connection</h2><p>Connection <code>postgres_training</code> створюється в UI Airflow. Пароль не повинен бути частиною Python-коду, DAG-файлу або репозиторію. Якщо Connection використовується в наступному уроці, звертайся до нього за ID.</p></section></main></body></html>
+    metadata = extract_metadata()
+    report_task = report(metadata)
+    announce >> report_task</code></pre><div class="callout"><b>Очікуваний результат:</b> Sensor чекає на файл; BashOperator виконується після нього; Python task передає лише компактні метадані. Для роботи FileSensor потрібен коректно налаштований filesystem connection і змонтований каталог.</div></section><section class="card"><h2>Connection</h2><p>Connection <code>postgres_training</code> створюється в UI Airflow. Пароль не повинен бути частиною Python-коду, DAG-файлу або репозиторію. Якщо Connection використовується в наступному уроці, звертайся до нього за ID.</p></section></main></body></html>
