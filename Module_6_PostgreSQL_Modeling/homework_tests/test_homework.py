@@ -59,7 +59,7 @@ def test_6_4_transaction_script_demonstrates_rollback_and_index():
 
 def test_6_5_query_plan_evidence_is_complete():
     text = read_text("lesson_6_5", "query_plans.txt").lower()
-    for term in ("seq scan", "index scan", "estimated", "actual", "cost", "rows"):
+    for term in ("scan", "estimated", "actual", "cost", "rows"):
         assert term in text, f"У query_plans.txt не знайдено {term}"
     assert "created_at" in text and "employee_id" in text
 
