@@ -63,7 +63,7 @@
 </ul>
 </section>
 <section class="section"><h2>Етап 3. Python ETL — модуль 3</h2>
-<p>Використай Pandas. Вхідний файл має 14 рядків даних: 10 коректних і 4 контрольні проблеми.</p>
+<p>Використай Pandas. Вхідний файл має 15 рядків даних: 10 коректних і 5 контрольних проблем.</p>
 <table class="table"><thead><tr><th>Перевірка</th><th>Правило</th><th>Очікувана дія</th></tr></thead><tbody>
 <tr><td>Обов'язкові поля</td><td><code>id</code>, <code>customer_id</code>, <code>employee_id</code>, <code>amount</code>, <code>created_at</code> не порожні</td><td>Відхилити запис із пропуском</td></tr>
 <tr><td>Числові типи</td><td>ID — цілі числа; <code>amount</code> — число</td><td>Відхилити значення, які не конвертуються</td></tr>
@@ -72,7 +72,7 @@
 <tr><td>Дата</td><td><code>created_at</code> має відповідати формату <code>YYYY-MM-DD HH:MM:SS</code></td><td>Відхилити некоректну дату</td></tr>
 </tbody></table>
 <p>Збережи <code>data/processed/clean_orders.csv</code>, <code>data/processed/rejected_orders.csv</code> із колонкою <code>rejection_reason</code> та <code>data/processed/summary.json</code>.</p>
-<p><strong>Контрольний результат:</strong> 14 вхідних рядків, 10 валідних, 4 відхилені; сума валідних замовлень — <code>16270.00</code>.</p>
+<p><strong>Контрольний результат:</strong> 15 вхідних рядків, 10 валідних, 5 відхилені; сума валідних замовлень — <code>16270.00</code>.</p>
 </section>
 <section class="section"><h2>Етап 4. PostgreSQL та SQL — модуль 4</h2>
 <ol class="steps">
