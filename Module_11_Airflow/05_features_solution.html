@@ -1,0 +1,43 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Розбір — Основні можливості Airflow</title><style>body{margin:0;background:#f2f5f3;color:#202a26;font:16px/1.65 Inter,Segoe UI,Arial,sans-serif}.wrap{max-width:920px;margin:28px auto;padding:0 18px}.hero{background:#202a26;color:#fff;border-bottom:5px solid #789681;border-radius:16px;padding:25px}.hero p{color:#d8e2dc}.card{background:white;border:1px solid #dbe4de;border-radius:13px;padding:18px;margin:13px 0}h1{font-size:clamp(26px,4vw,38px);line-height:1.15}a{color:#315b45;font-weight:700;text-decoration:none}.nav{display:flex;gap:14px;flex-wrap:wrap;margin-top:15px}.pill{display:inline-block;background:#eaf1ec;color:#315b45;padding:4px 10px;border-radius:99px;margin:4px;font-size:12px;font-weight:800}pre{background:#17221d;color:#e6eee8;padding:15px;border-radius:9px;overflow:auto;font-size:13px}.callout{background:#eef5ef;border-left:4px solid #789681;padding:14px;border-radius:9px}</style><script src="../course-navigation.js" data-root="../" defer></script></head><body><main class="wrap"><header class="hero"><div>DATA ENGINEERING MENTOR · МОДУЛЬ 11 · 05 features</div><h1>Розбір — Основні можливості Airflow</h1><p>Приклад зв'язування Sensor, Operators, XCom та налаштувань.</p><span class="pill">Розбір</span><div class="nav"><a href="05_features_homework.html">Домашнє завдання</a><a href="05_features_solution.html">Розбір</a><a href="index.html">До модуля</a><a href="../index.html">Головна курсу</a></div></header>
+<section class="card"><h2>Референсне рішення</h2><pre><code>from datetime import datetime
+from airflow import DAG
+from airflow.decorators import task
+from airflow.sensors.filesystem import FileSensor
+from airflow.operators.bash import BashOperator
+from airflow.models import Variable
+
+FILE_PATH = "/opt/airflow/data/orders.csv"
+
+with DAG(
+    dag_id="airflow_features_demo",
+    start_date=datetime(2026, 1, 1),
+    schedule=None,
+    catchup=False,
+) as dag:
+    wait_for_file = FileSensor(
+        task_id="wait_for_orders",
+        filepath=FILE_PATH,
+        fs_conn_id="fs_default",
+        poke_interval=10,
+        timeout=120,
+        mode="reschedule",
+    )
+
+    announce = BashOperator(
+        task_id="announce_source",
+        bash_command="echo 'Source file is ready'",
+    )
+
+    @task
+    def extract_metadata():
+        batch_size = int(Variable.get("orders_batch_size"))
+        return {"rows": 8, "path": FILE_PATH, "batch_size": batch_size}
+
+    @task
+    def report(metadata):
+        print("Rows:", metadata["rows"])
+        print("Path:", metadata["path"])
+        print("Batch size:", metadata["batch_size"])
+
+    wait_for_file >> announce
+    report(extract_metadata()) << announce</code></pre><div class="callout"><b>Очікуваний результат:</b> Sensor чекає на файл; BashOperator виконується після нього; Python task передає лише компактні метадані. Для роботи FileSensor потрібен коректно налаштований filesystem connection і змонтований каталог.</div></section><section class="card"><h2>Connection</h2><p>Connection <code>postgres_training</code> створюється в UI Airflow. Пароль не повинен бути частиною Python-коду, DAG-файлу або репозиторію. Якщо Connection використовується в наступному уроці, звертайся до нього за ID.</p></section></main></body></html>
