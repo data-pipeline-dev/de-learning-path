@@ -18,42 +18,37 @@ pre code{background:transparent;padding:0;color:inherit}.nav{display:flex;gap:10
 a{color:var(--blue)}
 @media(max-width:600px){.wrap{margin:14px auto;padding:0 12px}.hero,.card{padding:19px}pre{font-size:12px}}
 </style><script src="../course-navigation.js" data-root="../" data-page="m3-06-sol" defer></script></head><body><main class="wrap">
-<header class="hero"><div class="kicker">Data Engineering · Модуль 2 · Урок 6</div>
+<header class="hero"><div class="kicker">Data Engineering · Модуль 3 · Урок 6</div>
 <h1>Розбір — Урок 6. Структури даних: списки та кортежі</h1><p class="muted">Пояснення підходу, приклад коду та контрольні результати.</p>
 <div class="pill">Розбір завдання</div><div class="pill">Python</div><div class="pill">Практика</div>
 <div class="nav"><a href="06_lists_tuples_homework.html">Домашнє завдання</a><a href="06_lists_tuples_solution.html">Розбір завдання</a><a href="../index.html">До переліку уроків</a></div>
 </header>
 <section class="card"><h2>Ідея розв'язання</h2><p>Список змінюється методами append(), присвоєнням за індексом і remove(). sorted() створює новий відсортований список, тому amounts залишається незмінним. Кортеж зручно використовувати для запису з фіксованим набором полів.</p></section>
-<section class="card"><h2>Приклад рішення</h2><p class="muted">Це один із можливих варіантів. Назви змінних і спосіб організації коду можуть відрізнятися, якщо вимоги завдання виконані.</p><pre><code>amounts = [250, 700, 120, 450, 300]
-amounts.append(900)
-amounts[1] = 720
-amounts.remove(120)
+<section class="card"><h2>Приклад рішення</h2><p class="muted">Це один із можливих варіантів. Назви змінних і спосіб організації коду можуть відрізнятися, якщо вимоги завдання виконані.</p><pre><code>amounts = [300, 850, 360, 1500, 150, 800, 430, 180]
+print("First:", amounts[0])
+print("Last:", amounts[-1])
+print("First three:", amounts[:3])
 
-print(&quot;First:&quot;, amounts[0])
-print(&quot;Last:&quot;, amounts[-1])
-print(&quot;First three:&quot;, amounts[:3])
-print(&quot;Reversed:&quot;, amounts[::-1])
-
-ascending = sorted(amounts)
-descending = sorted(amounts, reverse=True)
-print(&quot;Original:&quot;, amounts)
-print(&quot;Ascending:&quot;, ascending)
-print(&quot;Descending:&quot;, descending)
+amounts.append(220)
+amounts[1] = 820
+amounts.remove(150)
+print("Changed:", amounts)
+print("Reversed:", amounts[::-1])
+print("Ascending:", sorted(amounts))
+print("Descending:", sorted(amounts, reverse=True))
 
 orders = [
-    (101, 10, 250),
-    (102, 11, 700),
-    (103, 10, 120),
-    (104, 12, 450),
+    (1001, "C101", 300), (1002, "C102", 850),
+    (1003, "C101", 360), (1004, "C103", 1500),
+    (1005, "C102", 150), (1006, "C104", 800),
+    (1007, "C103", 430), (1008, "C101", 180),
 ]
+print("Orders total:", sum(order[2] for order in orders))
+print("C101 orders:", [order for order in orders if order[1] == "C101"])
 
-total_amount = sum(order[2] for order in orders)
-customer_10_orders = [order for order in orders if order[1] == 10]
-print(&quot;Total:&quot;, total_amount)
-print(&quot;Customer 10:&quot;, customer_10_orders)
-
-items = [&quot;keyboard&quot;, &quot;mouse&quot;, &quot;keyboard&quot;, &quot;monitor&quot;, &quot;mouse&quot;]
-print(&quot;Items count:&quot;, len(items))</code></pre></section>
+items = ["keyboard", "mouse", "keyboard", "monitor", "mouse"]
+print("Items count:", len(items))
+print("Unique items:", len(set(items)))</code></pre></section>
 <section class="card"><h2>Пояснення логіки</h2><p>Список змінюється методами append(), присвоєнням за індексом і remove(). sorted() створює новий відсортований список, тому amounts залишається незмінним. Кортеж зручно використовувати для запису з фіксованим набором полів.</p><p>Зверни увагу на межі відповідальності окремих частин коду: вхідні значення, перевірки, основна операція та виведення або збереження результату.</p></section>
 <section class="callout"><strong>Очікуваний результат / контрольна перевірка</strong><p>Початковий список після змін: [250, 720, 450, 300, 900]; сума тестових замовлень у кортежах: 1520; клієнт 10 має два замовлення.</p></section>
 <section class="card"><h2>Що перевірити у власному рішенні</h2><ul><li>Чи відповідають типи даних очікуваним операціям?</li><li>Чи обробляються граничні та некоректні значення?</li><li>Чи не змінюється початковий набір даних без потреби?</li><li>Чи можна прочитати код і зрозуміти послідовність дій?</li></ul></section>
