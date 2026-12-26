@@ -1,125 +1,97 @@
-# Module 5 — Pandas Practice
-# Install: python -m pip install pandas==2.2.3
-# Run: python practice.py
+"""Module 5 — Pandas Practice.
+
+Реалізуй функції task_01 ... task_15. Кожна функція повертає результат
+відповідного завдання та не повинна змінювати вхідні DataFrame.
+"""
 import pandas as pd
-orders = pd.DataFrame({'order_id':[101,102,103,104,105,106,107,108],'customer_id':['C1','C2','C1','C3','C2','C4','C3','C1'],'amount':[120,250,80,500,150,700,None,-20],'status':['paid','paid','pending','paid','paid','paid','failed','paid'],'order_date':['2026-01-05','2026-01-07','2026-01-08','2026-02-01','2026-02-10','2026-02-11','2026-03-01','2026-03-05']})
-customers = pd.DataFrame({'customer_id':['C1','C2','C3','C4'],'customer_name':['Anna','Mark','Iryna','Oleh']})
 
-# 1. Дослідження DataFrame
-# Створи змінну result, що містить кортеж із кількості рядків і стовпців orders.
-result = None
-
-# 2. Вибір оплачених замовлень
-# Створи result із рядків, де status дорівнює paid. Залиш усі колонки.
-result = None
-
-# 3. Виручка лише валідних оплат
-# Обчисли суму amount для paid-замовлень із додатною сумою. Пропуски та від'ємні суми не враховуй. Запиши число в result.
-result = None
-
-# 4. Підрахунок пропусків
-# Створи result — Series із кількістю пропущених значень у кожній колонці.
-result = None
-
-# 5. Відокремлення відхилених рядків
-# Створи result із рядків, де amount відсутній або не є додатним. Не змінюй orders.
-result = None
-
-# 6. Додавання суми з ПДВ
-# Створи копію orders у result і додай колонку amount_with_tax, що дорівнює amount * 1.2. Не змінюй початковий DataFrame.
-result = None
-
-# 7. Агрегація за статусом
-# Побудуй DataFrame result із сумою amount для кожного status. Пропуски в amount ігноруються. Відсортуй за status.
-result = None
-
-# 8. З'єднання з довідником клієнтів
-# Об'єднай orders із customers за customer_id через left join. Результат має містити customer_name і зберегти всі 8 рядків.
-result = None
-
-# 9. Перевірка унікальності довідника
-# Створи result як True, якщо customer_id у customers унікальний, інакше False.
-result = None
-
-# 10. Місячна виручка
-# Візьми лише paid-замовлення з amount > 0. Створи колонку month у форматі YYYY-MM та порахуй суму за місяцем. result має містити month і revenue.
-result = None
-
-# 11. Нормалізація статусів
-# Створи result — копію orders, де status очищено від зайвих пробілів і приведено до нижнього регістру.
-result = None
-
-# 12. Топ клієнт за валідною виручкою
-# З'єднай orders із customers, залиш paid-замовлення з amount > 0, порахуй виручку за клієнтом і поверни один рядок із найбільшою виручкою: customer_name та revenue.
-result = None
-
-# 13. Звіт якості
-# Створи словник result із ключами total_rows, missing_amount, non_positive_amount, duplicate_order_id.
-result = None
-
-# 14. Валідація схеми
-# Поверни список колонок, яких бракує у required = ['order_id','customer_id','amount','status','order_date']. Порівнюй із orders.columns і зберігай порядок required.
-required = ['order_id','customer_id','amount','status','order_date']
-result = None
-
-# 15. Контроль після merge
-# Об'єднай orders та customers. Поверни True, якщо кількість рядків після merge дорівнює кількості до merge та order_id залишився унікальним.
-merged = orders.merge(customers, on='customer_id', how='left')
-result = None
+orders = pd.DataFrame({
+    "order_id": [101, 102, 103, 104, 105, 106, 107, 108],
+    "customer_id": ["C1", "C2", "C1", "C3", "C2", "C4", "C3", "C1"],
+    "amount": [120, 250, 80, 500, 150, 700, None, -20],
+    "status": ["paid", "paid", "pending", "paid", "paid", "paid", "failed", "paid"],
+    "order_date": ["2026-01-05", "2026-01-07", "2026-01-08", "2026-02-01",
+                   "2026-02-10", "2026-02-11", "2026-03-01", "2026-03-05"],
+})
+customers = pd.DataFrame({
+    "customer_id": ["C1", "C2", "C3", "C4"],
+    "customer_name": ["Anna", "Mark", "Iryna", "Oleh"],
+})
 
 
-# --- Перевірки ---
-# Виконуй по одному завданню: реалізуй блок, додай print(result), розкоментуй його assert.
+# 1. Поверни кортеж (кількість рядків, кількість стовпців) для orders.
+def task_01(orders, customers):
+    raise NotImplementedError
 
-# Task 1: Дослідження DataFrame
-# assert result == (8, 5)
 
-# Task 2: Вибір оплачених замовлень
-# assert result['order_id'].tolist() == [101,102,104,105,106,108]
+# 2. Поверни всі оплачені замовлення зі збереженням усіх колонок.
+def task_02(orders, customers):
+    raise NotImplementedError
 
-# Task 3: Виручка лише валідних оплат
-# assert result == 1720
 
-# Task 4: Підрахунок пропусків
-# assert result['amount'] == 1
-# assert result.sum() == 1
+# 3. Сума amount для paid-замовлень із додатною сумою.
+def task_03(orders, customers):
+    raise NotImplementedError
 
-# Task 5: Відокремлення відхилених рядків
-# assert result['order_id'].tolist() == [107,108]
 
-# Task 6: Додавання суми з ПДВ
-# assert round(result.loc[result.order_id == 101, 'amount_with_tax'].iloc[0],2) == 144
-# assert 'amount_with_tax' not in orders.columns
+# 4. Поверни Series із кількістю пропусків у кожній колонці.
+def task_04(orders, customers):
+    raise NotImplementedError
 
-# Task 7: Агрегація за статусом
-# actual = dict(zip(result['status'], result['amount']))
-# assert actual == {'failed':0.0,'paid':1700.0,'pending':80.0}
 
-# Task 8: З'єднання з довідником клієнтів
-# assert len(result) == 8
-# assert result.loc[result.order_id == 101, 'customer_name'].iloc[0] == 'Anna'
-# assert result['customer_name'].isna().sum() == 0
+# 5. Поверни рядки, де amount відсутній або не є додатним.
+def task_05(orders, customers):
+    raise NotImplementedError
 
-# Task 9: Перевірка унікальності довідника
-# assert result is True
 
-# Task 10: Місячна виручка
-# actual = dict(zip(result['month'], result['revenue']))
-# assert actual == {'2026-01':370,'2026-02':1350}
+# 6. Поверни копію orders з amount_with_tax = amount * 1.2.
+def task_06(orders, customers):
+    raise NotImplementedError
 
-# Task 11: Нормалізація статусів
-# assert result['status'].tolist() == ['paid','paid','pending','paid','paid','paid','failed','paid']
-# assert orders['status'].iloc[0] == 'paid'
 
-# Task 12: Топ клієнт за валідною виручкою
-# assert result.iloc[0]['customer_name'] == 'Oleh'
-# assert result.iloc[0]['revenue'] == 700
+# 7. Поверни DataFrame status, amount із сумою за статусом, відсортований за status.
+def task_07(orders, customers):
+    raise NotImplementedError
 
-# Task 13: Звіт якості
-# assert result == {'total_rows':8,'missing_amount':1,'non_positive_amount':1,'duplicate_order_id':0}
 
-# Task 14: Валідація схеми
-# assert result == []
+# 8. Left join orders і customers за customer_id.
+def task_08(orders, customers):
+    raise NotImplementedError
 
-# Task 15: Контроль після merge
-# assert result is True
+
+# 9. Поверни bool: чи унікальний customer_id у customers.
+def task_09(orders, customers):
+    raise NotImplementedError
+
+
+# 10. Поверни DataFrame month, revenue для paid-замовлень з amount > 0.
+def task_10(orders, customers):
+    raise NotImplementedError
+
+
+# 11. Поверни копію orders зі status без крайніх пробілів і в нижньому регістрі.
+def task_11(orders, customers):
+    raise NotImplementedError
+
+
+# 12. Поверни один рядок customer_name, revenue для клієнта з найбільшою
+# валідною paid-виручкою.
+def task_12(orders, customers):
+    raise NotImplementedError
+
+
+# 13. Поверни словник total_rows, missing_amount, non_positive_amount,
+# duplicate_order_id.
+def task_13(orders, customers):
+    raise NotImplementedError
+
+
+# 14. Поверни відсутні колонки з required у початковому порядку.
+def task_14(orders, customers):
+    required = ["order_id", "customer_id", "amount", "status", "order_date"]
+    raise NotImplementedError
+
+
+# 15. Поверни True, якщо left join зберігає кількість рядків і order_id унікальний.
+def task_15(orders, customers):
+    raise NotImplementedError
