@@ -24,8 +24,23 @@ a{color:var(--blue)}
 <div class="nav"><a href="09_strings_dates_homework.html">Домашнє завдання</a><a href="09_strings_dates_solution.html">Розбір завдання</a><a href="../index.html">До переліку уроків</a></div>
 </header>
 <section class="card"><h2>Мета практики</h2><p>Методи рядків, strip(), lower(), split(), replace(), f-string, datetime, strptime(), strftime().</p><div class="callout"><strong>Сценарій:</strong> Нормалізувати текстові поля замовлень і привести дати до єдиного формату.</div></section>
-<section class="card"><h2>Завдання</h2><ol><li><strong>Нормалізація статусу</strong><br>Для значень ' PAID ', 'Pending', 'failed ' прибери зайві пробіли та приведи до нижнього регістру.</li><li><strong>Обробка тексту</strong><br>Розділи повне ім'я клієнта на частини; заміни зайві дефіси в коді товару; перевір, чи містить email символ @.</li><li><strong>Парсинг дати</strong><br>Перетвори рядок <code>09.12.2026</code> на об'єкт datetime за допомогою strptime().</li><li><strong>Форматування</strong><br>Виведи дату у форматі YYYY-MM-DD та сформуй повідомлення про дату замовлення.</li><li><strong>Різниця дат</strong><br>Знайди кількість днів між датою замовлення і датою доставки.</li></ol></section>
-<section class="card"><h2>Додаткове завдання</h2><p>Оброби кілька форматів вхідної дати: YYYY-MM-DD і DD.MM.YYYY. Для невідомого формату поверни зрозуміле повідомлення.</p></section>
+<section class="card"><h2>Завдання</h2>
+<p>Використай наведені значення без змін:</p>
+<pre><code>raw_statuses = [" PAID ", "Pending", "failed ", " PAID"]
+raw_dates = ["01.12.2026", "02.12.2026", "04.12.2026"]
+customer_name = "  Olena   Kovalenko  "
+product_code = "EL---100"
+email = "olena@example.com"</code></pre>
+<ol>
+<li>Нормалізуй усі статуси за допомогою <code>strip()</code> та <code>lower()</code>.</li>
+<li>Прибери зайві пробіли в імені клієнта та розділи його на частини.</li>
+<li>Заміни потрійний дефіс у коді товару на один дефіс.</li>
+<li>Перевір наявність символу <code>@</code> в email. Це проста перевірка наявності символу, а не повна перевірка коректності адреси.</li>
+<li>Перетвори всі три дати формату <code>DD.MM.YYYY</code> на об'єкти <code>datetime</code>.</li>
+<li>Виведи кожну дату у форматі <code>YYYY-MM-DD</code> та додай до кожної 7 днів.</li>
+</ol>
+<div class="check"><strong>Контрольний результат</strong><p>Статуси: ['paid', 'pending', 'failed', 'paid']; ім'я: Olena Kovalenko; код товару: EL-100; email містить @. Дати: 2026-12-01, 2026-12-02, 2026-12-04; після додавання 7 днів: 2026-12-08, 2026-12-09, 2026-12-11.</p></div>
+</section>
 <section class="card"><h2>Що потрібно здати</h2><ul><li>Python-файл або проєкт із виконаним рішенням.</li><li>Короткий опис логіки: які кроки виконує програма.</li><li>Приклади запуску та отриманого результату.</li><li>Перевірку щонайменше на кількох різних вхідних випадках.</li></ul></section>
 <section class="check"><strong>Критерії приймання</strong><p>Рядки нормалізуються без зміни оригінальних даних; дата перетворюється на datetime; різниця дат розраховується через timedelta.</p></section>
 <section class="warning"><strong>Порада</strong><p>Спочатку розв'яжи основну частину без підглядання в розбір. Якщо результат відрізняється, перевір вхідні дані, типи значень і послідовність кроків.</p></section>
