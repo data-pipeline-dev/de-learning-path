@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Домашнє завдання — Урок 12. Модулі, бібліотеки та середовище Python</title><style>
+<title>Домашнє завдання — Урок 12. Модулі та організація Python-проєкту</title><style>
 :root{--ink:#172033;--muted:#64748b;--line:#dbe3ee;--bg:#f4f7fb;--blue:#2563eb;--green:#0f766e;--orange:#c2410c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,Segoe UI,Arial,sans-serif}
 .wrap{max-width:980px;margin:36px auto;padding:0 22px}.hero{background:#fff;border:1px solid var(--line);border-radius:20px;padding:32px;margin-bottom:22px}
@@ -19,26 +19,36 @@ a{color:var(--blue)}
 @media(max-width:600px){.wrap{margin:14px auto;padding:0 12px}.hero,.card{padding:19px}pre{font-size:12px}}
 </style><script src="../course-navigation.js" data-root="../" data-page="m3-12-hw" defer></script></head><body><main class="wrap">
 <header class="hero"><div class="kicker">Data Engineering · Модуль 3 · Урок 12</div>
-<h1>Домашнє завдання — Урок 12. Модулі, бібліотеки та середовище Python</h1><p class="muted">Розділити скрипт обробки замовлень на модулі та підготувати відтворюване середовище.</p>
+<h1>Домашнє завдання — Урок 12. Модулі та організація Python-проєкту</h1><p class="muted">Розділити обробку замовлень на окремі модулі та перевірити роботу власних функцій через імпорт.</p>
 <div class="pill">Домашнє завдання</div><div class="pill">Python</div><div class="pill">Практика</div>
 <div class="nav"><a href="12_modules_environment_homework.html">Домашнє завдання</a><a href="12_modules_environment_solution.html">Розбір завдання</a><a href="../index.html">До переліку уроків</a></div>
 </header>
-<section class="card"><h2>Мета практики</h2><p>import, власні модулі, стандартна бібліотека, pip, venv, requirements.txt, структура проєкту.</p><div class="callout"><strong>Сценарій:</strong> Розділити скрипт обробки замовлень на модулі та підготувати відтворюване середовище.</div></section>
-<section class="card"><h2>Завдання</h2><p>Створи проєкт із готовою структурою:</p>
-<pre><code>orders_pipeline/
+<section class="card"><h2>Мета практики</h2><p>Власні модулі, import, csv, pathlib, функції та розподіл відповідальності між файлами.</p><div class="callout"><strong>Сценарій:</strong> Підготувати невеликий процес обробки замовлень, у якому перевірка даних, обчислення та керування запуском розділені між модулями.</div></section>
+<section class="card"><h2>Вхідні дані</h2><p>Створи папку <code>data</code> та файл <code>data/orders.csv</code>. Скопіюй у нього наведений набір повністю, включно із заголовком:</p>
+<pre><code>order_id,customer_id,order_date,quantity,unit_price,amount,status
+1001,C101,2026-12-01,2,150.00,300.00,paid
+1002,C102,2026-12-01,1,850.00,850.00,paid
+1003,C101,2026-12-02,3,120.00,360.00,pending
+1004,C103,2026-12-02,1,1500.00,1500.00,paid
+1005,C102,2026-12-03,2,75.00,150.00,failed
+1006,C104,2026-12-03,4,200.00,800.00,paid
+1007,C103,2026-12-04,1,430.00,430.00,paid
+1008,C101,2026-12-04,2,90.00,180.00,pending</code></pre></section>
+<section class="card"><h2>Структура проєкту та завдання</h2><pre><code>orders_pipeline/
 ├── main.py
 ├── validation.py
 ├── transformations.py
-├── requirements.txt
-├── .gitignore
 └── data/
     └── orders.csv</code></pre>
-<p>У data/orders.csv використай перші 8 рядків CSV із домашнього завдання уроку 10.</p>
-<ol><li>У validation.py створи validate_order(order), яка перевіряє наявність order_id та додатні quantity і unit_price.</li><li>У transformations.py створи calculate_total(quantity, unit_price, discount=0).</li><li>У main.py імпортуй обидві функції, прочитай CSV та виведи ID і суму кожного валідного замовлення.</li><li>Створи .venv та встанови Pandas командою python -m pip install pandas.</li><li>Сформуй requirements.txt командою python -m pip freeze &gt; requirements.txt.</li><li>Додай до .gitignore рядки .venv/ та __pycache__/.</li></ol>
-<div class="check"><strong>Контрольний результат</strong><p>Для тестів уроку 8: №1001 — 300.00; №1002 — 800.00 після знижки; №1003 — invalid через нульову кількість. У .gitignore є обидва правила.</p></div></section>
-<section class="card"><h2>Що потрібно здати</h2><ul><li>Проєкт orders_pipeline з усіма переліченими файлами.</li><li>Вивід запуску main.py.</li><li>Вміст requirements.txt та .gitignore.</li></ul></section><section class="card"><h2>Що потрібно здати</h2><ul><li>Python-файл або проєкт із виконаним рішенням.</li><li>Короткий опис логіки: які кроки виконує програма.</li><li>Приклади запуску та отриманого результату.</li><li>Перевірку щонайменше на кількох різних вхідних випадках.</li></ul></section>
-<section class="check"><strong>Критерії приймання</strong><p>Модулі мають окремі обов'язки; імпорти працюють; залежності можна встановити з requirements.txt; .venv не додається до Git.</p></section>
-<section class="warning"><strong>Порада</strong><p>Спочатку розв'яжи основну частину без підглядання в розбір. Якщо результат відрізняється, перевір вхідні дані, типи значень і послідовність кроків.</p></section>
-
+<ol>
+<li>У <code>validation.py</code> створи <code>validate_order(order)</code>. Функція повертає <code>True</code>, якщо <code>order_id</code> не порожній, а <code>quantity</code> та <code>unit_price</code> можна перетворити на числа, більші за нуль. В інших випадках повертає <code>False</code>.</li>
+<li>У <code>transformations.py</code> створи <code>calculate_total(quantity, unit_price)</code>, яка повертає добуток кількості на ціну.</li>
+<li>У <code>main.py</code> імпортуй обидві функції, прочитай CSV через <code>csv.DictReader</code> та виведи ID і суму кожного валідного замовлення.</li>
+<li>Окремо перевір <code>validate_order()</code> на трьох записах: <code>{"order_id":"2001","quantity":"2","unit_price":"150.00"}</code> — True; <code>{"order_id":"","quantity":"1","unit_price":"100.00"}</code> — False; <code>{"order_id":"2003","quantity":"0","unit_price":"120.00"}</code> — False.</li>
+</ol>
+<div class="check"><strong>Контрольний результат</strong><p>Суми: 1001 — 300.00; 1002 — 850.00; 1003 — 360.00; 1004 — 1500.00; 1005 — 150.00; 1006 — 800.00; 1007 — 430.00; 1008 — 180.00. Три окремі перевірки повертають True, False, False.</p></div></section>
+<section class="card"><h2>Що потрібно здати</h2><ul><li>Проєкт із файлами <code>main.py</code>, <code>validation.py</code>, <code>transformations.py</code> та <code>data/orders.csv</code>.</li><li>Вивід запуску <code>main.py</code>.</li><li>Вивід трьох окремих перевірок <code>validate_order()</code>.</li></ul></section>
+<section class="check"><strong>Критерії приймання</strong><p>Функції розміщені у відповідних модулях; імпорти працюють; CSV читається через DictReader; суми збігаються з контрольними значеннями; некоректні тестові записи відхиляються.</p></section>
+<section class="warning"><strong>Порада</strong><p>Спочатку перевір кожну функцію окремо, а потім запускай main.py. Якщо Python не знаходить модуль, перевір назву файла та його розташування.</p></section>
 <footer class="footer">Навчальні матеріали модуля «Основи Python». Виконуй завдання самостійно, а розбір використовуй для перевірки логіки та пошуку помилок.</footer>
 </main></body></html>
