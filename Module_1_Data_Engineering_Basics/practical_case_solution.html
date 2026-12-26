@@ -66,6 +66,18 @@ table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}th,td{bor
 <tr><td><code>last_updated_at</code></td><td>Час останнього оновлення даних</td><td>Pipeline</td></tr>
 </tbody></table>
 <p class="note">У реальній системі правила для часткових оплат, кількох відправлень і повернень узгоджуються з бізнесом. У цьому навчальному прикладі ми показуємо загальний принцип, а не повну фінансову модель.</p>
+<div class="callout">
+<h3>Очікуваний результат для конкретних вхідних записів</h3>
+<p>Після дедуплікації за <code>payment_id</code> і виключення <code>failed</code> із суми успішних оплат таблиця матиме такі значення:</p>
+<table>
+<thead><tr><th>order_id</th><th>order_amount</th><th>successful_paid_amount</th><th>payment_status</th><th>delivery_status</th><th>last_updated_at</th></tr></thead>
+<tbody>
+<tr><td>1042</td><td>2400.00</td><td>2400.00</td><td>succeeded</td><td>delivered</td><td>2026-12-07 13:05</td></tr>
+<tr><td>1043</td><td>850.00</td><td>0.00</td><td>failed</td><td>not_shipped</td><td>2026-12-05 10:30</td></tr>
+<tr><td>1044</td><td>1200.00</td><td>1200.00</td><td>succeeded</td><td>in_transit</td><td>2026-12-06 09:10</td></tr>
+</tbody></table>
+<p class="note"><code>last_updated_at</code> — найпізніший час серед подій замовлення, оплати та доставки. Для замовлення 1042 дубль <code>p-7781</code> враховано один раз.</p>
+</div>
 </section>
 <section class="card">
 <h2>4. Перевірки та обробка проблем</h2>
