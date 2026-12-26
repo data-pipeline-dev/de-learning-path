@@ -18,57 +18,51 @@ pre code{background:transparent;padding:0;color:inherit}.nav{display:flex;gap:10
 a{color:var(--blue)}
 @media(max-width:600px){.wrap{margin:14px auto;padding:0 12px}.hero,.card{padding:19px}pre{font-size:12px}}
 </style><script src="../course-navigation.js" data-root="../" data-page="m3-05-sol" defer></script></head><body><main class="wrap">
-<header class="hero"><div class="kicker">Data Engineering · Модуль 2 · Урок 5</div>
+<header class="hero"><div class="kicker">Data Engineering · Модуль 3 · Урок 5</div>
 <h1>Розбір — Урок 5. Цикли</h1><p class="muted">Пояснення підходу, приклад коду та контрольні результати.</p>
 <div class="pill">Розбір завдання</div><div class="pill">Python</div><div class="pill">Практика</div>
 <div class="nav"><a href="05_loops_homework.html">Домашнє завдання</a><a href="05_loops_solution.html">Розбір завдання</a><a href="../index.html">До переліку уроків</a></div>
 </header>
 <section class="card"><h2>Ідея розв'язання</h2><p>Перший цикл проходить усі записи. continue пропускає решту тіла ітерації для неоплаченого замовлення. Накопичувачі підсумовують тільки paid. Другий цикл завершується на першому великому замовленні завдяки break.</p></section>
 <section class="card"><h2>Приклад рішення</h2><p class="muted">Це один із можливих варіантів. Назви змінних і спосіб організації коду можуть відрізнятися, якщо вимоги завдання виконані.</p><pre><code>orders = [
-    (101, 250, &quot;paid&quot;),
-    (102, 700, &quot;paid&quot;),
-    (103, 120, &quot;pending&quot;),
-    (104, 1500, &quot;paid&quot;),
-    (105, 80, &quot;failed&quot;),
-    (106, 450, &quot;paid&quot;),
-    (107, 900, &quot;pending&quot;),
-    (108, 300, &quot;paid&quot;),
+    (1001, 300.00, "paid"),
+    (1002, 850.00, "paid"),
+    (1003, 360.00, "pending"),
+    (1004, 1500.00, "paid"),
+    (1005, 150.00, "failed"),
+    (1006, 800.00, "paid"),
+    (1007, 430.00, "paid"),
+    (1008, 180.00, "pending"),
 ]
 
 paid_total = 0
 paid_count = 0
-status_counts = {&quot;paid&quot;: 0, &quot;pending&quot;: 0, &quot;failed&quot;: 0}
+status_counts = {"paid": 0, "pending": 0, "failed": 0}
 
 for order_id, amount, status in orders:
-    print(f&quot;Order {order_id}: {amount}, {status}&quot;)
+    print(f"Order {order_id}: {amount:.2f}, {status}")
     status_counts[status] += 1
-
-    if status != &quot;paid&quot;:
+    if status != "paid":
         continue
-
     paid_total += amount
     paid_count += 1
 
-print(f&quot;Paid orders: {paid_count}&quot;)
-print(f&quot;Paid total: {paid_total}&quot;)
-print(f&quot;Statuses: {status_counts}&quot;)
+print(f"Paid orders: {paid_count}")
+print(f"Paid total: {paid_total:.2f}")
+print(f"Statuses: {status_counts}")
 
 for order_id, amount, status in orders:
     if amount &gt; 1000:
-        print(f&quot;First large order: {order_id}&quot;)
+        print(f"First large order: {order_id}")
         break
 
+attempt_results = [False, False, True]
 attempt = 0
 file_loaded = False
-
-while attempt &lt; 3 and not file_loaded:
+while attempt &lt; len(attempt_results) and not file_loaded:
+    file_loaded = attempt_results[attempt]
     attempt += 1
-    print(f&quot;File loading attempt {attempt}&quot;)
-    # Навчальна імітація: файл не завантажився.
-    file_loaded = False
-
-if not file_loaded:
-    print(&quot;File could not be loaded after 3 attempts&quot;)</code></pre></section>
+print(f"File loaded: {file_loaded}; attempts: {attempt}")</code></pre></section>
 <section class="card"><h2>Пояснення логіки</h2><p>Перший цикл проходить усі записи. continue пропускає решту тіла ітерації для неоплаченого замовлення. Накопичувачі підсумовують тільки paid. Другий цикл завершується на першому великому замовленні завдяки break.</p><p>Зверни увагу на межі відповідальності окремих частин коду: вхідні значення, перевірки, основна операція та виведення або збереження результату.</p></section>
 <section class="callout"><strong>Очікуваний результат / контрольна перевірка</strong><p>Paid orders: 5; paid total: 3200; перше замовлення понад 1000 — 104.</p></section>
 <section class="card"><h2>Що перевірити у власному рішенні</h2><ul><li>Чи відповідають типи даних очікуваним операціям?</li><li>Чи обробляються граничні та некоректні значення?</li><li>Чи не змінюється початковий набір даних без потреби?</li><li>Чи можна прочитати код і зрозуміти послідовність дій?</li></ul></section>
