@@ -24,46 +24,44 @@ a{color:var(--blue)}
 <div class="nav"><a href="09_strings_dates_homework.html">Домашнє завдання</a><a href="09_strings_dates_solution.html">Розбір завдання</a><a href="../index.html">До переліку уроків</a></div>
 </header>
 <section class="card"><h2>Ідея розв'язання</h2><p>strip() прибирає крайні пробіли, lower() нормалізує регістр, split() розбиває текст, replace() замінює фрагмент. strptime() перетворює текст на datetime, а strftime() — datetime на форматований рядок. Різниця двох дат повертає timedelta.</p></section>
-<section class="card"><h2>Приклад рішення</h2><p class="muted">Це один із можливих варіантів. Назви змінних і спосіб організації коду можуть відрізнятися, якщо вимоги завдання виконані.</p><pre><code>from datetime import datetime
+<section class="card"><h2>Приклад рішення</h2><p class="muted">Це один із можливих варіантів. Назви змінних можуть відрізнятися, якщо всі вимоги виконані.</p>
+<pre><code>from datetime import datetime, timedelta
 
-raw_statuses = [&quot; PAID &quot;, &quot;Pending&quot;, &quot;failed &quot;]
+raw_statuses = [" PAID ", "Pending", "failed ", " PAID"]
 normalized_statuses = [
     status.strip().lower()
     for status in raw_statuses
 ]
-print(normalized_statuses)
+print("Statuses:", normalized_statuses)
 
-customer_name = &quot;  Olena Kovalenko  &quot;
-clean_name = &quot; &quot;.join(customer_name.split())
-name_parts = clean_name.split(&quot; &quot;)
+customer_name = "  Olena   Kovalenko  "
+clean_name = " ".join(customer_name.split())
+name_parts = clean_name.split()
+print("Customer:", clean_name)
+print("Name parts:", name_parts)
 
-product_code = &quot;EL---100&quot;
-clean_code = product_code.replace(&quot;---&quot;, &quot;-&quot;)
+product_code = "EL---100"
+clean_code = product_code.replace("---", "-")
+print("Product code:", clean_code)
 
-email = &quot;olena@example.com&quot;
-has_valid_email_shape = &quot;@&quot; in email
+email = "olena@example.com"
+print("Email contains @:", "@" in email)
 
-order_date = datetime.strptime(&quot;09.12.2026&quot;, &quot;%d.%m.%Y&quot;)
-delivery_date = datetime.strptime(&quot;2026-12-14&quot;, &quot;%Y-%m-%d&quot;)
+raw_dates = ["01.12.2026", "02.12.2026", "04.12.2026"]
+dates = [
+    datetime.strptime(value, "%d.%m.%Y")
+    for value in raw_dates
+]
 
-print(order_date.strftime(&quot;%Y-%m-%d&quot;))
-print(f&quot;Order date: {order_date:%d %B %Y}&quot;)
-print(&quot;Days to delivery:&quot;, (delivery_date - order_date).days)
-
-def parse_date(value):
-    formats = [&quot;%Y-%m-%d&quot;, &quot;%d.%m.%Y&quot;]
-    for date_format in formats:
-        try:
-            return datetime.strptime(value, date_format)
-        except ValueError:
-            pass
-    return None
-
-print(parse_date(&quot;2026-12-09&quot;))
-print(parse_date(&quot;09.12.2026&quot;))
-print(parse_date(&quot;12/09/2026&quot;))</code></pre></section>
-<section class="card"><h2>Пояснення логіки</h2><p>strip() прибирає крайні пробіли, lower() нормалізує регістр, split() розбиває текст, replace() замінює фрагмент. strptime() перетворює текст на datetime, а strftime() — datetime на форматований рядок. Різниця двох дат повертає timedelta.</p><p>Зверни увагу на межі відповідальності окремих частин коду: вхідні значення, перевірки, основна операція та виведення або збереження результату.</p></section>
-<section class="callout"><strong>Очікуваний результат / контрольна перевірка</strong><p>Статуси: ['paid', 'pending', 'failed']; дата замовлення 2026-12-09; до доставки 5 днів; непідтримуваний формат повертає None.</p></section>
+for order_date in dates:
+    print("Date:", order_date.strftime("%Y-%m-%d"))
+    print("After 7 days:", (order_date + timedelta(days=7)).strftime("%Y-%m-%d"))</code></pre>
+</section>
+<section class="card"><h2>Пояснення логіки</h2>
+<p><code>strip()</code> прибирає пробіли на початку й наприкінці рядка, а <code>lower()</code> приводить статус до нижнього регістру. Вираз <code>" ".join(customer_name.split())</code> прибирає зайві пробіли між словами. <code>replace()</code> замінює заданий фрагмент тексту.</p>
+<p><code>strptime()</code> перетворює текст на об'єкт <code>datetime</code>. Метод <code>strftime()</code> форматує дату як рядок, а <code>timedelta(days=7)</code> додає сім днів. Перевірка <code>"@" in email</code> перевіряє лише наявність символу @ і не гарантує, що адреса є правильною.</p>
+</section>
+<section class="callout"><strong>Очікуваний результат / контрольна перевірка</strong><p>Статуси: ['paid', 'pending', 'failed', 'paid']; ім'я: Olena Kovalenko; код: EL-100; email contains @: True. Дати: 2026-12-01, 2026-12-02, 2026-12-04; після 7 днів: 2026-12-08, 2026-12-09, 2026-12-11.</p></section>
 <section class="card"><h2>Що перевірити у власному рішенні</h2><ul><li>Чи відповідають типи даних очікуваним операціям?</li><li>Чи обробляються граничні та некоректні значення?</li><li>Чи не змінюється початковий набір даних без потреби?</li><li>Чи можна прочитати код і зрозуміти послідовність дій?</li></ul></section>
 
 <footer class="footer">Навчальні матеріали модуля «Основи Python». Виконуй завдання самостійно, а розбір використовуй для перевірки логіки та пошуку помилок.</footer>
