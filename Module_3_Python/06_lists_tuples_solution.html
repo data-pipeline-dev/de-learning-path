@@ -44,7 +44,7 @@ orders = [
     (1007, "C103", 430), (1008, "C101", 180),
 ]
 print("Orders total:", sum(order[2] for order in orders))
-print("C101 orders:", [order for order in orders if order[1] == "C101"])
+print("C101 order count:", sum(1 for order in orders if order[1] == "C101"))
 
 items = ["keyboard", "mouse", "keyboard", "monitor", "mouse"]
 print("Items count:", len(items))
