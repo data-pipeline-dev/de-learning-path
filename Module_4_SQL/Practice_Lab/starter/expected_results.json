@@ -1,0 +1,1116 @@
+{
+  "10": [
+    {
+      "status": "failed",
+      "order_count": "2",
+      "avg_amount": "215.00"
+    },
+    {
+      "status": "paid",
+      "order_count": "8",
+      "avg_amount": "367.50"
+    },
+    {
+      "status": "pending",
+      "order_count": "2",
+      "avg_amount": "85.00"
+    }
+  ],
+  "11": [
+    {
+      "customer_name": "Mark",
+      "total_amount": "1000"
+    },
+    {
+      "customer_name": "Sofia",
+      "total_amount": "810"
+    },
+    {
+      "customer_name": "Anna",
+      "total_amount": "600"
+    },
+    {
+      "customer_name": "Iryna",
+      "total_amount": "590"
+    },
+    {
+      "customer_name": "Oleh",
+      "total_amount": "540"
+    }
+  ],
+  "12": [
+    {
+      "order_id": "101",
+      "employee_name": "Alice",
+      "department_name": "Sales"
+    },
+    {
+      "order_id": "102",
+      "employee_name": "Bohdan",
+      "department_name": "Sales"
+    },
+    {
+      "order_id": "103",
+      "employee_name": "Cara",
+      "department_name": "Analytics"
+    },
+    {
+      "order_id": "104",
+      "employee_name": "Alice",
+      "department_name": "Sales"
+    },
+    {
+      "order_id": "105",
+      "employee_name": "Danylo",
+      "department_name": "Operations"
+    },
+    {
+      "order_id": "106",
+      "employee_name": "Bohdan",
+      "department_name": "Sales"
+    },
+    {
+      "order_id": "107",
+      "employee_name": "Eva",
+      "department_name": "Analytics"
+    },
+    {
+      "order_id": "108",
+      "employee_name": "Cara",
+      "department_name": "Analytics"
+    },
+    {
+      "order_id": "109",
+      "employee_name": "Alice",
+      "department_name": "Sales"
+    },
+    {
+      "order_id": "110",
+      "employee_name": "Danylo",
+      "department_name": "Operations"
+    },
+    {
+      "order_id": "111",
+      "employee_name": "Eva",
+      "department_name": "Analytics"
+    },
+    {
+      "order_id": "112",
+      "employee_name": "Bohdan",
+      "department_name": "Sales"
+    }
+  ],
+  "13": [
+    {
+      "customer_id": "C06",
+      "customer_name": "Taras"
+    }
+  ],
+  "14": [
+    {
+      "order_id": "104",
+      "amount": "500"
+    },
+    {
+      "order_id": "105",
+      "amount": "320"
+    },
+    {
+      "order_id": "107",
+      "amount": "700"
+    },
+    {
+      "order_id": "109",
+      "amount": "400"
+    },
+    {
+      "order_id": "112",
+      "amount": "600"
+    }
+  ],
+  "15": [
+    {
+      "month_start": "2026-01-01 00:00:00",
+      "revenue": "370"
+    },
+    {
+      "month_start": "2026-02-01 00:00:00",
+      "revenue": "1350"
+    },
+    {
+      "month_start": "2026-03-01 00:00:00",
+      "revenue": "1220"
+    }
+  ],
+  "16": [
+    {
+      "customer_id": "C02",
+      "total_amount": "1000"
+    },
+    {
+      "customer_id": "C05",
+      "total_amount": "810"
+    }
+  ],
+  "17": [
+    {
+      "employee_name": "Eva",
+      "department_name": "Analytics",
+      "salary": "80000",
+      "salary_rank": "1"
+    },
+    {
+      "employee_name": "Cara",
+      "department_name": "Analytics",
+      "salary": "68000",
+      "salary_rank": "2"
+    },
+    {
+      "employee_name": "Danylo",
+      "department_name": "Operations",
+      "salary": "55000",
+      "salary_rank": "1"
+    },
+    {
+      "employee_name": "Bohdan",
+      "department_name": "Sales",
+      "salary": "72000",
+      "salary_rank": "1"
+    },
+    {
+      "employee_name": "Alice",
+      "department_name": "Sales",
+      "salary": "60000",
+      "salary_rank": "2"
+    }
+  ],
+  "18": [
+    {
+      "customer_id": "C01",
+      "order_id": "109",
+      "order_date": "2026-03-05"
+    },
+    {
+      "customer_id": "C02",
+      "order_id": "112",
+      "order_date": "2026-03-20"
+    },
+    {
+      "customer_id": "C03",
+      "order_id": "108",
+      "order_date": "2026-03-01"
+    },
+    {
+      "customer_id": "C04",
+      "order_id": "110",
+      "order_date": "2026-03-10"
+    },
+    {
+      "customer_id": "C05",
+      "order_id": "111",
+      "order_date": "2026-03-15"
+    }
+  ],
+  "19": [
+    {
+      "customer_id": "C01",
+      "customer_name": "Anna"
+    },
+    {
+      "customer_id": "C02",
+      "customer_name": "Mark"
+    },
+    {
+      "customer_id": "C03",
+      "customer_name": "Iryna"
+    },
+    {
+      "customer_id": "C04",
+      "customer_name": "Oleh"
+    },
+    {
+      "customer_id": "C05",
+      "customer_name": "Sofia"
+    }
+  ],
+  "20": [
+    {
+      "department_name": "Analytics",
+      "paid_revenue": "700"
+    },
+    {
+      "department_name": "Operations",
+      "paid_revenue": "220"
+    },
+    {
+      "department_name": "Sales",
+      "paid_revenue": "2020"
+    }
+  ],
+  "21": [
+    {
+      "order_id": "101",
+      "order_date": "2026-01-05",
+      "amount": "120",
+      "running_revenue": "120"
+    },
+    {
+      "order_id": "102",
+      "order_date": "2026-01-07",
+      "amount": "250",
+      "running_revenue": "370"
+    },
+    {
+      "order_id": "104",
+      "order_date": "2026-02-01",
+      "amount": "500",
+      "running_revenue": "870"
+    },
+    {
+      "order_id": "106",
+      "order_date": "2026-02-10",
+      "amount": "150",
+      "running_revenue": "1020"
+    },
+    {
+      "order_id": "107",
+      "order_date": "2026-02-11",
+      "amount": "700",
+      "running_revenue": "1720"
+    },
+    {
+      "order_id": "109",
+      "order_date": "2026-03-05",
+      "amount": "400",
+      "running_revenue": "2120"
+    },
+    {
+      "order_id": "110",
+      "order_date": "2026-03-10",
+      "amount": "220",
+      "running_revenue": "2340"
+    },
+    {
+      "order_id": "112",
+      "order_date": "2026-03-20",
+      "amount": "600",
+      "running_revenue": "2940"
+    }
+  ],
+  "22": [
+    {
+      "status": "failed",
+      "order_count": "2",
+      "pct": "16.67"
+    },
+    {
+      "status": "paid",
+      "order_count": "8",
+      "pct": "66.67"
+    },
+    {
+      "status": "pending",
+      "order_count": "2",
+      "pct": "16.67"
+    }
+  ],
+  "23": [
+    {
+      "employee_name": "Cara",
+      "department_name": "Analytics",
+      "salary": "68000",
+      "diff_from_department_avg": "-6000.00"
+    },
+    {
+      "employee_name": "Eva",
+      "department_name": "Analytics",
+      "salary": "80000",
+      "diff_from_department_avg": "6000.00"
+    },
+    {
+      "employee_name": "Danylo",
+      "department_name": "Operations",
+      "salary": "55000",
+      "diff_from_department_avg": "0.00"
+    },
+    {
+      "employee_name": "Alice",
+      "department_name": "Sales",
+      "salary": "60000",
+      "diff_from_department_avg": "-6000.00"
+    },
+    {
+      "employee_name": "Bohdan",
+      "department_name": "Sales",
+      "salary": "72000",
+      "diff_from_department_avg": "6000.00"
+    }
+  ],
+  "24": [
+    {
+      "customer_id": "C01",
+      "customer_name": "Anna",
+      "order_count": "3",
+      "total_amount": "600"
+    },
+    {
+      "customer_id": "C02",
+      "customer_name": "Mark",
+      "order_count": "3",
+      "total_amount": "1000"
+    },
+    {
+      "customer_id": "C03",
+      "customer_name": "Iryna",
+      "order_count": "2",
+      "total_amount": "590"
+    },
+    {
+      "customer_id": "C04",
+      "customer_name": "Oleh",
+      "order_count": "2",
+      "total_amount": "540"
+    },
+    {
+      "customer_id": "C05",
+      "customer_name": "Sofia",
+      "order_count": "2",
+      "total_amount": "810"
+    },
+    {
+      "customer_id": "C06",
+      "customer_name": "Taras",
+      "order_count": "0",
+      "total_amount": "0"
+    }
+  ],
+  "25": [
+    {
+      "city": "Dnipro",
+      "order_count": "0",
+      "total_amount": "0"
+    },
+    {
+      "city": "Kyiv",
+      "order_count": "5",
+      "total_amount": "1190"
+    },
+    {
+      "city": "Lviv",
+      "order_count": "5",
+      "total_amount": "1810"
+    },
+    {
+      "city": "Odesa",
+      "order_count": "2",
+      "total_amount": "540"
+    }
+  ],
+  "26": [
+    {
+      "customer_id": "C01",
+      "order_count": "3"
+    },
+    {
+      "customer_id": "C02",
+      "order_count": "3"
+    },
+    {
+      "customer_id": "C03",
+      "order_count": "2"
+    },
+    {
+      "customer_id": "C04",
+      "order_count": "2"
+    },
+    {
+      "customer_id": "C05",
+      "order_count": "2"
+    }
+  ],
+  "27": [
+    {
+      "order_id": "104",
+      "customer_id": "C03",
+      "amount": "500"
+    },
+    {
+      "order_id": "105",
+      "customer_id": "C04",
+      "amount": "320"
+    },
+    {
+      "order_id": "107",
+      "customer_id": "C05",
+      "amount": "700"
+    },
+    {
+      "order_id": "109",
+      "customer_id": "C01",
+      "amount": "400"
+    },
+    {
+      "order_id": "112",
+      "customer_id": "C02",
+      "amount": "600"
+    }
+  ],
+  "28": [
+    {
+      "month_start": "2026-01-01 00:00:00",
+      "order_count": "2",
+      "revenue": "370"
+    },
+    {
+      "month_start": "2026-02-01 00:00:00",
+      "order_count": "3",
+      "revenue": "1350"
+    },
+    {
+      "month_start": "2026-03-01 00:00:00",
+      "order_count": "3",
+      "revenue": "1220"
+    }
+  ],
+  "29": [
+    {
+      "employee_id": "E01",
+      "employee_name": "Alice",
+      "order_count": "3"
+    },
+    {
+      "employee_id": "E02",
+      "employee_name": "Bohdan",
+      "order_count": "3"
+    },
+    {
+      "employee_id": "E03",
+      "employee_name": "Cara",
+      "order_count": "2"
+    },
+    {
+      "employee_id": "E04",
+      "employee_name": "Danylo",
+      "order_count": "2"
+    },
+    {
+      "employee_id": "E05",
+      "employee_name": "Eva",
+      "order_count": "2"
+    }
+  ],
+  "30": [
+    {
+      "customer_id": "C01",
+      "paid_count": "2",
+      "pending_count": "1",
+      "failed_count": "0"
+    },
+    {
+      "customer_id": "C02",
+      "paid_count": "3",
+      "pending_count": "0",
+      "failed_count": "0"
+    },
+    {
+      "customer_id": "C03",
+      "paid_count": "1",
+      "pending_count": "1",
+      "failed_count": "0"
+    },
+    {
+      "customer_id": "C04",
+      "paid_count": "1",
+      "pending_count": "0",
+      "failed_count": "1"
+    },
+    {
+      "customer_id": "C05",
+      "paid_count": "1",
+      "pending_count": "0",
+      "failed_count": "1"
+    },
+    {
+      "customer_id": "C06",
+      "paid_count": "0",
+      "pending_count": "0",
+      "failed_count": "0"
+    }
+  ],
+  "31": [
+    {
+      "order_id": "101",
+      "status": "paid",
+      "previous_status": "NULL"
+    },
+    {
+      "order_id": "103",
+      "status": "pending",
+      "previous_status": "paid"
+    },
+    {
+      "order_id": "109",
+      "status": "paid",
+      "previous_status": "pending"
+    }
+  ],
+  "32": [
+    {
+      "employee_name": "Alice",
+      "paid_revenue": "1020",
+      "revenue_rank": "1"
+    },
+    {
+      "employee_name": "Bohdan",
+      "paid_revenue": "1000",
+      "revenue_rank": "2"
+    },
+    {
+      "employee_name": "Eva",
+      "paid_revenue": "700",
+      "revenue_rank": "3"
+    },
+    {
+      "employee_name": "Danylo",
+      "paid_revenue": "220",
+      "revenue_rank": "4"
+    },
+    {
+      "employee_name": "Cara",
+      "paid_revenue": "0",
+      "revenue_rank": "5"
+    }
+  ],
+  "33": [
+    {
+      "customer_id": "C01",
+      "order_id": "101"
+    },
+    {
+      "customer_id": "C02",
+      "order_id": "102"
+    },
+    {
+      "customer_id": "C03",
+      "order_id": "104"
+    },
+    {
+      "customer_id": "C04",
+      "order_id": "110"
+    },
+    {
+      "customer_id": "C05",
+      "order_id": "107"
+    }
+  ],
+  "34": [
+    {
+      "customer_id": "C01",
+      "customer_name": "Anna"
+    },
+    {
+      "customer_id": "C02",
+      "customer_name": "Mark"
+    },
+    {
+      "customer_id": "C03",
+      "customer_name": "Iryna"
+    },
+    {
+      "customer_id": "C06",
+      "customer_name": "Taras"
+    }
+  ],
+  "35": [
+    {
+      "month_start": "2026-01-01 00:00:00",
+      "total_amount": "450"
+    },
+    {
+      "month_start": "2026-02-01 00:00:00",
+      "total_amount": "1670"
+    },
+    {
+      "month_start": "2026-03-01 00:00:00",
+      "total_amount": "1420"
+    }
+  ],
+  "36": [
+    {
+      "customer_1": "C01",
+      "customer_2": "C03",
+      "city": "Kyiv"
+    },
+    {
+      "customer_1": "C02",
+      "customer_2": "C05",
+      "city": "Lviv"
+    }
+  ],
+  "37": [
+    {
+      "employee_name": "Eva",
+      "department_name": "Analytics",
+      "salary": "80000"
+    },
+    {
+      "employee_name": "Bohdan",
+      "department_name": "Sales",
+      "salary": "72000"
+    }
+  ],
+  "38": [
+    {
+      "amount_group": "large",
+      "order_count": "3"
+    },
+    {
+      "amount_group": "medium",
+      "order_count": "4"
+    },
+    {
+      "amount_group": "small",
+      "order_count": "5"
+    }
+  ],
+  "39": [
+    {
+      "order_id": "101"
+    },
+    {
+      "order_id": "104"
+    },
+    {
+      "order_id": "109"
+    }
+  ],
+  "40": [
+    {
+      "customer_id": "C01",
+      "paid_revenue": "520"
+    },
+    {
+      "customer_id": "C02",
+      "paid_revenue": "1000"
+    },
+    {
+      "customer_id": "C05",
+      "paid_revenue": "700"
+    }
+  ],
+  "41": [
+    {
+      "employee_name": "Alice",
+      "avg_order_amount": "340.00"
+    },
+    {
+      "employee_name": "Bohdan",
+      "avg_order_amount": "333.33"
+    },
+    {
+      "employee_name": "Cara",
+      "avg_order_amount": "85.00"
+    },
+    {
+      "employee_name": "Danylo",
+      "avg_order_amount": "270.00"
+    },
+    {
+      "employee_name": "Eva",
+      "avg_order_amount": "405.00"
+    }
+  ],
+  "42": [
+    {
+      "department_name": "Analytics",
+      "order_id": "107",
+      "amount": "700"
+    },
+    {
+      "department_name": "Operations",
+      "order_id": "105",
+      "amount": "320"
+    },
+    {
+      "department_name": "Sales",
+      "order_id": "112",
+      "amount": "600"
+    }
+  ],
+  "43": [
+    {
+      "month_start": "2026-01-01 00:00:00",
+      "paid_revenue": "370",
+      "non_paid_revenue": "80"
+    },
+    {
+      "month_start": "2026-02-01 00:00:00",
+      "paid_revenue": "1350",
+      "non_paid_revenue": "320"
+    },
+    {
+      "month_start": "2026-03-01 00:00:00",
+      "paid_revenue": "1220",
+      "non_paid_revenue": "200"
+    }
+  ],
+  "44": [
+    {
+      "customer_id": "C01",
+      "order_id": "109",
+      "amount": "400"
+    },
+    {
+      "customer_id": "C02",
+      "order_id": "112",
+      "amount": "600"
+    },
+    {
+      "customer_id": "C03",
+      "order_id": "104",
+      "amount": "500"
+    },
+    {
+      "customer_id": "C04",
+      "order_id": "105",
+      "amount": "320"
+    },
+    {
+      "customer_id": "C05",
+      "order_id": "107",
+      "amount": "700"
+    }
+  ],
+  "01": [
+    {
+      "order_id": "101",
+      "customer_id": "C01",
+      "employee_id": "E01",
+      "order_date": "2026-01-05",
+      "amount": "120",
+      "status": "paid"
+    },
+    {
+      "order_id": "102",
+      "customer_id": "C02",
+      "employee_id": "E02",
+      "order_date": "2026-01-07",
+      "amount": "250",
+      "status": "paid"
+    },
+    {
+      "order_id": "103",
+      "customer_id": "C01",
+      "employee_id": "E03",
+      "order_date": "2026-01-08",
+      "amount": "80",
+      "status": "pending"
+    },
+    {
+      "order_id": "104",
+      "customer_id": "C03",
+      "employee_id": "E01",
+      "order_date": "2026-02-01",
+      "amount": "500",
+      "status": "paid"
+    },
+    {
+      "order_id": "105",
+      "customer_id": "C04",
+      "employee_id": "E04",
+      "order_date": "2026-02-03",
+      "amount": "320",
+      "status": "failed"
+    },
+    {
+      "order_id": "106",
+      "customer_id": "C02",
+      "employee_id": "E02",
+      "order_date": "2026-02-10",
+      "amount": "150",
+      "status": "paid"
+    },
+    {
+      "order_id": "107",
+      "customer_id": "C05",
+      "employee_id": "E05",
+      "order_date": "2026-02-11",
+      "amount": "700",
+      "status": "paid"
+    },
+    {
+      "order_id": "108",
+      "customer_id": "C03",
+      "employee_id": "E03",
+      "order_date": "2026-03-01",
+      "amount": "90",
+      "status": "pending"
+    },
+    {
+      "order_id": "109",
+      "customer_id": "C01",
+      "employee_id": "E01",
+      "order_date": "2026-03-05",
+      "amount": "400",
+      "status": "paid"
+    },
+    {
+      "order_id": "110",
+      "customer_id": "C04",
+      "employee_id": "E04",
+      "order_date": "2026-03-10",
+      "amount": "220",
+      "status": "paid"
+    },
+    {
+      "order_id": "111",
+      "customer_id": "C05",
+      "employee_id": "E05",
+      "order_date": "2026-03-15",
+      "amount": "110",
+      "status": "failed"
+    },
+    {
+      "order_id": "112",
+      "customer_id": "C02",
+      "employee_id": "E02",
+      "order_date": "2026-03-20",
+      "amount": "600",
+      "status": "paid"
+    }
+  ],
+  "02": [
+    {
+      "order_id": "101",
+      "amount": "120",
+      "status": "paid"
+    },
+    {
+      "order_id": "102",
+      "amount": "250",
+      "status": "paid"
+    },
+    {
+      "order_id": "103",
+      "amount": "80",
+      "status": "pending"
+    },
+    {
+      "order_id": "104",
+      "amount": "500",
+      "status": "paid"
+    },
+    {
+      "order_id": "105",
+      "amount": "320",
+      "status": "failed"
+    },
+    {
+      "order_id": "106",
+      "amount": "150",
+      "status": "paid"
+    },
+    {
+      "order_id": "107",
+      "amount": "700",
+      "status": "paid"
+    },
+    {
+      "order_id": "108",
+      "amount": "90",
+      "status": "pending"
+    },
+    {
+      "order_id": "109",
+      "amount": "400",
+      "status": "paid"
+    },
+    {
+      "order_id": "110",
+      "amount": "220",
+      "status": "paid"
+    },
+    {
+      "order_id": "111",
+      "amount": "110",
+      "status": "failed"
+    },
+    {
+      "order_id": "112",
+      "amount": "600",
+      "status": "paid"
+    }
+  ],
+  "03": [
+    {
+      "order_id": "101",
+      "amount": "120"
+    },
+    {
+      "order_id": "102",
+      "amount": "250"
+    },
+    {
+      "order_id": "104",
+      "amount": "500"
+    },
+    {
+      "order_id": "106",
+      "amount": "150"
+    },
+    {
+      "order_id": "107",
+      "amount": "700"
+    },
+    {
+      "order_id": "109",
+      "amount": "400"
+    },
+    {
+      "order_id": "110",
+      "amount": "220"
+    },
+    {
+      "order_id": "112",
+      "amount": "600"
+    }
+  ],
+  "04": [
+    {
+      "order_id": "107",
+      "amount": "700"
+    },
+    {
+      "order_id": "112",
+      "amount": "600"
+    },
+    {
+      "order_id": "104",
+      "amount": "500"
+    },
+    {
+      "order_id": "109",
+      "amount": "400"
+    },
+    {
+      "order_id": "105",
+      "amount": "320"
+    }
+  ],
+  "05": [
+    {
+      "order_id": "101",
+      "status": "paid"
+    },
+    {
+      "order_id": "102",
+      "status": "paid"
+    },
+    {
+      "order_id": "103",
+      "status": "pending"
+    },
+    {
+      "order_id": "104",
+      "status": "paid"
+    },
+    {
+      "order_id": "106",
+      "status": "paid"
+    },
+    {
+      "order_id": "107",
+      "status": "paid"
+    },
+    {
+      "order_id": "108",
+      "status": "pending"
+    },
+    {
+      "order_id": "109",
+      "status": "paid"
+    },
+    {
+      "order_id": "110",
+      "status": "paid"
+    },
+    {
+      "order_id": "112",
+      "status": "paid"
+    }
+  ],
+  "06": [
+    {
+      "order_id": "107",
+      "amount": "700"
+    },
+    {
+      "order_id": "112",
+      "amount": "600"
+    },
+    {
+      "order_id": "104",
+      "amount": "500"
+    }
+  ],
+  "07": [
+    {
+      "order_id": "101",
+      "amount_group": "small"
+    },
+    {
+      "order_id": "102",
+      "amount_group": "medium"
+    },
+    {
+      "order_id": "103",
+      "amount_group": "small"
+    },
+    {
+      "order_id": "104",
+      "amount_group": "large"
+    },
+    {
+      "order_id": "105",
+      "amount_group": "medium"
+    },
+    {
+      "order_id": "106",
+      "amount_group": "medium"
+    },
+    {
+      "order_id": "107",
+      "amount_group": "large"
+    },
+    {
+      "order_id": "108",
+      "amount_group": "small"
+    },
+    {
+      "order_id": "109",
+      "amount_group": "medium"
+    },
+    {
+      "order_id": "110",
+      "amount_group": "medium"
+    },
+    {
+      "order_id": "111",
+      "amount_group": "small"
+    },
+    {
+      "order_id": "112",
+      "amount_group": "large"
+    }
+  ],
+  "08": [
+    {
+      "total_orders": "12"
+    }
+  ],
+  "09": [
+    {
+      "paid_revenue": "2940"
+    }
+  ]
+}
