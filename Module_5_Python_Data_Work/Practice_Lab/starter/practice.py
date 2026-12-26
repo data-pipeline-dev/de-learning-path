@@ -67,3 +67,59 @@ result = None
 merged = orders.merge(customers, on='customer_id', how='left')
 result = None
 
+
+# --- Перевірки ---
+# Виконуй по одному завданню: реалізуй блок, додай print(result), розкоментуй його assert.
+
+# Task 1: Дослідження DataFrame
+# assert result == (8, 5)
+
+# Task 2: Вибір оплачених замовлень
+# assert result['order_id'].tolist() == [101,102,104,105,106,108]
+
+# Task 3: Виручка лише валідних оплат
+# assert result == 1720
+
+# Task 4: Підрахунок пропусків
+# assert result['amount'] == 1
+# assert result.sum() == 1
+
+# Task 5: Відокремлення відхилених рядків
+# assert result['order_id'].tolist() == [107,108]
+
+# Task 6: Додавання суми з ПДВ
+# assert round(result.loc[result.order_id == 101, 'amount_with_tax'].iloc[0],2) == 144
+# assert 'amount_with_tax' not in orders.columns
+
+# Task 7: Агрегація за статусом
+# actual = dict(zip(result['status'], result['amount']))
+# assert actual == {'failed':0.0,'paid':1700.0,'pending':80.0}
+
+# Task 8: З'єднання з довідником клієнтів
+# assert len(result) == 8
+# assert result.loc[result.order_id == 101, 'customer_name'].iloc[0] == 'Anna'
+# assert result['customer_name'].isna().sum() == 0
+
+# Task 9: Перевірка унікальності довідника
+# assert result is True
+
+# Task 10: Місячна виручка
+# actual = dict(zip(result['month'], result['revenue']))
+# assert actual == {'2026-01':370,'2026-02':1350}
+
+# Task 11: Нормалізація статусів
+# assert result['status'].tolist() == ['paid','paid','pending','paid','paid','paid','failed','paid']
+# assert orders['status'].iloc[0] == 'paid'
+
+# Task 12: Топ клієнт за валідною виручкою
+# assert result.iloc[0]['customer_name'] == 'Oleh'
+# assert result.iloc[0]['revenue'] == 700
+
+# Task 13: Звіт якості
+# assert result == {'total_rows':8,'missing_amount':1,'non_positive_amount':1,'duplicate_order_id':0}
+
+# Task 14: Валідація схеми
+# assert result == []
+
+# Task 15: Контроль після merge
+# assert result is True
