@@ -58,8 +58,8 @@ jobs:
 
             if (errors.length) {
               core.setFailed(
-                "Перевірка студентського Pull Request не пройдена:\\n- " +
-                [...new Set(errors)].join("\\n- ")
+                "Перевірка студентського Pull Request не пройдена:\n- " +
+                [...new Set(errors)].join("\n- ")
               );
             } else {
               core.notice(`Перевірено ${files.length} файлів. Усі зміни знаходяться в ${expectedPrefix}`);
@@ -68,7 +68,7 @@ jobs:
             await core.summary
               .addHeading("Перевірка структури студентської роботи")
               .addRaw(errors.length
-                ? errors.map(e => `- ❌ ${e}`).join("\\n")
+                ? errors.map(e => `- ❌ ${e}`).join("\n")
                 : `✅ ${files.length} файлів у теці ${expectedPrefix}`)
-              .addRaw("\\n\\nЦей workflow перевіряє лише структуру PR. Він не запускає код студента.")
+              .addRaw("\n\nЦей workflow перевіряє лише структуру PR. Він не запускає код студента.")
               .write();
