@@ -1,0 +1,67 @@
+# Final Data Engineering Project — reference solution
+
+This local learning environment uses two PostgreSQL services: one for Airflow metadata and one for business data. The pipeline copies immutable starter files to Raw, validates and transforms them with Python/Pandas, loads accepted records to PostgreSQL, runs quality checks, creates a local Spark aggregate and writes Parquet.
+
+## 1. Prepare files
+
+Copy `starter/orders.csv` and `starter/customers.csv` from the parent project directory into `reference_solution/starter/`. Copy `.env.example` to `.env` and set local passwords.
+
+## 2. Build and start
+
+From the `reference_solution` directory:
+
+```bash
+docker compose config
+docker compose up --build
+```
+
+Wait for Airflow Webserver and Scheduler to start. Open http://localhost:8080 and sign in with the admin credentials from `.env`.
+
+## 3. Create the Airflow connection
+
+In Airflow UI, open Admin → Connections and add:
+
+- Connection Id: `postgres_training`
+- Connection Type: Postgres
+- Host: `business-db`
+- Schema: `etl_db`
+- Login: `etl_user`
+- Password: value of `ETL_DB_PASSWORD` in `.env`
+- Port: `5432`
+
+The business database schema and tables are created by `sql/init_business_db.sql` on first initialization of its empty volume.
+
+## 4. Run the DAG
+
+Activate `orders_final_pipeline` and trigger a manual run. The DAG executes:
+
+Extract → Transform → Load → Quality Check → Spark Mart → Report.
+
+The DAG uses LocalExecutor. XCom carries only paths and small metadata dictionaries, never full DataFrames.
+
+## 5. Expected results
+
+- 8 input orders
+- 6 accepted
+- 2 rejected
+- accepted amount: 3,990.00
+- target table: 6 unique order IDs
+- Spark output: Parquet aggregate by month, city and status
+- repeated DAG run: same target row count, no duplicate business keys
+
+## 6. Inspect results
+
+```bash
+docker compose exec business-db psql -U etl_user -d etl_db -c "SELECT COUNT(*), COUNT(DISTINCT order_id), SUM(amount) FROM etl_training.orders;"
+docker compose logs airflow-scheduler
+```
+
+The Parquet output and reports are written to the mounted `data/` directory.
+
+## 7. Stop safely
+
+```bash
+docker compose down
+```
+
+This preserves both named volumes. Do not add `-v` unless you intentionally want to delete Airflow metadata and business data.
