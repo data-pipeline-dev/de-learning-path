@@ -7,4 +7,5 @@ docker run -it --name de-python-shell python:3.12-slim sh
 python --version
 exit
 docker ps -a
-docker rm de-python-check de-python-shell</pre><h2>Завдання</h2><ol><li>Виконай команди по черзі.</li><li>Зафіксуй версію Python.</li><li>Поясни, чому перший контейнер завершується після виведення версії.</li><li>Поясни різницю між docker ps і docker ps -a.</li><li>Переконайся, що видаляєш лише контейнери цієї вправи.</li></ol><div class="callout">Контроль: Python 3.12; завершені контейнери видно через docker ps -a.</div></section></main></body></html>
+docker rm de-python-check de-python-shell</pre><h2>Завдання</h2><ol><li>Виконай команди по черзі.</li><li>Зафіксуй версію Python.</li><li>Поясни, чому перший контейнер завершується після виведення версії.</li><li>Поясни різницю між docker ps і docker ps -a.</li><li>Переконайся, що видаляєш лише контейнери цієї вправи.</li></ol><div class="callout">Контроль: Python 3.12; завершені контейнери видно через docker ps -a.</div></section><section class="card"><h2>Автоматична перевірка pytest</h2><p>Збережи результати у <code>homework/lesson_8_3/</code> згідно з <a href="homework_tests/PYTEST_GUIDE.md">інструкцією pytest для модуля 8</a>.</p><pre><code>python -m pip install -r homework_tests/requirements-dev.txt
+python -m pytest homework_tests -v</code></pre></section></main></body></html>
