@@ -173,7 +173,31 @@ search.addEventListener('input',()=>{
   mod.hidden=!!q&&!visible;
  });
 });
-const pathNow=decodeURI(location.pathname).replace(/\\/g,'/');
+
+const pathNow=decodeURI(location.pathname).replace(/\\\\/g,'/');
+const diagramMap={"Module_5_Python_Data_Work/01_files":"m5-1.svg","Module_5_Python_Data_Work/02_datetime":"m5-2.svg","Module_5_Python_Data_Work/03_regex":"m5-3.svg","Module_5_Python_Data_Work/04_api":"m5-4.svg","Module_5_Python_Data_Work/05_pandas":"m5-5.svg","Module_5_Python_Data_Work/06_data_cleaning":"m5-6.svg","Module_5_Python_Data_Work/07_logging":"m5-7.svg","Module_6_PostgreSQL_Modeling/01_postgresql":"m6-1.svg","Module_6_PostgreSQL_Modeling/02_relationships":"m6-2.svg","Module_6_PostgreSQL_Modeling/03_normalization":"m6-3.svg","Module_6_PostgreSQL_Modeling/04_indexes_transactions":"m6-4.svg","Module_6_PostgreSQL_Modeling/05_query_optimization":"m6-5.svg","Module_6_PostgreSQL_Modeling/06_analytical_model":"m6-6.svg","Module_7_ETL_Pipelines/01_pipeline_basics":"m7-1.svg","Module_7_ETL_Pipelines/02_etl_elt":"m7-2.svg","Module_7_ETL_Pipelines/03_extract":"m7-3.svg","Module_7_ETL_Pipelines/04_transform":"m7-4.svg","Module_7_ETL_Pipelines/05_load":"m7-5.svg","Module_7_ETL_Pipelines/06_reliability":"m7-6.svg","Module_7_ETL_Pipelines/07_first_etl_project":"m7-7.svg","Module_8_Docker/01_containerization":"m8-1.svg","Module_8_Docker/02_docker_basics":"m8-2.svg","Module_8_Docker/03_docker_commands":"m8-3.svg","Module_8_Docker/04_dockerfile":"m8-4.svg","Module_8_Docker/05_volumes_networks":"m8-5.svg","Module_8_Docker/06_compose":"m8-6.svg","Module_8_Docker/07_docker_etl_project":"m8-7.svg","Module_9_Spark/01_spark":"m9-1.svg","Module_9_Spark/02_spark":"m9-2.svg","Module_9_Spark/03_spark":"m9-3.svg","Module_9_Spark/04_spark":"m9-4.svg","Module_9_Spark/05_spark":"m9-5.svg","Module_9_Spark/06_spark":"m9-6.svg","Module_9_Spark/07_spark":"m9-7.svg","Module_9_Spark/08_spark":"m9-8.svg","Module_10_Data_Quality/01_quality":"m10-1.svg","Module_10_Data_Quality/02_validation":"m10-2.svg","Module_10_Data_Quality/03_pytest":"m10-3.svg","Module_10_Data_Quality/04_etl_tests":"m10-4.svg","Module_10_Data_Quality/05_logging":"m10-5.svg","Module_11_Airflow/01_orchestration":"m11-1.svg","Module_11_Airflow/02_architecture":"m11-2.svg","Module_11_Airflow/03_dag":"m11-3.svg","Module_11_Airflow/04_schedule":"m11-4.svg","Module_11_Airflow/05_features":"m11-5.svg","Module_11_Airflow/06_errors":"m11-6.svg","Module_11_Airflow/07_integration":"m11-7.svg","Module_11_Airflow/08_airflow_docker":"m11-8.svg","Module_12_Final_Project/01_planning":"m12-1.svg","Module_12_Final_Project/02_extract":"m12-2.svg","Module_12_Final_Project/03_transform":"m12-3.svg","Module_12_Final_Project/04_quality":"m12-4.svg","Module_12_Final_Project/05_airflow":"m12-5.svg","Module_12_Final_Project/06_docker":"m12-6.svg","Module_12_Final_Project/07_documentation":"m12-7.svg"};
+const lessonMatch=pathNow.match(/(Module_\\d+_[^/]+\\/\\d{2}_[a-z0-9_]+)_(?:homework|solution)\\.html$/i);
+if(lessonMatch){
+ const diagram=diagramMap[lessonMatch[1]];
+ if(diagram){
+  const figure=document.createElement('figure');
+  figure.className='dem-lesson-diagram-wrap';
+  const img=document.createElement('img');
+  img.className='dem-lesson-diagram';
+  img.src='https://raw.githubusercontent.com/data-pipeline-dev/de-learning-path/main/assets/lesson-diagrams/'+diagram;
+  img.alt='Візуальна схема до уроку '+lessonMatch[1].split('/')[1].replace(/_/g,' ');
+  img.loading='lazy';
+  figure.appendChild(img);
+  const main=document.querySelector('main.wrap, .wrap, main')||document.body;
+  const hero=main.querySelector('.hero, header');
+  if(hero)hero.insertAdjacentElement('afterend',figure);else main.insertBefore(figure,main.firstChild);
+ }
+}
+
+const diagramStyle=document.createElement('style');
+diagramStyle.textContent='.dem-lesson-diagram-wrap{margin:18px 0 24px;padding:0;border:1px solid #dce5de;border-radius:18px;overflow:hidden;background:#f3f6f3;box-shadow:0 8px 24px rgba(32,52,39,.06)}.dem-lesson-diagram{display:block;width:100%;height:auto;max-width:100%}';
+document.head.appendChild(diagramStyle);
+
 document.querySelectorAll('.dem-nav-link').forEach(a=>{
  if(!a.target&&pathNow.endsWith('/'+a.dataset.path)){a.classList.add('dem-active');a.setAttribute('aria-current','page')}
 });
