@@ -1,0 +1,78 @@
+{
+  "responses": [
+    {
+      "status_code": 200,
+      "payload": {
+        "page": 1,
+        "has_next": true,
+        "results": [
+          {
+            "order_id": 301,
+            "status": "paid"
+          },
+          {
+            "order_id": 302,
+            "status": "paid"
+          },
+          {
+            "order_id": 303,
+            "status": "paid"
+          },
+          {
+            "order_id": 304,
+            "status": "paid"
+          },
+          {
+            "order_id": 305,
+            "status": "paid"
+          },
+          {
+            "order_id": 306,
+            "status": "paid"
+          }
+        ]
+      }
+    },
+    {
+      "status_code": 200,
+      "payload": {
+        "page": 2,
+        "has_next": false,
+        "results": [
+          {
+            "order_id": 303,
+            "status": "paid"
+          },
+          {
+            "order_id": 307,
+            "status": "paid"
+          },
+          {
+            "order_id": 308,
+            "status": "paid"
+          },
+          {
+            "order_id": 309,
+            "status": "pending"
+          },
+          {
+            "order_id": 310,
+            "status": "cancelled"
+          },
+          {
+            "order_id": 311,
+            "status": "failed"
+          },
+          {
+            "order_id": 312,
+            "status": "failed"
+          }
+        ]
+      }
+    }
+  ],
+  "error_scenario": {
+    "status_code": 503,
+    "payload": null
+  }
+}
