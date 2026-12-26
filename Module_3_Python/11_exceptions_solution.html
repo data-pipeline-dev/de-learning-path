@@ -18,7 +18,7 @@ pre code{background:transparent;padding:0;color:inherit}.nav{display:flex;gap:10
 a{color:var(--blue)}
 @media(max-width:600px){.wrap{margin:14px auto;padding:0 12px}.hero,.card{padding:19px}pre{font-size:12px}}
 </style><script src="../course-navigation.js" data-root="../" data-page="m3-11-sol" defer></script></head><body><main class="wrap">
-<header class="hero"><div class="kicker">Data Engineering · Модуль 2 · Урок 11</div>
+<header class="hero"><div class="kicker">Data Engineering · Модуль 3 · Урок 11</div>
 <h1>Розбір — Урок 11. Обробка помилок</h1><p class="muted">Пояснення підходу, приклад коду та контрольні результати.</p>
 <div class="pill">Розбір завдання</div><div class="pill">Python</div><div class="pill">Практика</div>
 <div class="nav"><a href="11_exceptions_homework.html">Домашнє завдання</a><a href="11_exceptions_solution.html">Розбір завдання</a><a href="../index.html">До переліку уроків</a></div>
@@ -32,54 +32,47 @@ a{color:var(--blue)}
 
 
 def validate_and_transform(row):
-    order_id = row.get(&quot;order_id&quot;)
+    order_id = row.get("order_id")
     if not order_id:
-        raise ValueError(&quot;order_id is missing&quot;)
-
+        raise ValueError("order_id is missing")
     try:
-        quantity = int(row[&quot;quantity&quot;])
-        unit_price = float(row[&quot;unit_price&quot;])
+        quantity = int(row["quantity"])
+        unit_price = safe_float(row["unit_price"])
     except (KeyError, ValueError, TypeError) as error:
-        raise ValueError(f&quot;Invalid numeric fields: {error}&quot;) from error
-
+        raise ValueError(f"Invalid numeric fields: {error}") from error
+    if unit_price is None:
+        raise ValueError("unit_price is not numeric")
     if quantity &lt;= 0:
-        raise ValueError(&quot;quantity must be greater than 0&quot;)
+        raise ValueError("quantity must be greater than 0")
     if unit_price &lt;= 0:
-        raise ValueError(&quot;unit_price must be greater than 0&quot;)
-
-    return {
-        &quot;order_id&quot;: order_id,
-        &quot;total&quot;: quantity * unit_price,
-    }
+        raise ValueError("unit_price must be greater than 0")
+    return {"order_id": order_id, "total": quantity * unit_price}
 
 
 rows = [
-    {&quot;order_id&quot;: &quot;301&quot;, &quot;quantity&quot;: &quot;2&quot;, &quot;unit_price&quot;: &quot;100.5&quot;},
-    {&quot;order_id&quot;: &quot;302&quot;, &quot;quantity&quot;: &quot;x&quot;, &quot;unit_price&quot;: &quot;50&quot;},
-    {&quot;order_id&quot;: &quot;&quot;, &quot;quantity&quot;: &quot;1&quot;, &quot;unit_price&quot;: &quot;20&quot;},
-    {&quot;order_id&quot;: &quot;304&quot;, &quot;quantity&quot;: &quot;0&quot;, &quot;unit_price&quot;: &quot;10&quot;},
+    {"order_id": "1001", "customer_id": "C101", "quantity": "2", "unit_price": "150.00"},
+    {"order_id": "1002", "customer_id": "C102", "quantity": "1", "unit_price": "850.00"},
+    {"order_id": "", "customer_id": "C103", "quantity": "1", "unit_price": "100.00"},
+    {"order_id": "1004", "customer_id": "C104", "quantity": "0", "unit_price": "200.00"},
+    {"order_id": "1005", "customer_id": "C105", "quantity": "two", "unit_price": "50.00"},
+    {"order_id": "1006", "customer_id": "C106", "quantity": "1", "unit_price": "abc"},
 ]
-
 valid_rows = []
 errors = []
-
 try:
     for row_number, row in enumerate(rows, start=1):
         try:
             valid_rows.append(validate_and_transform(row))
         except ValueError as error:
-            errors.append({
-                &quot;row_number&quot;: row_number,
-                &quot;reason&quot;: str(error),
-            })
+            errors.append({"row_number": row_number, "reason": str(error)})
 else:
-    print(&quot;Batch iteration completed&quot;)
+    print("Batch iteration completed")
 finally:
-    print(&quot;Processing attempt finished&quot;)
+    print("Processing attempt finished")
 
-print(&quot;Valid:&quot;, valid_rows)
-print(&quot;Errors:&quot;, errors)
-print(f&quot;Success: {len(valid_rows)}; rejected: {len(errors)}&quot;)</code></pre></section>
+print("Valid:", valid_rows)
+print("Errors:", errors)
+print(f"Success: {len(valid_rows)}; rejected: {len(errors)}")</code></pre></section>
 <section class="card"><h2>Пояснення логіки</h2><p>Внутрішній try/except обробляє помилку окремого рядка, тому цикл продовжується. validate_and_transform піднімає ValueError через raise, коли бізнес-правило порушене. Зовнішній finally виконується незалежно від результату.</p><p>Зверни увагу на межі відповідальності окремих частин коду: вхідні значення, перевірки, основна операція та виведення або збереження результату.</p></section>
 <section class="callout"><strong>Очікуваний результат / контрольна перевірка</strong><p>Перший запис успішний; три наступні потрапляють до errors з причинами; процес доходить до кінця.</p></section>
 <section class="card"><h2>Що перевірити у власному рішенні</h2><ul><li>Чи відповідають типи даних очікуваним операціям?</li><li>Чи обробляються граничні та некоректні значення?</li><li>Чи не змінюється початковий набір даних без потреби?</li><li>Чи можна прочитати код і зрозуміти послідовність дій?</li></ul></section>
