@@ -18,15 +18,25 @@ pre code{background:transparent;padding:0;color:inherit}.nav{display:flex;gap:10
 a{color:var(--blue)}
 @media(max-width:600px){.wrap{margin:14px auto;padding:0 12px}.hero,.card{padding:19px}pre{font-size:12px}}
 </style><script src="../course-navigation.js" data-root="../" data-page="m3-12-hw" defer></script></head><body><main class="wrap">
-<header class="hero"><div class="kicker">Data Engineering · Модуль 2 · Урок 12</div>
+<header class="hero"><div class="kicker">Data Engineering · Модуль 3 · Урок 12</div>
 <h1>Домашнє завдання — Урок 12. Модулі, бібліотеки та середовище Python</h1><p class="muted">Розділити скрипт обробки замовлень на модулі та підготувати відтворюване середовище.</p>
 <div class="pill">Домашнє завдання</div><div class="pill">Python</div><div class="pill">Практика</div>
 <div class="nav"><a href="12_modules_environment_homework.html">Домашнє завдання</a><a href="12_modules_environment_solution.html">Розбір завдання</a><a href="../index.html">До переліку уроків</a></div>
 </header>
 <section class="card"><h2>Мета практики</h2><p>import, власні модулі, стандартна бібліотека, pip, venv, requirements.txt, структура проєкту.</p><div class="callout"><strong>Сценарій:</strong> Розділити скрипт обробки замовлень на модулі та підготувати відтворюване середовище.</div></section>
-<section class="card"><h2>Завдання</h2><ol><li><strong>Структура</strong><br>Створи orders_pipeline із файлами main.py, validation.py, transformations.py, requirements.txt та папкою data.</li><li><strong>Власний модуль</strong><br>У validation.py реалізуй validate_order(order), яка повертає логічний результат.</li><li><strong>Модуль перетворень</strong><br>У transformations.py реалізуй calculate_total(quantity, unit_price, discount=0).</li><li><strong>Імпорт</strong><br>Імпортуй функції в main.py та застосуй їх до кількох записів.</li><li><strong>Середовище</strong><br>Створи .venv, встанови Pandas у це середовище, сформуй requirements.txt. Додай .venv до .gitignore.</li></ol></section>
-<section class="card"><h2>Додаткове завдання</h2><p>Додай у main.py перевірку, що скрипт запускається як головний файл, через if __name__ == '__main__':.</p></section>
-<section class="card"><h2>Що потрібно здати</h2><ul><li>Python-файл або проєкт із виконаним рішенням.</li><li>Короткий опис логіки: які кроки виконує програма.</li><li>Приклади запуску та отриманого результату.</li><li>Перевірку щонайменше на кількох різних вхідних випадках.</li></ul></section>
+<section class="card"><h2>Завдання</h2><p>Створи проєкт із готовою структурою:</p>
+<pre><code>orders_pipeline/
+├── main.py
+├── validation.py
+├── transformations.py
+├── requirements.txt
+├── .gitignore
+└── data/
+    └── orders.csv</code></pre>
+<p>У data/orders.csv використай перші 8 рядків CSV із домашнього завдання уроку 10.</p>
+<ol><li>У validation.py створи validate_order(order), яка перевіряє наявність order_id та додатні quantity і unit_price.</li><li>У transformations.py створи calculate_total(quantity, unit_price, discount=0).</li><li>У main.py імпортуй обидві функції, прочитай CSV та виведи ID і суму кожного валідного замовлення.</li><li>Створи .venv та встанови Pandas командою python -m pip install pandas.</li><li>Сформуй requirements.txt командою python -m pip freeze &gt; requirements.txt.</li><li>Додай до .gitignore рядки .venv/ та __pycache__/.</li></ol>
+<div class="check"><strong>Контрольний результат</strong><p>Для тестів уроку 8: №1001 — 300.00; №1002 — 800.00 після знижки; №1003 — invalid через нульову кількість. У .gitignore є обидва правила.</p></div></section>
+<section class="card"><h2>Що потрібно здати</h2><ul><li>Проєкт orders_pipeline з усіма переліченими файлами.</li><li>Вивід запуску main.py.</li><li>Вміст requirements.txt та .gitignore.</li></ul></section><section class="card"><h2>Що потрібно здати</h2><ul><li>Python-файл або проєкт із виконаним рішенням.</li><li>Короткий опис логіки: які кроки виконує програма.</li><li>Приклади запуску та отриманого результату.</li><li>Перевірку щонайменше на кількох різних вхідних випадках.</li></ul></section>
 <section class="check"><strong>Критерії приймання</strong><p>Модулі мають окремі обов'язки; імпорти працюють; залежності можна встановити з requirements.txt; .venv не додається до Git.</p></section>
 <section class="warning"><strong>Порада</strong><p>Спочатку розв'яжи основну частину без підглядання в розбір. Якщо результат відрізняється, перевір вхідні дані, типи значень і послідовність кроків.</p></section>
 
