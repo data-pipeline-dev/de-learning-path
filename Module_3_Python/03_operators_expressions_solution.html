@@ -24,41 +24,28 @@ a{color:var(--blue)}
 <div class="nav"><a href="03_operators_expressions_homework.html">Домашнє завдання</a><a href="03_operators_expressions_solution.html">Розбір завдання</a><a href="../index.html">До переліку уроків</a></div>
 </header>
 <section class="card"><h2>Ідея розв'язання</h2><p>Спочатку обчислюється вартість товарів, потім знижка, після цього — умова безкоштовної доставки. Логічний оператор and вимагає виконання всіх умов. Оператор % повертає остачу від ділення.</p></section>
-<section class="card"><h2>Приклад рішення</h2><p class="muted">Це один із можливих варіантів. Назви змінних і спосіб організації коду можуть відрізнятися, якщо вимоги завдання виконані.</p><pre><code>quantity = 4
-unit_price = 125.50
-discount = 30
-payment_status = &quot;paid&quot;
+<section class="card"><h2>Приклад рішення</h2><p class="muted">Це один із можливих варіантів. Назви змінних і спосіб організації коду можуть відрізнятися, якщо вимоги завдання виконані.</p><pre><code>orders = [
+    {"order_id": 1001, "quantity": 2, "unit_price": 150.00, "discount": 0, "status": "paid"},
+    {"order_id": 1002, "quantity": 1, "unit_price": 850.00, "discount": 50, "status": "paid"},
+    {"order_id": 1003, "quantity": 3, "unit_price": 120.00, "discount": 0, "status": "pending"},
+]
 
-subtotal = quantity * unit_price
-discounted_total = subtotal - discount
+for order in orders:
+    subtotal = order["quantity"] * order["unit_price"]
+    total = subtotal - order["discount"]
+    has_valid_values = order["quantity"] &gt; 0 and order["unit_price"] &gt; 0
+    meets_threshold = total &gt;= 500
+    can_process = has_valid_values and order["status"] == "paid"
+    print(
+        f"Order {order['order_id']}: subtotal={subtotal:.2f}, "
+        f"total={total:.2f}, meets_threshold={meets_threshold}, "
+        f"can_process={can_process}"
+    )
 
-if discounted_total &gt;= 500:
-    delivery_fee = 0
-else:
-    delivery_fee = 60
-
-final_total = discounted_total + delivery_fee
-
-is_positive = final_total &gt; 0
-has_items = quantity &gt; 0
-is_paid = payment_status == &quot;paid&quot;
-can_process = is_positive and has_items and is_paid
-is_large_order = final_total &gt;= 500
-is_even_quantity = quantity % 2 == 0
-needs_attention = payment_status == &quot;pending&quot; or payment_status == &quot;failed&quot;
-
-print(f&quot;Subtotal: {subtotal:.2f}&quot;)
-print(f&quot;After discount: {discounted_total:.2f}&quot;)
-print(f&quot;Delivery: {delivery_fee:.2f}&quot;)
-print(f&quot;Final total: {final_total:.2f}&quot;)
-print(f&quot;Can process: {can_process}&quot;)
-print(f&quot;Large order: {is_large_order}&quot;)
-print(f&quot;Even quantity: {is_even_quantity}&quot;)
-print(f&quot;Needs attention: {needs_attention}&quot;)
-print(10 + 5 * 2)       # 20
-print((10 + 5) * 2)     # 30</code></pre></section>
+print("10 + 5 * 2 =", 10 + 5 * 2)
+print("(10 + 5) * 2 =", (10 + 5) * 2)</code></pre></section>
 <section class="card"><h2>Пояснення логіки</h2><p>Спочатку обчислюється вартість товарів, потім знижка, після цього — умова безкоштовної доставки. Логічний оператор and вимагає виконання всіх умов. Оператор % повертає остачу від ділення.</p><p>Зверни увагу на межі відповідальності окремих частин коду: вхідні значення, перевірки, основна операція та виведення або збереження результату.</p></section>
-<section class="callout"><strong>Очікуваний результат / контрольна перевірка</strong><p>Subtotal 502.00; after discount 472.00; delivery 60.00; final total 532.00; can_process=True; large_order=True; even_quantity=True.</p></section>
+<section class="callout"><strong>Очікуваний результат / контрольна перевірка</strong><p>№1001 — subtotal 300.00, total 300.00, can_process=True; №1002 — subtotal 850.00, total 800.00, can_process=True; №1003 — subtotal 360.00, total 360.00, can_process=False.</p></section>
 <section class="card"><h2>Що перевірити у власному рішенні</h2><ul><li>Чи відповідають типи даних очікуваним операціям?</li><li>Чи обробляються граничні та некоректні значення?</li><li>Чи не змінюється початковий набір даних без потреби?</li><li>Чи можна прочитати код і зрозуміти послідовність дій?</li></ul></section>
 
 <footer class="footer">Навчальні матеріали модуля «Основи Python». Виконуй завдання самостійно, а розбір використовуй для перевірки логіки та пошуку помилок.</footer>
