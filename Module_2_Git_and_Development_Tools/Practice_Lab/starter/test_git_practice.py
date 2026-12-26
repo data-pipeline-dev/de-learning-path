@@ -57,7 +57,7 @@ def test_08_notes_document_all_practice_steps():
     assert NOTES.exists(), "Створи git-practice-notes.md поруч із папкою git-practice."
     text = NOTES.read_text(encoding="utf-8").lower()
     for task in range(1, 21):
-        assert f"{task:02d}" in text or f"завдання {task}" in text, f"Не задокументовано завдання {task}."
+        assert (f"{task:02d}" in text or f"завдання {task}" in text or f"## {task}." in text), f"Не задокументовано завдання {task}."
 
 
 def test_09_feature_report_is_merged_into_main():
