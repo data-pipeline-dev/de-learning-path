@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Практика 3. Основи вибірки даних I — розбір практичного завдання з SQL для Data Engineering Mentor.">
+<title>Практика 3. Основи вибірки даних I — розбір</title>
+<style>
+:root{--bg:#f1f4f2;--paper:#fff;--ink:#202a26;--muted:#68766f;--line:#dbe4de;--green:#315b45;--sage:#eaf1ec;--dark:#202a26}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,Segoe UI,Arial,sans-serif}
+.wrap{max-width:1050px;margin:34px auto;padding:0 22px}.hero,.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:24px;margin:16px 0}
+.hero{background:var(--dark);color:#fff;border-bottom:5px solid #789681}.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#b9cbbf;font-weight:800}
+h1{font-size:clamp(27px,4vw,38px);line-height:1.2;margin:10px 0}p{margin:8px 0}.muted{color:var(--muted)}.hero .muted{color:#d8e2dc}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+a,.btn{color:var(--green);font-weight:700}.btn{border:1px solid var(--line);border-radius:9px;background:#f8faf8;padding:8px 12px;cursor:pointer;font:inherit}
+pre{background:#111b17;color:#e6eee8;border-radius:12px;padding:22px;overflow:auto;white-space:pre;tab-size:4;line-height:1.55;font:13px/1.6 Consolas,Monaco,monospace}
+pre code{font:inherit}.foot{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px;margin-top:28px}
+@media(max-width:600px){.wrap{margin:18px auto;padding:0 12px}.hero,.panel{padding:17px}pre{padding:15px;font-size:12px}}
+</style>
+<script src="../course-navigation.js" data-root="../" data-page="m4-3-sol" defer></script>
+</head>
+<body><main class="wrap">
+<header class="hero"><div class="eyebrow">Data Engineering Mentor · Модуль 4</div><h1>Практика 3. Основи вибірки даних I</h1><p class="muted">Розбір із наявного SQL-файлу GitHub. Код подано без додавання нових завдань.</p></header>
+<section class="panel"><h2>Рішення</h2><p class="muted">Переглядай розбір після самостійного виконання завдання. За потреби скопіюй запити в DBeaver.</p>
+<div class="toolbar"><button class="btn" type="button" onclick="copySql()">Копіювати SQL-код</button><a href="03_selection_1_task.html">До завдання</a><a href="index.html">До модуля SQL</a></div>
+<pre><code id="sql-source">-- ============================================================
+-- MODULE 4 | PRACTICAL WORK
+-- SOLUTIONS
+-- DBMS: PostgreSQL
+-- Schema: company
+-- ============================================================
+
+
+-- ============================================================
+-- CASE 1. STAFFING AND COMPENSATION REVIEW
+-- ============================================================
+--
+-- Identify departments with at least 2 employees whose
+-- recorded salaries are between 2,000 and 8,000 inclusive.
+-- Calculate employee count and salary statistics.
+--
+
+SELECT
+    department_id,
+    COUNT(*) AS employee_count,
+    ROUND(AVG(salary), 2) AS average_salary,
+    MIN(salary) AS minimum_salary,
+    MAX(salary) AS maximum_salary
+FROM company.employees
+WHERE salary BETWEEN 100000 AND 200000
+GROUP BY department_id
+HAVING COUNT(*) &gt;= 4
+ORDER BY average_salary DESC;
+
+
+-- ============================================================
+-- CASE 2. EMPLOYEE SALES PERFORMANCE
+-- ============================================================
+--
+-- Compare employee sales performance during calendar year 2025.
+-- Include only valid orders assigned to an employee.
+--
+
+SELECT
+    employee_id,
+    COUNT(*) AS order_count,
+    SUM(amount) AS total_sales,
+    ROUND(AVG(amount), 2) AS average_order
+FROM company.orders
+WHERE created_at &gt;= TIMESTAMP '2023-01-01 00:00:00'
+  AND created_at &lt;  TIMESTAMP '2024-01-01 00:00:00'
+GROUP BY employee_id
+HAVING COUNT(*) &gt; 1
+   AND SUM(amount) &gt; 1000
+ORDER BY total_sales DESC;
+
+
+-- ============================================================
+-- CASE 3. CUSTOMER VALUE SEGMENTATION
+-- ============================================================
+--
+-- Identify customers with at least 2 qualifying orders
+-- and total spending greater than 1,000.
+--
+
+SELECT
+    customer_id,
+    COUNT(*) AS order_count,
+    SUM(amount) AS total_spending,
+    ROUND(AVG(amount), 2) AS average_order,
+    MAX(amount) AS largest_order
+FROM company.orders
+WHERE amount BETWEEN 100 AND 1000
+GROUP BY customer_id
+HAVING COUNT(*) &gt;= 2
+   AND SUM(amount) &gt; 1000
+ORDER BY total_spending DESC, customer_id ASC;
+
+
+-- ============================================================
+-- END OF SOLUTIONS
+-- ============================================================</code></pre>
+</section>
+<footer class="foot">Розбір практичного матеріалу · PostgreSQL</footer>
+</main>
+<script>function copySql(){const text=document.getElementById('sql-source').textContent;navigator.clipboard.writeText(text).then(()=>{const b=document.querySelector('.btn');const old=b.textContent;b.textContent='Скопійовано';setTimeout(()=>b.textContent=old,1600)}).catch(()=>alert('Не вдалося скопіювати автоматично. Виділи код і скопіюй його вручну.'))}</script>
+</body></html>
