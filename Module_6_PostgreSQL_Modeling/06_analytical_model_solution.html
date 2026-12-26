@@ -1,0 +1,59 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Розбір — 6.6. Моделювання даних для аналітики</title><style>:root{--bg:#f2f5f3;--paper:#fff;--ink:#202a26;--muted:#68766f;--line:#dbe4de;--green:#315b45;--sage:#eaf1ec}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,Segoe UI,Arial,sans-serif}.wrap{max-width:960px;margin:32px auto;padding:0 20px}.hero{background:#202a26;color:#fff;border-bottom:5px solid #789681;border-radius:18px;padding:28px;margin-bottom:18px}.eyebrow{color:#b9cbbf;font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}h1{font-size:clamp(27px,4vw,40px);line-height:1.15;margin:10px 0}.hero p{color:#d8e2dc;margin:0}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin:14px 0}h2{font-size:22px;margin:8px 0}li{margin:7px 0}a{color:var(--green);font-weight:700;text-decoration:none}.nav{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px}.pill{display:inline-block;background:var(--sage);color:var(--green);padding:4px 10px;border-radius:99px;margin:4px 5px 0 0;font-size:12px;font-weight:800}.callout{background:#eef5ef;border-left:4px solid #789681;border-radius:9px;padding:14px 17px;margin:16px 0}.warning{background:#fff7ed;border-left:4px solid #a65a24;border-radius:9px;padding:14px 17px;margin:16px 0}pre{background:#17221d;color:#e6eee8;padding:17px;border-radius:10px;overflow:auto;font-size:13px;line-height:1.55}.footer{border-top:1px solid var(--line);padding-top:16px;margin:28px 0;color:var(--muted);font-size:13px}@media(max-width:600px){.wrap{margin:12px auto;padding:0 12px}.hero,.card{padding:16px}pre{font-size:12px}}</style><script src="../course-navigation.js" data-root="../" defer></script></head><body><main class="wrap"><header class="hero"><div class="eyebrow">Data Engineering Mentor · Модуль 6 · Урок 6.6</div><h1>Розбір — 6.6. Моделювання даних для аналітики</h1><p>Приклад Star Schema, зерна факту та аналітичного запиту.</p><div class="pill">Розбір завдання</div><div class="pill">PostgreSQL</div><div class="nav"><a href="06_analytical_model_homework.html">Домашнє завдання</a><a href="06_analytical_model_solution.html">Розбір</a><a href="index.html">До модуля</a><a href="../index.html">Головна курсу</a></div></header><section class="card"><h2>Приклад логічної моделі</h2><pre><code>                 dim_customer
+                      |
+dim_date ─── fact_orders ─── dim_employee
+                                  |
+                            dim_department
+
+fact_orders grain: one row per order
+Measures: amount, order_count (derived by COUNT)
+Keys: customer_key, employee_key, date_key</code></pre></section><section class="card"><h2>Приклад DDL для навчального mart</h2><pre><code>CREATE SCHEMA IF NOT EXISTS analytics;
+
+CREATE TABLE analytics.dim_customer (
+    customer_key BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    customer_id INTEGER NOT NULL UNIQUE,
+    customer_name VARCHAR(150) NOT NULL,
+    registered_at TIMESTAMP NOT NULL
+);
+
+CREATE TABLE analytics.dim_department (
+    department_key BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    department_id INTEGER NOT NULL UNIQUE,
+    department_name VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE analytics.dim_employee (
+    employee_key BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    employee_id INTEGER NOT NULL UNIQUE,
+    employee_name VARCHAR(100) NOT NULL,
+    department_key BIGINT REFERENCES analytics.dim_department(department_key)
+);
+
+CREATE TABLE analytics.dim_date (
+    date_key INTEGER PRIMARY KEY,
+    calendar_date DATE NOT NULL UNIQUE,
+    year_number INTEGER NOT NULL,
+    month_number INTEGER NOT NULL
+);
+
+CREATE TABLE analytics.fact_orders (
+    order_id INTEGER PRIMARY KEY,
+    customer_key BIGINT NOT NULL REFERENCES analytics.dim_customer(customer_key),
+    employee_key BIGINT NOT NULL REFERENCES analytics.dim_employee(employee_key),
+    date_key INTEGER NOT NULL REFERENCES analytics.dim_date(date_key),
+    amount NUMERIC(12,2) NOT NULL
+);</code></pre></section><section class="card"><h2>Приклад аналітичного запиту</h2><pre><code>SELECT
+    d.year_number,
+    d.month_number,
+    c.customer_name,
+    dep.department_name,
+    COUNT(*) AS order_count,
+    SUM(f.amount) AS total_amount
+FROM analytics.fact_orders f
+JOIN analytics.dim_date d ON d.date_key = f.date_key
+JOIN analytics.dim_customer c ON c.customer_key = f.customer_key
+JOIN analytics.dim_employee e ON e.employee_key = f.employee_key
+JOIN analytics.dim_department dep ON dep.department_key = e.department_key
+GROUP BY
+    d.year_number, d.month_number,
+    c.customer_name, dep.department_name
+ORDER BY d.year_number, d.month_number, total_amount DESC;</code></pre></section><section class="warning">DDL є навчальним прикладом. Виконуй його лише в окремій навчальній базі або після погодження створення схеми analytics.</section><footer class="footer">Data Engineering Mentor · PostgreSQL та моделювання даних.</footer></main></body></html>
