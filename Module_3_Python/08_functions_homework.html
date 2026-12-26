@@ -18,15 +18,21 @@ pre code{background:transparent;padding:0;color:inherit}.nav{display:flex;gap:10
 a{color:var(--blue)}
 @media(max-width:600px){.wrap{margin:14px auto;padding:0 12px}.hero,.card{padding:19px}pre{font-size:12px}}
 </style><script src="../course-navigation.js" data-root="../" data-page="m3-08-hw" defer></script></head><body><main class="wrap">
-<header class="hero"><div class="kicker">Data Engineering · Модуль 2 · Урок 8</div>
+<header class="hero"><div class="kicker">Data Engineering · Модуль 3 · Урок 8</div>
 <h1>Домашнє завдання — Урок 8. Функції</h1><p class="muted">Розділити обробку замовлень на повторно використовувані функції.</p>
 <div class="pill">Домашнє завдання</div><div class="pill">Python</div><div class="pill">Практика</div>
 <div class="nav"><a href="08_functions_homework.html">Домашнє завдання</a><a href="08_functions_solution.html">Розбір завдання</a><a href="../index.html">До переліку уроків</a></div>
 </header>
 <section class="card"><h2>Мета практики</h2><p>def, параметри, аргументи, return, значення за замовчуванням, область видимості.</p><div class="callout"><strong>Сценарій:</strong> Розділити обробку замовлень на повторно використовувані функції.</div></section>
-<section class="card"><h2>Завдання</h2><ol><li><strong>Розрахунок суми</strong><br>Напиши функцію calculate_total(quantity, unit_price, discount=0), яка повертає фінальну суму.</li><li><strong>Валідація</strong><br>Напиши validate_order(order), яка повертає True або False залежно від наявності id, додатної кількості та ціни.</li><li><strong>Класифікація</strong><br>Напиши classify_order(amount), яка повертає small, medium або large.</li><li><strong>Обробка колекції</strong><br>Напиши process_orders(orders), яка приймає список словників, використовує попередні функції та повертає підсумок.</li><li><strong>Тестування</strong><br>Перевір функції на валідному, невалідному та граничному записах.</li></ol></section>
-<section class="card"><h2>Додаткове завдання</h2><p>Додай параметр delivery_fee зі значенням за замовчуванням 60 і зроби його нульовим для великих замовлень.</p></section>
-<section class="card"><h2>Що потрібно здати</h2><ul><li>Python-файл або проєкт із виконаним рішенням.</li><li>Короткий опис логіки: які кроки виконує програма.</li><li>Приклади запуску та отриманого результату.</li><li>Перевірку щонайменше на кількох різних вхідних випадках.</li></ul></section>
+<section class="card"><h2>Завдання</h2><p>Реалізуй функції для цих трьох замовлень:</p>
+<pre><code>orders = [
+    {"order_id": 1001, "customer_id": "C101", "quantity": 2, "unit_price": 150.00, "discount": 0, "status": "paid"},
+    {"order_id": 1002, "customer_id": "C102", "quantity": 1, "unit_price": 850.00, "discount": 50, "status": "paid"},
+    {"order_id": 1003, "customer_id": "C101", "quantity": 0, "unit_price": 120.00, "discount": 0, "status": "paid"},
+]</code></pre>
+<ol><li>calculate_total(quantity, unit_price, discount=0) повертає суму після знижки.</li><li>validate_order(order) перевіряє наявність ID та додатні quantity і unit_price.</li><li>classify_order(amount) повертає large для суми від 1000, medium від 500, інакше small.</li><li>process_orders(orders) використовує попередні функції, повертає результат для кожного запису та не змінює початкові словники.</li></ol>
+<div class="check"><strong>Контрольний результат</strong><p>№1001 — 300.00, small; №1002 — 800.00, medium; №1003 — invalid через нульову кількість.</p></div></section>
+<section class="card"><h2>Що потрібно здати</h2><ul><li>Файл functions.py.</li><li>Код функцій і результати перевірки всіх трьох записів.</li></ul></section><section class="card"><h2>Що потрібно здати</h2><ul><li>Python-файл або проєкт із виконаним рішенням.</li><li>Короткий опис логіки: які кроки виконує програма.</li><li>Приклади запуску та отриманого результату.</li><li>Перевірку щонайменше на кількох різних вхідних випадках.</li></ul></section>
 <section class="check"><strong>Критерії приймання</strong><p>Функції виконують одну логічну задачу; результат повертається через return; глобальні змінні не використовуються для передачі результатів.</p></section>
 <section class="warning"><strong>Порада</strong><p>Спочатку розв'яжи основну частину без підглядання в розбір. Якщо результат відрізняється, перевір вхідні дані, типи значень і послідовність кроків.</p></section>
 
