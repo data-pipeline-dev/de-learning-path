@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Наскрізний практичний проєкт Data Engineering Mentor: Git, Python, PostgreSQL та SQL.">
+<title>Фінальний проєкт — Company Sales Data Pipeline</title>
+<style>
+:root{--bg:#f1f4f2;--paper:#fff;--ink:#202a26;--muted:#68766f;--line:#dbe4de;--green:#315b45;--sage:#eaf1ec;--dark:#202a26}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,Segoe UI,Arial,sans-serif}.wrap{max-width:1040px;margin:32px auto;padding:0 20px}
+.hero{background:var(--dark);color:#fff;border-bottom:5px solid #789681;border-radius:18px;padding:32px;margin-bottom:20px}.eyebrow{color:#b9cbbf;font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}h1{font-size:clamp(30px,5vw,44px);line-height:1.12;margin:10px 0}.hero p{color:#d8e2dc;max-width:800px;margin:0}.pill{display:inline-block;border:1px solid #789681;color:#d8e2dc;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:700;margin:14px 6px 0 0}
+.notice,.section,.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px;margin:14px 0}.notice{border-left:4px solid #789681;background:#f8faf8}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.card{margin:0}.card h3{margin:8px 0}.card p{color:var(--muted);font-size:14px;margin:0}.tag{display:inline-block;background:var(--sage);color:var(--green);padding:3px 9px;border-radius:7px;font-size:12px;font-weight:800}.section h2{margin:0 0 10px;font-size:22px}.section h3{margin:18px 0 6px;font-size:17px}.section p,.section li{color:#3c4942}.section a{color:var(--green);font-weight:700}.section code,.notice code{background:#edf2ee;padding:2px 5px;border-radius:4px}.tree,pre{background:#202a26;color:#e3eee7;padding:15px;border-radius:10px;overflow:auto;font:13px/1.6 Consolas,monospace}.steps{counter-reset:s;list-style:none;padding:0}.steps li{counter-increment:s;padding:10px 0 10px 40px;position:relative;border-bottom:1px solid #edf1ee}.steps li:before{content:counter(s);position:absolute;left:0;top:10px;background:var(--sage);color:var(--green);font-weight:800;border-radius:8px;width:27px;height:27px;display:grid;place-items:center}.table{width:100%;border-collapse:collapse;font-size:14px}.table td,.table th{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}.table th{background:#f6f8f6}.btn{display:inline-block;background:var(--green);color:#fff!important;text-decoration:none;padding:9px 14px;border-radius:8px;margin:5px 8px 5px 0}.btn.secondary{background:#edf3ee;color:var(--green)!important}.foot{text-align:center;color:var(--muted);font-size:13px;margin:28px 0}
+</style>
+<script src="../../course-navigation.js" data-root="../../" data-page="m4-capstone" defer></script>
+</head>
+<body><main class="wrap">
+<header class="hero">
+<div class="eyebrow">Data Engineering Mentor · Модулі 1–4</div>
+<h1>Фінальний проєкт<br>Company Sales Data Pipeline</h1>
+<p>Побудуй невеликий batch-процес: перевір вхідний набір замовлень у Python, відокрем некоректні записи, завантаж чисті дані в PostgreSQL і підготуй звіти для бізнесу.</p>
+<span class="pill">Наскрізна практика</span><span class="pill">Git · Python · PostgreSQL · SQL</span><span class="pill">Без хмарних сервісів</span>
+</header>
+<div class="notice"><strong>Бізнес-сценарій.</strong> Команда отримала CSV-вивантаження замовлень. Потрібно перевірити якість даних, підготувати чистий набір, завантажити його в окрему схему PostgreSQL і проаналізувати продажі за працівниками, підрозділами та клієнтами. Усі вхідні значення вже задані — нічого вигадувати не потрібно.</div>
+<section class="grid">
+<article class="card"><span class="tag">Модуль 1</span><h3>Спроєктуй Pipeline</h3><p>Опиши джерело, етапи обробки, контроль якості, staging і кінцеві звіти.</p></article>
+<article class="card"><span class="tag">Модуль 2</span><h3>Підготуй Git-репозиторій</h3><p>Створи структуру, README, .gitignore та послідовну історію комітів.</p></article>
+<article class="card"><span class="tag">Модуль 3</span><h3>Оброби CSV у Python</h3><p>Перевір типи, обов'язкові поля, дублікати й суми; збережи clean та rejected файли.</p></article>
+<article class="card"><span class="tag">Модуль 4</span><h3>Завантаж і проаналізуй у SQL</h3><p>Створи staging-таблицю, завантаж результат і побудуй аналітичні запити.</p></article>
+</section>
+<section class="section"><h2>Підготовка бази даних</h2>
+<p>Використовуй актуальний навчальний скрипт <a href="https://github.com/data-pipeline-dev/de-learning-path/blob/main/DB%20creation/company.sql" target="_blank" rel="noopener noreferrer">DB creation/company.sql</a>. Запусти його лише у відведеній навчальній базі PostgreSQL. Скрипт створює схему <code>company</code> та таблиці <code>departments</code>, <code>employees</code>, <code>customers</code>, <code>orders</code> і <code>logins</code>.</p>
+<p>CSV у цьому проєкті містить 10 рядків із наявних записів <code>company.orders</code> та 4 додаткові контрольні випадки якості даних. Оригінальні таблиці <code>company</code> змінювати не потрібно.</p>
+<a class="btn" href="starter/orders_export.csv">Завантажити вхідний CSV</a><a class="btn secondary" href="solution.html">Переглянути розбір після виконання</a>
+</section>
+<section class="section"><h2>Етап 1. Архітектура — модуль 1</h2>
+<ol class="steps">
+<li>Намалюй схему: CSV extract → Python validation/transformation → clean_orders.csv та rejected_orders.csv → PostgreSQL <code>capstone.orders_stage</code> → аналітичні SQL-звіти.</li>
+<li>Поясни, чому це batch processing, а не streaming.</li>
+<li>Опиши щонайменше чотири перевірки якості: обов'язкові поля, числові типи, невід'ємна сума, унікальність <code>id</code> і коректна дата.</li>
+<li>Вкажи, які дані залишаються у вихідному шарі, які потрапляють до clean-файлу, а які — до rejected-файлу.</li>
+</ol>
+</section>
+<section class="section"><h2>Етап 2. Репозиторій — модуль 2</h2>
+<p>Створи власний репозиторій <code>company-sales-pipeline</code>. Рекомендована структура:</p>
+<pre>company-sales-pipeline/
+├── README.md
+├── .gitignore
+├── requirements.txt
+├── data/
+│   ├── raw/orders_export.csv
+│   └── processed/
+├── docs/
+│   └── architecture.md
+├── src/
+│   └── main.py
+└── sql/
+    └── orders_pipeline.sql</pre>
+<ul>
+<li>Поклади завантажений файл у <code>data/raw/orders_export.csv</code> без змін.</li>
+<li>Додай до <code>.gitignore</code> правила для <code>.venv/</code>, <code>__pycache__/</code>, <code>*.pyc</code> та локальних секретів.</li>
+<li>Створи README з призначенням, структурою, кроками запуску Python і SQL та очікуваними файлами результату.</li>
+<li>Зроби щонайменше 4 змістовні коміти й перевір історію через <code>git log --oneline</code>.</li>
+</ul>
+</section>
+<section class="section"><h2>Етап 3. Python ETL — модуль 3</h2>
+<p>Використай Pandas. Вхідний файл має 14 рядків даних: 10 коректних і 4 контрольні проблеми.</p>
+<table class="table"><thead><tr><th>Перевірка</th><th>Правило</th><th>Очікувана дія</th></tr></thead><tbody>
+<tr><td>Обов'язкові поля</td><td><code>id</code>, <code>customer_id</code>, <code>employee_id</code>, <code>amount</code>, <code>created_at</code> не порожні</td><td>Відхилити запис із пропуском</td></tr>
+<tr><td>Числові типи</td><td>ID — цілі числа; <code>amount</code> — число</td><td>Відхилити значення, які не конвертуються</td></tr>
+<tr><td>Сума</td><td><code>amount &gt;= 0</code></td><td>Відхилити від'ємну суму</td></tr>
+<tr><td>Унікальність</td><td><code>id</code> має бути унікальним</td><td>Залишити перший запис, повторний відхилити</td></tr>
+<tr><td>Дата</td><td><code>created_at</code> має відповідати формату <code>YYYY-MM-DD HH:MM:SS</code></td><td>Відхилити некоректну дату</td></tr>
+</tbody></table>
+<p>Збережи <code>data/processed/clean_orders.csv</code>, <code>data/processed/rejected_orders.csv</code> із колонкою <code>rejection_reason</code> та <code>data/processed/summary.json</code>.</p>
+<p><strong>Контрольний результат:</strong> 14 вхідних рядків, 10 валідних, 4 відхилені; сума валідних замовлень — <code>16270.00</code>.</p>
+</section>
+<section class="section"><h2>Етап 4. PostgreSQL та SQL — модуль 4</h2>
+<ol class="steps">
+<li>У своїй навчальній БД створи схему <code>capstone</code> і таблицю <code>capstone.orders_stage</code>. Вона має містити <code>id</code> (PRIMARY KEY), <code>customer_id</code>, <code>employee_id</code>, <code>amount</code> та <code>created_at</code>. Для customer_id та employee_id створи зовнішні ключі на відповідні таблиці схеми <code>company</code>.</li>
+<li>Через DBeaver імпортуй <code>clean_orders.csv</code> у <code>capstone.orders_stage</code>. Не імпортуй rejected-файл.</li>
+<li>Перевір кількість рядків, унікальність ID та суму. Очікується 10 рядків і <code>16270.00</code>.</li>
+<li>Побудуй звіт продажів за працівниками з назвою підрозділу, кількістю замовлень, сумою та середнім чеком.</li>
+<li>Побудуй звіт за клієнтами та загальними витратами.</li>
+<li>Використай <code>DENSE_RANK()</code>, щоб ранжувати працівників за сумою продажів усередині кожного підрозділу.</li>
+</ol>
+</section>
+<section class="section"><h2>Що потрібно здати</h2>
+<ul>
+<li>Посилання на GitHub-репозиторій із кодом, документацією та SQL.</li>
+<li><code>architecture.md</code> зі схемою Pipeline та поясненням Batch-процесу.</li>
+<li><code>src/main.py</code>, який створює clean, rejected і summary файли.</li>
+<li>Три файли результатів у <code>data/processed/</code>.</li>
+<li><code>sql/orders_pipeline.sql</code> із DDL та аналітичними запитами.</li>
+<li>Скріншот або текстовий вивід контрольних результатів Python і SQL.</li>
+</ul>
+</section>
+<section class="section"><h2>Критерії оцінювання</h2>
+<table class="table"><thead><tr><th>Критерій</th><th>Бали</th></tr></thead><tbody>
+<tr><td>Архітектура та пояснення Pipeline</td><td>15</td></tr>
+<tr><td>Git-репозиторій і документація</td><td>15</td></tr>
+<tr><td>Python: валідація та перетворення</td><td>30</td></tr>
+<tr><td>Clean/rejected/summary результати</td><td>10</td></tr>
+<tr><td>PostgreSQL staging та обмеження</td><td>10</td></tr>
+<tr><td>SQL-звіти, JOIN та віконна функція</td><td>20</td></tr>
+<tr><th>Разом</th><th>100</th></tr>
+</tbody></table>
+</section>
+<div class="foot">Data Engineering Mentor · Наскрізний фінальний проєкт модулів 1–4</div>
+</main></body></html>
