@@ -31,15 +31,15 @@ def test_6_1_schema_inventory_exports():
     types = {r.get("constraint_type", "").upper() for r in crows}
     assert {"PRIMARY KEY", "FOREIGN KEY"} <= types
     answer = read_text(folder, "answer.md").lower()
-    for term in ("numeric", "timestamp", "primary key", "foreign key", "check"):
-        assert term in answer, f"У answer.md поясни {term}"
+    for variants in (("numeric", "грош"), ("timestamp", "час"), ("primary key", "первинний ключ"), ("foreign key", "зовнішній ключ"), ("check", "перевір")):
+        assert any(term in answer for term in variants), f"У answer.md поясни {variants[0]}"
 
 def test_6_2_er_model_covers_entities_keys_and_relationships():
     text = read_text("lesson_6_2", "er_model.md").lower()
     for entity in ("departments", "employees", "customers", "orders", "logins"):
         assert entity in text, f"ER-опис не містить {entity}"
-    for term in ("primary key", "foreign key", "1:n", "restrict", "cascade", "set null"):
-        assert term in text, f"ER-опис має пояснювати {term}"
+    for variants in (("primary key", "первинний ключ"), ("foreign key", "зовнішній ключ"), ("1:n", "1 до багатьох"), ("restrict", "обмеж"), ("cascade", "каскад"), ("set null", "set null")):
+        assert any(term in text for term in variants), f"ER-опис має пояснювати {variants[0]}"
     assert "manager_id" in text, "Додай рекурсивний зв'язок employees.manager_id"
 
 def test_6_3_normalized_schema_has_four_related_tables():
