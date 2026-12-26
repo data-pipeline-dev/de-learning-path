@@ -23,7 +23,30 @@ pre code{font:inherit}.foot{font-size:13px;color:var(--muted);border-top:1px sol
 <header class="hero"><div class="eyebrow">Data Engineering Mentor · Модуль 4</div><h1>Практика 4. Основи вибірки даних II</h1><p class="muted">Розбір із наявного SQL-файлу GitHub. Код подано без додавання нових завдань.</p></header>
 <section class="panel"><h2>Рішення</h2><p class="muted">Переглядай розбір після самостійного виконання завдання. За потреби скопіюй запити в DBeaver.</p>
 <div class="toolbar"><button class="btn" type="button" onclick="copySql()">Копіювати SQL-код</button><a href="04_selection_2_task.html">До завдання</a><a href="index.html">До модуля SQL</a></div>
-<pre><code id="sql-source">-- CASE 2. FAMILY MEMBERS' PAYMENT ANALYSIS
+<pre><code id="sql-source">-- CASE 1. PASSENGER TRAVEL ACTIVITY
+-- Schema: flights
+-- Topics: LEFT JOIN, aggregation, COUNT, COALESCE
+-- ============================================================
+
+SELECT
+    p.id AS passenger_id,
+    p.name AS passenger_name,
+    COUNT(pit.trip) AS trip_count
+FROM flights.passenger AS p
+LEFT JOIN flights.pass_in_trip AS pit
+    ON pit.passenger = p.id
+LEFT JOIN flights.trip AS t
+    ON t.id = pit.trip
+GROUP BY
+    p.id,
+    p.name
+ORDER BY
+    trip_count DESC,
+    passenger_name;
+
+
+-- ============================================================
+-- CASE 2. FAMILY MEMBERS' PAYMENT ANALYSIS
 -- Schema: family
 -- Topics: JOIN, CTE, GROUP BY, CASE
 -- ============================================================
