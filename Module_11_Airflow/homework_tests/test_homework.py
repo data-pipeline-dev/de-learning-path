@@ -30,7 +30,7 @@ def test_11_3_basic_dag_has_three_ordered_tasks():
 
 def test_11_4_schedule_and_data_interval_documented():
  s=read("lesson_11_4","schedule.md").lower()
- for t in ("timezone","catchup=false","05:00","data interval","@daily"):
+ for t in ("timezone","catchup=false","05:00","data interval","0 5 * * *"):
   assert t in s
 
 def test_11_5_features_dag_uses_sensor_xcom_variable_connection():
