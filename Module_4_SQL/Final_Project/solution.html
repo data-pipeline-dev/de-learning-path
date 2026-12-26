@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Розбір — Company Sales Data Pipeline</title>
+<style>
+:root{--bg:#f1f4f2;--paper:#fff;--ink:#202a26;--muted:#68766f;--line:#dbe4de;--green:#315b45;--dark:#202a26}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,Segoe UI,Arial,sans-serif}.wrap{max-width:1000px;margin:32px auto;padding:0 20px}.hero{background:var(--dark);color:#fff;border-bottom:5px solid #789681;border-radius:16px;padding:28px;margin-bottom:18px}.hero p{color:#d8e2dc}.card{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:20px;margin:14px 0}h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:8px 0}h2{font-size:21px;margin:0 0 10px}h3{font-size:16px;margin:18px 0 6px}pre{background:#202a26;color:#e3eee7;padding:16px;border-radius:10px;overflow:auto;font:13px/1.6 Consolas,monospace}code{font-family:Consolas,monospace}.muted{color:var(--muted)}.callout{background:#edf3ee;border-left:4px solid #789681;padding:14px;border-radius:8px}.foot{text-align:center;color:var(--muted);font-size:13px;margin:28px}
+</style>
+<script src="../../course-navigation.js" data-root="../../" data-page="m4-capstone-solution" defer></script>
+</head>
+<body><main class="wrap">
+<header class="hero"><div>Data Engineering Mentor · Модулі 1–4</div><h1>Розбір фінального проєкту</h1><p>Company Sales Data Pipeline — один із можливих варіантів реалізації. Спочатку виконай завдання самостійно.</p></header>
+<section class="card"><h2>1. Python ETL — src/main.py</h2>
+<p>Приклад використовує Pandas, перевіряє обов'язкові поля, числові типи, дату, невід'ємну суму та повторні ID. Перший коректний запис з однаковим ID зберігається, наступний відхиляється.</p>
+<pre><code>from pathlib import Path
+import json
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+INPUT_FILE = ROOT / "data" / "raw" / "orders_export.csv"
+OUTPUT_DIR = ROOT / "data" / "processed"
+
+REQUIRED = ["id", "customer_id", "employee_id", "amount", "created_at"]
+
+
+def main():
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    raw = pd.read_csv(INPUT_FILE, dtype="string")
+
+    missing_columns = [column for column in REQUIRED if column not in raw.columns]
+    if missing_columns:
+        raise ValueError(f"Missing columns: {missing_columns}")
+
+    ids = pd.to_numeric(raw["id"], errors="coerce")
+    customer_ids = pd.to_numeric(raw["customer_id"], errors="coerce")
+    employee_ids = pd.to_numeric(raw["employee_id"], errors="coerce")
+    amounts = pd.to_numeric(raw["amount"], errors="coerce")
+    dates = pd.to_datetime(
+        raw["created_at"],
+        format="%Y-%m-%d %H:%M:%S",
+        errors="coerce",
+    )
+
+    reasons = [[] for _ in range(len(raw))]
+
+    def add_reason(mask, message):
+        for position, invalid in enumerate(mask.fillna(False).tolist()):
+            if invalid:
+                reasons[position].append(message)
+
+    for column, values in [
+        ("id", ids),
+        ("customer_id", customer_ids),
+        ("employee_id", employee_ids),
+    ]:
+        add_reason(values.isna(), f"{column}: missing or not numeric")
+        add_reason(values.notna() & (values % 1 != 0), f"{column}: must be an integer")
+
+    add_reason(amounts.isna(), "amount: missing or not numeric")
+    add_reason(amounts.notna() & (amounts < 0), "amount: must be >= 0")
+    add_reason(dates.isna(), "created_at: invalid timestamp")
+
+    duplicate_ids = ids.notna() & ids.duplicated(keep="first")
+    add_reason(duplicate_ids, "id: duplicate")
+
+    valid_mask = pd.Series(
+        [len(row_reasons) == 0 for row_reasons in reasons],
+        index=raw.index,
+    )
+
+    clean = raw.loc[valid_mask, REQUIRED].copy()
+    clean["id"] = ids.loc[valid_mask].astype("int64")
+    clean["customer_id"] = customer_ids.loc[valid_mask].astype("int64")
+    clean["employee_id"] = employee_ids.loc[valid_mask].astype("int64")
+    clean["amount"] = amounts.loc[valid_mask].round(2)
+    clean["created_at"] = dates.loc[valid_mask].dt.strftime("%Y-%m-%d %H:%M:%S")
+
+    rejected = raw.loc[~valid_mask].copy()
+    rejected["rejection_reason"] = [
+        "; ".join(reasons[position])
+        for position, is_valid in enumerate(valid_mask.tolist())
+        if not is_valid
+    ]
+
+    clean.to_csv(OUTPUT_DIR / "clean_orders.csv", index=False)
+    rejected.to_csv(OUTPUT_DIR / "rejected_orders.csv", index=False)
+
+    summary = {
+        "input_rows": int(len(raw)),
+        "valid_rows": int(len(clean)),
+        "rejected_rows": int(len(rejected)),
+        "total_amount": round(float(clean["amount"].sum()), 2),
+    }
+    with (OUTPUT_DIR / "summary.json").open("w", encoding="utf-8") as file:
+        json.dump(summary, file, ensure_ascii=False, indent=2)
+
+    print(summary)
+
+
+if __name__ == "__main__":
+    main()</code></pre>
+<div class="callout"><strong>Очікуваний результат:</strong> <code>input_rows = 14</code>, <code>valid_rows = 10</code>, <code>rejected_rows = 4</code>, <code>total_amount = 16270.0</code>.</div>
+</section>
+<section class="card"><h2>2. SQL — створення staging-таблиці та звітів</h2>
+<p>Повний скрипт також доступний окремим файлом: <a href="solution.sql">solution.sql</a>. Він створює лише схему <code>capstone</code> та таблицю <code>capstone.orders_stage</code>, не змінюючи оригінальні таблиці <code>company</code>.</p>
+<pre><code>CREATE SCHEMA IF NOT EXISTS capstone;
+
+DROP TABLE IF EXISTS capstone.orders_stage;
+
+CREATE TABLE capstone.orders_stage (
+    id INTEGER PRIMARY KEY,
+    customer_id INTEGER NOT NULL REFERENCES company.customers(id),
+    employee_id INTEGER NOT NULL REFERENCES company.employees(id),
+    amount NUMERIC(12, 2) NOT NULL CHECK (amount >= 0),
+    created_at TIMESTAMP NOT NULL
+);</code></pre>
+<p>Після створення таблиці імпортуй <code>clean_orders.csv</code> через DBeaver. Не імпортуй файл відхилених записів.</p>
+<h3>Контроль завантаження</h3>
+<pre><code>SELECT COUNT(*) AS row_count,
+       COUNT(DISTINCT id) AS unique_orders,
+       SUM(amount) AS total_amount
+FROM capstone.orders_stage;</code></pre>
+<p>Результат: 10 рядків, 10 унікальних ID, сума 16270.00.</p>
+<h3>Продажі за підрозділами</h3>
+<pre><code>SELECT d.name AS department_name,
+       COUNT(o.id) AS order_count,
+       SUM(o.amount) AS total_sales
+FROM capstone.orders_stage o
+JOIN company.employees e ON e.id = o.employee_id
+JOIN company.departments d ON d.id = e.department_id
+GROUP BY d.id, d.name
+ORDER BY total_sales DESC;</code></pre>
+<table><thead><tr><th>Підрозділ</th><th>Замовлень</th><th>Продажі</th></tr></thead><tbody>
+<tr><td>Product</td><td>2</td><td>5700.00</td></tr>
+<tr><td>Legal</td><td>3</td><td>4540.00</td></tr>
+<tr><td>Analytics</td><td>2</td><td>2870.00</td></tr>
+<tr><td>Operations</td><td>2</td><td>1960.00</td></tr>
+<tr><td>Sales</td><td>1</td><td>1200.00</td></tr>
+</tbody></table>
+<h3>Продажі за клієнтами</h3>
+<pre><code>SELECT c.name AS customer_name,
+       COUNT(o.id) AS order_count,
+       SUM(o.amount) AS total_spending
+FROM capstone.orders_stage o
+JOIN company.customers c ON c.id = o.customer_id
+GROUP BY c.id, c.name
+ORDER BY total_spending DESC, c.name;</code></pre>
+<p>Контрольні суми: Oscorp — 3550.00; Tyrell — 3370.00; Bluth — 3100.00; Sterling Cooper — 2450.00; Globex — 1200.00; Dunder Mifflin — 1180.00; Nakatomi — 780.00; Gringotts — 640.00.</p>
+<h3>Рейтинг працівників у межах підрозділу</h3>
+<pre><code>WITH employee_sales AS (
+    SELECT e.id, e.name, e.department_id, d.name AS department_name,
+           SUM(o.amount) AS total_sales
+    FROM capstone.orders_stage o
+    JOIN company.employees e ON e.id = o.employee_id
+    JOIN company.departments d ON d.id = e.department_id
+    GROUP BY e.id, e.name, e.department_id, d.name
+)
+SELECT department_name, name, total_sales,
+       DENSE_RANK() OVER (
+           PARTITION BY department_id
+           ORDER BY total_sales DESC
+       ) AS department_sales_rank
+FROM employee_sales
+ORDER BY department_name, department_sales_rank, name;</code></pre>
+</section>
+<section class="card"><h2>3. Git-структура</h2>
+<pre><code>company-sales-pipeline/
+├── README.md
+├── .gitignore
+├── requirements.txt
+├── data/
+│   ├── raw/orders_export.csv
+│   └── processed/
+│       ├── clean_orders.csv
+│       ├── rejected_orders.csv
+│       └── summary.json
+├── docs/
+│   └── architecture.md
+├── src/
+│   └── main.py
+└── sql/
+    └── orders_pipeline.sql</code></pre>
+<p>У <code>requirements.txt</code> зафіксуй використану версію Pandas. До Git додавай код, документацію та стартовий CSV; не додавай <code>.venv/</code> і тимчасові файли.</p>
+</section>
+<div class="foot">Розбір Company Sales Data Pipeline · Data Engineering Mentor</div>
+</main></body></html>
