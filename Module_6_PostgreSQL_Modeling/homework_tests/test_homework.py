@@ -45,7 +45,7 @@ def test_6_2_er_model_covers_entities_keys_and_relationships():
 def test_6_3_normalized_schema_has_four_related_tables():
     sql = read_text("lesson_6_3", "normalized_schema.sql").lower()
     for table in ("customers_norm", "products_norm", "orders_norm", "order_items_norm"):
-        assert re.search(r"create\\s+table\\s+(?:if\\s+not\\s+exists\\s+)?"+table+r"\\b", sql), f"Не створено {table}"
+        assert re.search(r"create\s+table\s+(?:if\s+not\s+exists\s+)?"+table+r"\b", sql), f"Не створено {table}"
     assert sql.count("primary key") >= 4
     assert sql.count("references") >= 3
     assert "check" in sql and "quantity" in sql and "unit_price" in sql
