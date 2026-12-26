@@ -18,15 +18,25 @@ pre code{background:transparent;padding:0;color:inherit}.nav{display:flex;gap:10
 a{color:var(--blue)}
 @media(max-width:600px){.wrap{margin:14px auto;padding:0 12px}.hero,.card{padding:19px}pre{font-size:12px}}
 </style><script src="../course-navigation.js" data-root="../" data-page="m3-02-hw" defer></script></head><body><main class="wrap">
-<header class="hero"><div class="kicker">Data Engineering · Модуль 2 · Урок 2</div>
+<header class="hero"><div class="kicker">Data Engineering · Модуль 3 · Урок 2</div>
 <h1>Домашнє завдання — Урок 2. Змінні та типи даних</h1><p class="muted">Описати одне замовлення та підготувати значення до обчислення.</p>
 <div class="pill">Домашнє завдання</div><div class="pill">Python</div><div class="pill">Практика</div>
 <div class="nav"><a href="02_variables_types_homework.html">Домашнє завдання</a><a href="02_variables_types_solution.html">Розбір завдання</a><a href="../index.html">До переліку уроків</a></div>
 </header>
 <section class="card"><h2>Мета практики</h2><p>Змінні, int, float, str, bool, None, type(), input(), перетворення типів.</p><div class="callout"><strong>Сценарій:</strong> Описати одне замовлення та підготувати значення до обчислення.</div></section>
-<section class="card"><h2>Завдання</h2><ol><li><strong>Модель замовлення</strong><br>Створи змінні <code>order_id</code>, <code>customer_name</code>, <code>quantity</code>, <code>unit_price</code>, <code>is_paid</code>, <code>delivery_date</code>. Використай відповідні типи.</li><li><strong>Перевірка типів</strong><br>Виведи назву кожної змінної та результат <code>type()</code>.</li><li><strong>Обчислення</strong><br>Розрахуй суму замовлення як кількість × ціна. Виведи коротку картку замовлення через f-string.</li><li><strong>Відсутня дата</strong><br>Якщо <code>delivery_date</code> дорівнює <code>None</code>, виведи повідомлення, що дата ще не визначена.</li><li><strong>Ввід користувача</strong><br>Запитай кількість через <code>input()</code>, перетвори її на int і розрахуй суму для цієї кількості.</li></ol></section>
-<section class="card"><h2>Додаткове завдання</h2><p>Створи рядок <code>quantity_text = "4"</code> і поясни, чому перед множенням його потрібно перетворити на число.</p></section>
-<section class="card"><h2>Що потрібно здати</h2><ul><li>Python-файл або проєкт із виконаним рішенням.</li><li>Короткий опис логіки: які кроки виконує програма.</li><li>Приклади запуску та отриманого результату.</li><li>Перевірку щонайменше на кількох різних вхідних випадках.</li></ul></section>
+<section class="card"><h2>Завдання</h2><ol>
+<li><strong>Початкові дані</strong><br>Використай готові значення:<pre><code>order_id = 1001
+customer_name = "Olena"
+quantity = 2
+unit_price = 150.00
+is_paid = True
+delivery_date = None</code></pre></li>
+<li><strong>Перевірка типів</strong><br>Виведи назву, значення та type() кожної змінної.</li>
+<li><strong>Обчислення</strong><br>Розрахуй total = quantity * unit_price та виведи картку замовлення через f-string.</li>
+<li><strong>Відсутня дата</strong><br>Якщо delivery_date дорівнює None, виведи Delivery date is not set.</li>
+<li><strong>Введення</strong><br>Отримай кількість через input(). Для перевірки введи 3, перетвори значення на int і розрахуй нову суму.</li>
+</ol><div class="check"><strong>Контрольний результат</strong><p>Початкова сума — 300.00; після введення кількості 3 — 450.00.</p></div></section>
+<section class="card"><h2>Що потрібно здати</h2><ul><li>Файл main.py.</li><li>Скріншот або текст результату запуску.</li><li>Коротке пояснення, які типи використані.</li></ul></section><section class="card"><h2>Що потрібно здати</h2><ul><li>Python-файл або проєкт із виконаним рішенням.</li><li>Короткий опис логіки: які кроки виконує програма.</li><li>Приклади запуску та отриманого результату.</li><li>Перевірку щонайменше на кількох різних вхідних випадках.</li></ul></section>
 <section class="check"><strong>Критерії приймання</strong><p>Застосовані всі п'ять базових типів; типи виведені явно; введена кількість використовується як число; None перевіряється через is None.</p></section>
 <section class="warning"><strong>Порада</strong><p>Спочатку розв'яжи основну частину без підглядання в розбір. Якщо результат відрізняється, перевір вхідні дані, типи значень і послідовність кроків.</p></section>
 
