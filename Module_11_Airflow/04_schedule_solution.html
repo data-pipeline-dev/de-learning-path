@@ -1,0 +1,23 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Розбір — Налаштування виконання процесів</title><style>body{margin:0;background:#f2f5f3;color:#202a26;font:16px/1.65 Inter,Segoe UI,Arial,sans-serif}.wrap{max-width:920px;margin:28px auto;padding:0 18px}.hero{background:#202a26;color:#fff;border-bottom:5px solid #789681;border-radius:16px;padding:25px}.hero p{color:#d8e2dc}.card{background:white;border:1px solid #dbe4de;border-radius:13px;padding:18px;margin:13px 0}h1{font-size:clamp(26px,4vw,38px);line-height:1.15}a{color:#315b45;font-weight:700;text-decoration:none}.nav{display:flex;gap:14px;flex-wrap:wrap;margin-top:15px}.pill{display:inline-block;background:#eaf1ec;color:#315b45;padding:4px 10px;border-radius:99px;margin:4px;font-size:12px;font-weight:800}pre{background:#17221d;color:#e6eee8;padding:15px;border-radius:9px;overflow:auto;font-size:13px}.callout{background:#eef5ef;border-left:4px solid #789681;padding:14px;border-radius:9px}</style><script src="../course-navigation.js" data-root="../" defer></script></head><body><main class="wrap"><header class="hero"><div>DATA ENGINEERING MENTOR · МОДУЛЬ 11 · 04 schedule</div><h1>Розбір — Налаштування виконання процесів</h1><p>Розбір schedule, timezone та data interval.</p><span class="pill">Розбір</span><div class="nav"><a href="04_schedule_homework.html">Домашнє завдання</a><a href="04_schedule_solution.html">Розбір</a><a href="index.html">До модуля</a><a href="../index.html">Головна курсу</a></div></header>
+<section class="card"><h2>Рішення</h2><p>Для запуску щодня о 05:00 у часовому поясі Києва можна задати cron-розклад. У Airflow 2.10.x:</p><pre><code>from datetime import datetime
+import pendulum
+from airflow.decorators import dag, task
+
+local_tz = pendulum.timezone("Europe/Kyiv")
+
+@dag(
+    dag_id="daily_orders_report",
+    start_date=datetime(2026, 1, 1, tzinfo=local_tz),
+    schedule="0 5 * * *",
+    catchup=False,
+)
+def daily_orders_report():
+    @task
+    def show_interval(**context):
+        start = context["data_interval_start"]
+        end = context["data_interval_end"]
+        print("Interval:", start, "—", end)
+
+    show_interval()
+
+daily_orders_report()</code></pre><div class="callout"><b>Контроль:</b> cron запускає DAG щодня о 05:00 за Europe/Kyiv. Для такого cron data interval — попередній інтервал від 05:00 до 05:00, а не календарна доба 00:00–00:00. Якщо бізнес-звіт має охоплювати календарний день, межі звіту потрібно визначити окремо й явно.</div></section><section class="card"><h2>Що важливо</h2><ul><li><code>start_date</code> задає початок планування.</li><li><code>catchup=False</code> не створює автоматично всі пропущені історичні запуски.</li><li>Timezone визначає локальний час cron; не додавай UTC offset вручну.</li><li>Фактичний час завершення залежить від тривалості задач. Запуск о 05:00 сам по собі не гарантує готовність до 06:00.</li></ul></section></main></body></html>
