@@ -18,3 +18,15 @@ python -m pytest homework_tests -v
 ```
 
 Це acceptance checks артефактів і контрольних результатів. Повний запуск потребує локальних Python, PostgreSQL, Java/Spark, Airflow та Docker. Тести не підміняють інтеграційний запуск усієї системи.
+
+## Контракт звітів
+
+12.2 `extract_report.json` містить run_id та вкладені об'єкти orders і customers; кожен має source_file, row_count, checksum. Raw-копії розміщуй у `data/raw/<run_id>/`.
+
+12.3 `transform_report.json`: received, accepted, rejected, accepted_amount. Accepted CSV — `data/processed/accepted.csv`; rejected CSV — `data/rejected/rejected.csv`.
+
+12.4 `quality_report.json`: passed, publish_allowed, critical_contract_failure_blocks_load.
+
+12.5 `airflow_run.json`: successful_tasks, accepted, rejected, accepted_amount.
+
+Для 12.6 використовуй два окремі PostgreSQL-сервіси та named volumes; імена сервісів airflow-db і business-db мають збігатися з тестовою конфігурацією.
