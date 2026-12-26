@@ -17,7 +17,7 @@ main{max-width:980px;margin:26px auto;padding:0 22px 60px}.section{background:#f
 label{display:block;font-weight:650;margin:14px 0 6px}textarea,input{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:12px 13px;font:inherit;color:var(--ink);background:#fff}textarea{min-height:115px;resize:vertical}textarea:focus,input:focus{outline:3px solid #dbeafe;border-color:var(--blue)}
 .hint{font-size:13px;color:var(--muted);margin-top:5px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:20px 0}.btn{border:0;border-radius:9px;padding:11px 16px;font-weight:700;font-size:14px;cursor:pointer}.primary{background:var(--blue);color:white}.secondary{background:#e8edf3;color:var(--ink)}.status{color:var(--green);font-size:13px}
-footer{color:var(--muted);font-size:13px;text-align:center;padding:20px}
+footer{color:var(--muted);font-size:13px;text-align:center;padding:20px}table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}th,td{border:1px solid var(--line);padding:8px;text-align:left}th{background:#eef3f8}ul{padding-left:22px}li{margin:5px 0}
 @media(max-width:680px){.grid{grid-template-columns:1fr}.wrap{padding:24px 18px}main{padding:0 14px 40px}.section{padding:17px}}
 </style>
 <script src="../course-navigation.js" data-root="../" data-page="m1-task" defer></script></head>
@@ -30,9 +30,39 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:20px}
 </div></header>
 <main>
 <div class="section">
-<h2>Вихідні умови</h2>
-<p>Магазин має базу даних із замовленнями, платіжний сервіс із API та сервіс доставки, який повертає JSON. Спільне поле для зв'язку записів — <code>order_id</code>.</p>
-<p>Потрібно врахувати, що платіж може бути відхилений, одна подія може надійти двічі, статус доставки може оновитися наступного дня, а API іноді тимчасово недоступний.</p>
+<h2>Вихідні умови та готові вхідні дані</h2>
+<p>Не створюй власні записи й не змінюй наведені значення. Усі три джерела вже мають визначені поля та приклади.</p>
+<h3>1. База даних магазину — таблиця orders</h3>
+<table><thead><tr><th>order_id</th><th>customer_id</th><th>created_at</th><th>total_amount</th></tr></thead><tbody>
+<tr><td>1042</td><td>87</td><td>2026-12-05 10:15</td><td>2400.00</td></tr>
+<tr><td>1043</td><td>91</td><td>2026-12-05 10:22</td><td>850.00</td></tr>
+<tr><td>1044</td><td>87</td><td>2026-12-05 10:40</td><td>1200.00</td></tr>
+</tbody></table>
+<h3>2. Платіжний сервіс — API, JSON</h3>
+<table><thead><tr><th>payment_id</th><th>order_id</th><th>status</th><th>amount</th><th>paid_at</th></tr></thead><tbody>
+<tr><td>p-7781</td><td>1042</td><td>succeeded</td><td>2400.00</td><td>2026-12-05 10:17</td></tr>
+<tr><td>p-7782</td><td>1043</td><td>failed</td><td>850.00</td><td>2026-12-05 10:30</td></tr>
+<tr><td>p-7781</td><td>1042</td><td>succeeded</td><td>2400.00</td><td>2026-12-05 10:17</td></tr>
+<tr><td>p-7784</td><td>1044</td><td>succeeded</td><td>1200.00</td><td>2026-12-05 10:45</td></tr>
+</tbody></table>
+<p>Зверни увагу: запис <code>p-7781</code> надійшов двічі. Це одна й та сама подія, а не дві оплати.</p>
+<h3>3. Сервіс доставки — JSON</h3>
+<table><thead><tr><th>tracking_number</th><th>order_id</th><th>delivery_status</th><th>updated_at</th></tr></thead><tbody>
+<tr><td>UA5500912</td><td>1042</td><td>delivered</td><td>2026-12-07 13:05</td></tr>
+<tr><td>UA5500913</td><td>1043</td><td>not_shipped</td><td>2026-12-05 10:22</td></tr>
+<tr><td>UA5500914</td><td>1044</td><td>in_transit</td><td>2026-12-06 09:10</td></tr>
+</tbody></table>
+<div class="hint">Для зв'язку джерел використовуй <code>order_id</code>. Для усунення дублювання платежів — <code>payment_id</code>.</div>
+<h3>Очікувані правила обробки</h3>
+<ul>
+<li>У фінальному звіті має бути рівно один рядок на кожне замовлення.</li>
+<li>Однаковий <code>payment_id</code> враховуй лише один раз.</li>
+<li>До суми успішних оплат включай лише платежі зі статусом <code>succeeded</code>; <code>failed</code> не додавай до доходу.</li>
+<li>Статус доставки бери з найновішого запису за <code>updated_at</code>. Якщо новий статус ще не надійшов, зберігай останній відомий.</li>
+<li>Якщо API тимчасово недоступний, зафіксуй помилку, повтори запит пізніше й познач звіт як неповний, а не вигадуй відсутні значення.</li>
+</ul>
+<h3>Якою має бути фінальна таблиця orders_report</h3>
+<p>Створи опис таблиці з такими колонками: <code>order_id</code>, <code>customer_id</code>, <code>created_at</code>, <code>order_amount</code>, <code>successful_paid_amount</code>, <code>payment_status</code>, <code>delivery_status</code>, <code>last_updated_at</code>. Один рядок — одне замовлення.</p>
 </div>
 <form id="answerForm">
 <div class="section">
@@ -40,30 +70,30 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:20px}
 <label for="student_name">Ім'я та прізвище</label><input id="student_name" name="student_name" type="text" autocomplete="name" required placeholder="Наприклад: Іван Петренко">
 </div>
 <div class="section">
-<div class="section-head"><span class="num">1</span><div><h2>Звідки надходять дані?</h2><div class="muted">Назви три джерела та які дані беремо з кожного.</div></div></div>
-<label for="sources">Джерела даних</label><textarea id="sources" placeholder="Наприклад: база магазину — ...; платіжний API — ...; сервіс доставки — ..."></textarea>
+<div class="section-head"><span class="num">1</span><div><h2>Звідки надходять дані?</h2><div class="muted">Перепиши назви трьох джерел і переліч їхні точні поля з таблиць вище.</div></div></div>
+<label for="sources">Джерела даних</label><textarea id="sources" placeholder="orders: order_id, customer_id, created_at, total_amount; payments: payment_id, order_id, status, amount, paid_at; deliveries: tracking_number, order_id, delivery_status, updated_at."></textarea>
 </div>
 <div class="section">
-<div class="section-head"><span class="num">2</span><div><h2>Як проходитимуть дані?</h2><div class="muted">Опиши послідовність етапів Pipeline від отримання до звіту.</div></div></div>
-<label for="flow">Схема та послідовність</label><textarea id="flow" style="min-height:155px" placeholder="Джерела → ... → ... → фінальна таблиця → звіт"></textarea>
+<div class="section-head"><span class="num">2</span><div><h2>Як проходитимуть дані?</h2><div class="muted">Розташуй етапи в правильному порядку: отримання трьох джерел → raw-зберігання → перевірка → дедуплікація платежів → об'єднання за order_id → orders_report → ранковий звіт.</div></div></div>
+<label for="flow">Схема та послідовність</label><textarea id="flow" style="min-height:155px" placeholder="Extract → raw storage → validation/deduplication → transform/join by order_id → Data Warehouse (orders_report) → report."></textarea>
 <div class="hint">Можеш написати схему стрілками або описати її словами.</div>
 <div class="grid">
-<div><label for="storage">Де зберігатимуться дані?</label><textarea id="storage" placeholder="Початкові дані та підготовлені дані..."></textarea></div>
-<div><label for="table">Якою буде фінальна таблиця?</label><textarea id="table" placeholder="Які поля вона містить? Що означає один рядок?"></textarea></div>
+<div><label for="storage">Де зберігатимуться початкові та підготовлені дані?</label><textarea id="storage" placeholder="Raw: початкові записи трьох джерел у Data Lake/raw. Prepared: узгоджена orders_report у Data Warehouse."></textarea></div>
+<div><label for="table">Які колонки матиме orders_report?</label><textarea id="table" placeholder="order_id, customer_id, created_at, order_amount, successful_paid_amount, payment_status, delivery_status, last_updated_at. Один рядок — одне замовлення."></textarea></div>
 </div>
 </div>
 <div class="section">
-<div class="section-head"><span class="num">3</span><div><h2>Які перевірки та правила потрібні?</h2><div class="muted">Поясни, як уникнути неправильних сум і втрати даних.</div></div></div>
-<label for="checks">Перевірки якості та обробка ризиків</label><textarea id="checks" style="min-height:180px" placeholder="Що робити з failed-платежем? Як не врахувати платіж двічі? Як обробити пізній статус доставки? Що робити, якщо API недоступний?"></textarea>
+<div class="section-head"><span class="num">3</span><div><h2>Які перевірки та правила потрібні?</h2><div class="muted">Дай рішення для кожної з 4 ситуацій: дубль p-7781; failed-платіж p-7782; запізнілий статус доставки; недоступність API.</div></div></div>
+<label for="checks">Перевірки якості та обробка ризиків</label><textarea id="checks" style="min-height:180px" placeholder="p-7781: ...; p-7782: ...; пізній статус доставки: ...; API недоступний: ... . Для кожної ситуації вкажи конкретне правило."></textarea>
 </div>
 <div class="section">
-<div class="section-head"><span class="num">4</span><div><h2>Як часто запускати обробку?</h2><div class="muted">Порівняй ранковий звіт і миттєве оновлення статусу оплати.</div></div></div>
-<label for="batch">Чому для ранкового звіту підходить Batch Processing?</label><textarea id="batch" placeholder="Поясни, коли запускається процес і чому не потрібно обробляти кожну подію миттєво..."></textarea>
-<label for="stream">Коли потрібен Streaming Processing?</label><textarea id="stream" placeholder="Поясни, чому статус оплати після успішної оплати може потребувати майже миттєвого оновлення..."></textarea>
+<div class="section-head"><span class="num">4</span><div><h2>Як часто запускати обробку?</h2><div class="muted">Умова: звіт за попередній день потрібен щодня о 06:00; після успішної оплати клієнт має побачити новий статус майже одразу.</div></div></div>
+<label for="batch">Чому для ранкового звіту підходить Batch Processing?</label><textarea id="batch" placeholder="Вкажи час запуску (06:00), період звіту (попередній день) і чому достатньо одного пакетного запуску."></textarea>
+<label for="stream">Коли потрібен Streaming Processing?</label><textarea id="stream" placeholder="Опиши подію: платіж отримав статус succeeded. Поясни, чому цю подію потрібно обробити відразу, не чекаючи 06:00."></textarea>
 </div>
 <div class="section">
-<div class="section-head"><span class="num">5</span><div><h2>Хто використовуватиме результат?</h2><div class="muted">Вкажи, кому потрібна фінальна таблиця та для чого.</div></div></div>
-<label for="users">Користувачі та результат</label><textarea id="users" placeholder="Хто переглядає звіт? Як аналітик може використати підготовлені дані?"></textarea>
+<div class="section-head"><span class="num">5</span><div><h2>Хто використовуватиме результат?</h2><div class="muted">Вкажи двох заданих користувачів: керівник магазину та Data Analyst. Для кожного назви, які саме поля/показники orders_report він використовує.</div></div></div>
+<label for="users">Користувачі та результат</label><textarea id="users" placeholder="Керівник: кількість замовлень, суми успішних оплат, статуси доставок. Data Analyst: аналіз продажів, клієнтів і затримок доставки."></textarea>
 </div>
 <div class="actions">
 <button class="btn primary" type="submit" id="submit">Надіслати рішення ментору</button>
