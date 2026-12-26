@@ -21,8 +21,22 @@ with open("contact_validation.csv", newline="", encoding="utf-8") as file:
             "reject_reason": reason
         })
 
+valid_rows = [row for row in results if row["is_valid"]]
+rejected_rows = [row for row in results if not row["is_valid"]]
+fieldnames = ["value_type", "value", "is_valid", "reject_reason"]
+
+for filename, rows in (
+    ("valid_values.csv", valid_rows),
+    ("rejected_values.csv", rejected_rows),
+):
+    with open(filename, "w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(rows)
+
 valid_codes = sum(x["value_type"] == "order_code" and x["is_valid"] for x in results)
 valid_emails = sum(x["value_type"] == "email" and x["is_valid"] for x in results)
 print("Valid order codes:", valid_codes)
-print("Valid emails:", valid_emails)</code></pre></section><section class="callout"><b>Контрольний результат</b><pre><code>Valid order codes: 8
+print("Valid emails:", valid_emails)
+print("Rejected values:", len(rejected_rows))</code></pre></section><section class="callout"><b>Контрольний результат</b><pre><code>Valid order codes: 8
 Valid emails: 7</code></pre></section><section class="card"><h2>Чому fullmatch</h2><p>Валідація має перевіряти весь рядок. search() міг би знайти правильний фрагмент усередині рядка з зайвими символами.</p></section><footer class="footer">Data Engineering Mentor · Python для роботи з даними · Перевіряй рішення на контрольних даних.</footer></main></body></html>
