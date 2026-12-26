@@ -202,7 +202,7 @@ git status
 - Зроби щонайменше 5 змістовних комітів.
 - Не об'єднуй усю роботу в один коміт.
 - Використовуй зрозумілі повідомлення: наприклад, `docs: add project overview`, `data: add sample orders`, `chore: configure gitignore`.
-- Перед кожним комітом перевіряй `git status) та staged diff.
+- Перед кожним комітом перевіряй `git status` та staged diff.
 - Перед відправленням перевір `git log --oneline --graph --all` і `git status`.
 - Не використовуй force push без потреби.
 
