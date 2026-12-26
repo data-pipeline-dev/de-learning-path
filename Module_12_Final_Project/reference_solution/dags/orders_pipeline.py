@@ -4,16 +4,21 @@ import pendulum
 from airflow import DAG
 from airflow.operators.python import PythonOperator
 
-from src.pipeline import extract, transform, load, quality_check, spark_mart, write_report
+from src.pipeline import extract, validate, transform, load, quality_check, spark_mart, write_report
 
 
 def run_extract(**context):
     return extract(context["run_id"])
 
 
-def run_transform(**context):
+def run_validate(**context):
     extract_result = context["ti"].xcom_pull(task_ids="extract")
-    return transform(extract_result)
+    return validate(extract_result)
+
+
+def run_transform(**context):
+    validation_result = context["ti"].xcom_pull(task_ids="validate")
+    return transform(validation_result)
 
 
 def run_load(**context):
@@ -54,10 +59,11 @@ with DAG(
     tags=["final-project", "local", "etl"],
 ) as dag:
     extract_task = PythonOperator(task_id="extract", python_callable=run_extract)
+    validate_task = PythonOperator(task_id="validate", python_callable=run_validate)
     transform_task = PythonOperator(task_id="transform", python_callable=run_transform)
     load_task = PythonOperator(task_id="load", python_callable=run_load)
     quality_task = PythonOperator(task_id="quality_check", python_callable=run_quality)
     spark_task = PythonOperator(task_id="spark_mart", python_callable=run_spark_mart)
     report_task = PythonOperator(task_id="report", python_callable=run_report)
 
-    extract_task >> transform_task >> load_task >> quality_task >> spark_task >> report_task
+    extract_task >> validate_task >> transform_task >> load_task >> quality_task >> spark_task >> report_task
