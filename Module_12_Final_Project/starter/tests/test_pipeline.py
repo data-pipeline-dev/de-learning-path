@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 import shutil
 import pytest
-import pipeline as p
+from src import pipeline as p
 
 
 @pytest.fixture
@@ -33,7 +33,6 @@ def test_01_extract_is_immutable_and_audited(project_env):
 
 
 def test_02_validation_accepts_six_rejects_two_and_reconciles(project_env):
-    p.extract("pytest-run-002")
     extracted = p.extract("pytest-run-002")
     result = p.validate(extracted)
     assert result["received"] == 8
