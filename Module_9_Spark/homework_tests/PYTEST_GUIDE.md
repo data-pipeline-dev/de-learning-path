@@ -19,3 +19,10 @@ python -m pytest homework_tests -v
 ```
 
 Для виконання самих Spark-завдань потрібне середовище Java + PySpark з уроку. Тести перевіряють результати запуску, Parquet round-trip та контрольні агрегати; вони не замінюють перевірку реального Spark execution plan.
+
+## Формат JSON-звітів
+
+- 9.2: `spark_result.json` — `spark_version`, `row_count`, `amount_sum`, `columns`.
+- 9.4: `run_report.json` — `filtered_rows`, `total_amount`.
+- 9.6: `parquet_validation.json` — `input_rows`, `output_rows`, `input_amount_sum`, `output_amount_sum`.
+- 9.8: `cache_results.json` — `customer_totals`, `month_totals`, `total_amount`; `explain_comparison.txt` має містити фрагменти планів до/після cache.
