@@ -49,14 +49,16 @@ def transform(**context):
 
     customers = {}
     for row in customer_rows:
-        customer_id = row["customer_id"].strip()
+        customer_id = str(row.get("customer_id") or "").strip()
+        customer_name = str(row.get("customer_name") or "").strip()
+        city = str(row.get("city") or "").strip()
         if not customer_id or customer_id in customers:
             raise AirflowException("customers.csv has an empty or duplicate customer_id")
-        if not row["customer_name"].strip() or not row["city"].strip():
+        if not customer_name or not city:
             raise AirflowException("customers.csv has an empty customer_name or city")
         customers[customer_id] = {
-            "customer_name": row["customer_name"].strip(),
-            "city": row["city"].strip(),
+            "customer_name": customer_name,
+            "city": city,
         }
 
     with open(source["orders_file"], encoding="utf-8-sig", newline="") as file:
@@ -67,9 +69,10 @@ def transform(**context):
     seen_order_ids = set()
 
     for row in order_rows:
-        order_id = row["order_id"].strip()
-        customer_id = row["customer_id"].strip()
-        status = row["status"].strip().lower()
+        order_id = str(row.get("order_id") or "").strip()
+        customer_id = str(row.get("customer_id") or "").strip()
+        amount_raw = str(row.get("amount") or "").strip()
+        status = str(row.get("status") or "").strip().lower()
         reasons = []
 
         if not order_id:
@@ -87,19 +90,27 @@ def transform(**context):
             reasons.append("unknown customer_id")
 
         try:
-            amount = Decimal(row["amount"].strip())
+            amount = Decimal(amount_raw)
         except (InvalidOperation, AttributeError):
             amount = None
             reasons.append("amount is not numeric")
 
-        if amount is not None and amount <= 0:
+        if amount is not None and not amount.is_finite():
+            reasons.append("amount must be finite")
+        elif amount is not None and amount <= 0:
             reasons.append("amount must be positive")
 
         if status not in ALLOWED_STATUSES:
             reasons.append("invalid status")
 
         if reasons:
-            rejected.append({**row, "reject_reason": "; ".join(reasons)})
+            rejected.append({
+                "order_id": order_id,
+                "customer_id": customer_id,
+                "amount": amount_raw,
+                "status": status,
+                "reject_reason": "; ".join(reasons),
+            })
         else:
             customer = customers[customer_id]
             accepted.append({
@@ -122,7 +133,7 @@ def transform(**context):
         writer.writeheader()
         writer.writerows(accepted)
 
-    rejected_fields = list(order_rows[0].keys()) + ["reject_reason"]
+    rejected_fields = ["order_id", "customer_id", "amount", "status", "reject_reason"]
     with rejected_path.open("w", encoding="utf-8", newline="") as file:
         writer = DictWriter(file, fieldnames=rejected_fields)
         writer.writeheader()
@@ -198,10 +209,18 @@ def quality_check(**context):
     )
     row_count, unique_orders, total_amount = row
 
+    with open(loaded["accepted_path"], encoding="utf-8", newline="") as file:
+        expected_ids = {int(row["order_id"]) for row in DictReader(file)}
+    target_ids = {
+        row[0] for row in hook.get_records("SELECT order_id FROM airflow_training.orders")
+    }
+
     if loaded["received"] != loaded["accepted"] + loaded["rejected"]:
         raise AirflowException("Input reconciliation failed")
     if row_count != 6 or unique_orders != 6:
         raise AirflowException(f"Expected 6 unique target rows, got {row_count}/{unique_orders}")
+    if target_ids != expected_ids:
+        raise AirflowException("Target order IDs do not match the accepted input IDs")
     if Decimal(str(total_amount)) != Decimal("3990.00"):
         raise AirflowException(f"Expected amount 3990.00, got {total_amount}")
 
