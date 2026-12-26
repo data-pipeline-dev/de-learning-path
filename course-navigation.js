@@ -206,7 +206,7 @@ document.querySelectorAll('.dem-nav-module').forEach(mod=>{if(mod.querySelector(
 /* Shared portal header and reading progress for every course page */
 const portalBar=document.createElement('div');
 portalBar.className='dem-portal-bar';
-const portalTitle=(document.title||'Навчальний портал').replace(/\\s*[—|·].*$/,'').trim();
+const portalTitle=(document.title||'Навчальний портал').replace(/\s*[—|·].*$/,'').trim();
 portalBar.innerHTML='<div class="dem-portal-crumb"><a href="'+esc(root+'index.html')+'">Навчальний портал</a><span>／</span><span>'+esc(portalTitle)+'</span></div><div class="dem-portal-actions"><a href="https://app.notion.com/p/40b2777810fb809f85f6c4719e14ed46" target="_blank" rel="noopener">Програма курсу ↗</a><a href="https://github.com/data-pipeline-dev/de-learning-path" target="_blank" rel="noopener">GitHub ↗</a></div>';
 document.body.insertBefore(portalBar,document.body.firstChild);
 const readingProgress=document.createElement('div');
