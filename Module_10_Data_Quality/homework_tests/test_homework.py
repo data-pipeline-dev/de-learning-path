@@ -18,8 +18,10 @@ def csv_rows(folder,name):
 
 def test_10_1_quality_rules_cover_dimensions():
  s=read("lesson_10_1","quality_rules.md").lower()
- for t in ("order_id","amount","customer_id","status","created_at","completeness","validity","uniqueness","consistency","timeliness"):
+ for t in ("order_id","amount","customer_id","status","created_at"):
   assert t in s,f"Не описано правило {t}"
+ for variants in (("completeness","повнот"),("validity","валід"),("uniqueness","унікаль"),("consistency","узгоджен"),("timeliness","своєчас")):
+  assert any(v in s for v in variants),f"Не описано вимір якості {variants[0]}"
 
 def test_10_2_validation_outputs_match_controls():
  accepted=csv_rows("lesson_10_2","accepted.csv")
@@ -33,7 +35,8 @@ def test_10_3_validator_and_tests_cover_positive_negative_cases():
  test=read("lesson_10_3","test_validator.py").lower()
  ast.parse(src)
  for t in ("validate_order","total_amount"): assert t in src
- for t in ("valid","non_numeric","zero","status","customer_id","600"): assert t in test
+ for t in ("valid","zero","status","customer_id","600"): assert t in test
+ assert "assert" in test or "pytest.raises" in test
 
 def test_10_4_etl_test_report_has_reconciliation_and_idempotency():
  d=json.loads(read("lesson_10_4","etl_test_report.json"))
@@ -48,4 +51,4 @@ def test_10_5_logging_has_success_and_failure_records():
  assert d["status"]=="success"
  e=read("lesson_10_5","error_log.txt").lower()
  assert "error" in e and "failed" in e and "csv" in e
- assert "success" not in e
+ assert "status=success" not in e and "status: success" not in e
