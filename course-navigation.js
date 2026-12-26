@@ -27,7 +27,9 @@ if(p.type==='home'){
  actions.push(external(p.theory,'Теорія модуля в Notion'));
  if(p.module!=='1') actions.push(link(modulePaths[p.module==='2'?'1':p.module==='3'?'2':'3'],'← Попередній модуль','dem-action'));
  if(p.module!=='4') actions.push(link(modulePaths[p.module==='1'?'2':p.module==='2'?'3':'4'],'Наступний модуль →','dem-action'));
-}else if(p.type==='lesson'||p.type==='project'){
+}else if(p.type==='project'){
+ actions.push(external(p.theory,'Теорія модуля в Notion'));
+}else if(p.type==='lesson'){
  actions.push(external(p.theory,'Теорія в Notion'));
  if(p.practice) actions.push(link(p.practice,'Практика / завдання','dem-action'));
  if(p.solution) actions.push(link(p.solution,'Розбір рішення','dem-action'));
