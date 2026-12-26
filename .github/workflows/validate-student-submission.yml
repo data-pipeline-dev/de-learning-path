@@ -1,0 +1,74 @@
+name: Validate student submission
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "Students/**"
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: student-submission-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate-submission:
+    name: Check student folder and PR scope
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate submission paths
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const login = pr.user.login.toLowerCase();
+            const expectedPrefix = `Students/${login}/`;
+
+            const errors = [];
+            if (!pr.head.repo) {
+              errors.push("Не вдалося визначити fork репозиторій.");
+            } else if (pr.head.repo.full_name.toLowerCase() === pr.base.repo.full_name.toLowerCase()) {
+              errors.push("Надсилай роботу з власного fork, а не з гілки основного репозиторію.");
+            }
+
+            const files = await github.paginate(
+              github.rest.pulls.listFiles,
+              { owner, repo, pull_number: pr.number, per_page: 100 }
+            );
+
+            if (files.length === 0) {
+              errors.push("У Pull Request немає змінених файлів.");
+            }
+
+            for (const file of files) {
+              const paths = [file.filename];
+              if (file.previous_filename) paths.push(file.previous_filename);
+
+              for (const path of paths) {
+                if (!path.startsWith(expectedPrefix)) {
+                  errors.push(`Файл поза особистою текою ${expectedPrefix}: ${path}`);
+                }
+              }
+            }
+
+            if (errors.length) {
+              core.setFailed(
+                "Перевірка студентського Pull Request не пройдена:\\n- " +
+                [...new Set(errors)].join("\\n- ")
+              );
+            } else {
+              core.notice(`Перевірено ${files.length} файлів. Усі зміни знаходяться в ${expectedPrefix}`);
+            }
+
+            await core.summary
+              .addHeading("Перевірка структури студентської роботи")
+              .addRaw(errors.length
+                ? errors.map(e => `- ❌ ${e}`).join("\\n")
+                : `✅ ${files.length} файлів у теці ${expectedPrefix}`)
+              .addRaw("\\n\\nЦей workflow перевіряє лише структуру PR. Він не запускає код студента.")
+              .write();
