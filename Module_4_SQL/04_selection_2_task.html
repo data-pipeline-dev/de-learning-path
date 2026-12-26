@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Практика 4. Основи вибірки даних II — практичне завдання з SQL для Data Engineering Mentor.">
+<title>Практика 4. Основи вибірки даних II — завдання</title>
+<style>
+:root{--bg:#f1f4f2;--paper:#fff;--ink:#202a26;--muted:#68766f;--line:#dbe4de;--green:#315b45;--sage:#eaf1ec;--dark:#202a26}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,Segoe UI,Arial,sans-serif}
+.wrap{max-width:1050px;margin:34px auto;padding:0 22px}.hero,.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:24px;margin:16px 0}
+.hero{background:var(--dark);color:#fff;border-bottom:5px solid #789681}.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#b9cbbf;font-weight:800}
+h1{font-size:clamp(27px,4vw,38px);line-height:1.2;margin:10px 0}p{margin:8px 0}.muted{color:var(--muted)}.hero .muted{color:#d8e2dc}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+a,.btn{color:var(--green);font-weight:700}.btn{border:1px solid var(--line);border-radius:9px;background:#f8faf8;padding:8px 12px;cursor:pointer;font:inherit}
+pre{background:#111b17;color:#e6eee8;border-radius:12px;padding:22px;overflow:auto;white-space:pre;tab-size:4;line-height:1.55;font:13px/1.6 Consolas,Monaco,monospace}
+pre code{font:inherit}.foot{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px;margin-top:28px}
+@media(max-width:600px){.wrap{margin:18px auto;padding:0 12px}.hero,.panel{padding:17px}pre{padding:15px;font-size:12px}}
+</style>
+<script src="../course-navigation.js" data-root="../" data-page="m4-4-task" defer></script>
+</head>
+<body><main class="wrap">
+<header class="hero"><div class="eyebrow">Data Engineering Mentor · Модуль 4</div><h1>Практика 4. Основи вибірки даних II</h1><p class="muted">Оригінальний матеріал із GitHub. Умови завдань не змінювалися.</p></header>
+<section class="panel"><h2>Завдання</h2><p class="muted">Відкрий SQL-файл у DBeaver або скопіюй його в редактор запитів. Виконуй інструкції в порядку, наведеному у файлі.</p>
+<div class="toolbar"><button class="btn" type="button" onclick="copySql()">Копіювати SQL-код</button><a href="index.html">До модуля SQL</a></div>
+<pre><code id="sql-source">-- flights.trip
+--     town_from, town_to, time_out
+--
+-- ============================================================
+-- CASE 1. PASSENGER TRAVEL ACTIVITY
+-- Schema: flights
+-- Topics: INNER JOIN, LEFT JOIN, aggregation, COALESCE
+-- ============================================================
+--
+-- Business context:
+-- An airline wants to review passenger activity, including passengers
+-- who have not yet taken any trips.
+--
+-- Tasks:
+-- 1. Start with flights.passenger.
+-- 2. Use LEFT JOIN to connect passengers with flights.pass_in_trip.
+-- 3. Join flights.trip to obtain route details.
+-- 4. For each passenger, calculate the number of recorded trips.
+-- 5. Display passenger id, name, and trip_count.
+-- 6. Keep passengers with zero trips and show their trip_count as 0.
+-- 7. Sort by trip_count descending, then passenger name.
+--
+-- Write your query below:
+--
+--
+
+
+-- ============================================================
+-- CASE 2. FAMILY MEMBERS' PAYMENT ANALYSIS
+-- Schema: family
+-- Topics: JOIN, CTE, GROUP BY, CASE
+-- ============================================================
+--
+-- Business context:
+-- A household wants to review spending by family member.
+--
+-- Tasks:
+-- 1. Create a CTE named member_spending.
+-- 2. Join family.familymembers with family.payments using:
+--       familymembers.member_id = payments.family_member
+-- 3. For each family member, calculate:
+--       - payment_count
+--       - total_spending as SUM(amount * unit_price)
+--       - average_payment as AVG(amount * unit_price)
+-- 4. In the main query, display the member's name and status together
+--    with the calculated spending metrics.
+-- 5. Use CASE to classify total_spending:
+--       - 'High'   when total_spending &gt;= 10000
+--       - 'Medium' when total_spending &gt;= 5000
+--       - 'Low'    otherwise
+-- 6. Sort by total_spending descending.
+--
+-- Note:
+-- The thresholds are illustrative. If your dataset uses a different
+-- currency scale, adjust the thresholds after checking the data.
+--
+-- Write your query below:
+--
+--
+
+
+-- ============================================================
+-- CASE 3. DEPARTMENT COMPENSATION ANALYSIS
+-- Schema: company
+-- Topics: CTE, GROUP BY, HAVING, CASE
+-- ============================================================
+--
+-- Business context:
+-- HR wants a summary of salary levels across departments.
+--
+-- Tasks:
+-- 1. Create a CTE named department_salary.
+-- 2. For each department_id, calculate:
+--       - employee_count
+--       - average_salary
+--       - minimum_salary
+--       - maximum_salary
+-- 3. Include only departments with at least 2 employees.
+-- 4. In the main query, classify departments using CASE:
+--       - 'High'   when average_salary &gt;= 150000
+--       - 'Medium' when average_salary &gt;= 100000
+--       - 'Low'    otherwise
+-- 5. Sort by average_salary descending.
+--
+-- Write your query below:
+--
+--
+
+
+-- ============================================================
+-- CASE 4. FLIGHT ROUTE CONSOLIDATION
+-- Schema: flights
+-- Topics: UNION, UNION ALL, ORDER BY
+-- ============================================================
+--
+-- Business context:
+-- An analyst needs a consolidated list of cities appearing as
+-- departure and arrival points.
+--
+-- Tasks:
+-- Part A — UNION:
+-- 1. Select town_from from flights.trip.
+-- 2. Select town_to from flights.trip.
+-- 3. Combine both result sets using UNION.
+-- 4. Return each city only once.
+-- 5. Name the output column city and sort it alphabetically.
+--
+-- Part B — UNION ALL:
+-- 1. Select town_from and add the text label 'Departure' as route_type.
+-- 2. Select town_to and add the text label 'Arrival' as route_type.
+-- 3. Combine the results using UNION ALL.
+-- 4. Keep repeated city values because each occurrence represents
+--    a route endpoint.
+-- 5. Sort by city and route_type.
+--
+-- Write both queries below:
+--
+--
+--
+</code></pre>
+</section>
+<footer class="foot">Практичний матеріал модуля SQL · PostgreSQL</footer>
+</main>
+<script>function copySql(){const text=document.getElementById('sql-source').textContent;navigator.clipboard.writeText(text).then(()=>{const b=document.querySelector('.btn');const old=b.textContent;b.textContent='Скопійовано';setTimeout(()=>b.textContent=old,1600)}).catch(()=>alert('Не вдалося скопіювати автоматично. Виділи код і скопіюй його вручну.'))}</script>
+</body></html>
