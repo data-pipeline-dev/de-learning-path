@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import re
 import shutil
 from datetime import datetime, timezone
@@ -102,17 +103,27 @@ def validate(extract_result: dict) -> dict:
         dtype={"customer_id": "string"},
     )
 
+    customers["customer_id"] = customers["customer_id"].astype("string").str.strip()
+    for required_text_column in ("customer_name", "city"):
+        customers[required_text_column] = (
+            customers[required_text_column].astype("string").str.strip()
+        )
+        if customers[required_text_column].isna().any() or customers[required_text_column].eq("").any():
+            raise ValueError(f"customers.csv contains an empty {required_text_column}")
+
     if customers["customer_id"].duplicated().any():
         raise ValueError("customers.csv contains duplicate customer_id values")
 
     customer_ids = set(customers["customer_id"].dropna().astype(str))
     df = orders.copy()
     df["order_id"] = df["order_id"].astype("string").str.strip()
+    df["order_id_num"] = pd.to_numeric(df["order_id"], errors="coerce")
     df["customer_id"] = df["customer_id"].astype("string").str.strip()
     df["amount_num"] = pd.to_numeric(df["amount"], errors="coerce")
+    df["status"] = df["status"].astype("string").str.strip().str.lower()
     df["created_at_parsed"] = pd.to_datetime(df["created_at"], errors="coerce")
 
-    seen: set[str] = set()
+    seen: set[int] = set()
     reasons: list[str] = []
     allowed_statuses = {"paid", "pending", "failed"}
 
@@ -120,20 +131,23 @@ def validate(extract_result: dict) -> dict:
         row_reasons: list[str] = []
         order_id = row["order_id"]
         customer_id = row["customer_id"]
+        order_id_num = row["order_id_num"]
 
         if pd.isna(order_id) or not str(order_id):
             row_reasons.append("missing order_id")
-        elif str(order_id) in seen:
+        elif pd.isna(order_id_num) or not float(order_id_num).is_integer():
+            row_reasons.append("order_id must be an integer")
+        elif int(order_id_num) in seen:
             row_reasons.append("duplicate order_id")
         else:
-            seen.add(str(order_id))
+            seen.add(int(order_id_num))
 
         if pd.isna(customer_id) or not str(customer_id):
             row_reasons.append("missing customer_id")
         elif str(customer_id) not in customer_ids:
             row_reasons.append("unknown customer_id")
 
-        if pd.isna(row["amount_num"]):
+        if pd.isna(row["amount_num"]) or not math.isfinite(float(row["amount_num"])):
             row_reasons.append("amount is not numeric")
         elif row["amount_num"] <= 0:
             row_reasons.append("amount must be positive")
@@ -150,7 +164,7 @@ def validate(extract_result: dict) -> dict:
     accepted = df[df["reject_reason"].eq("")].copy()
     rejected = df[~df["reject_reason"].eq("")].copy()
 
-    accepted["order_id"] = accepted["order_id"].astype(int)
+    accepted["order_id"] = accepted["order_id_num"].astype(int)
     accepted["amount"] = accepted["amount_num"].astype(float)
     accepted["created_at"] = accepted["created_at_parsed"].dt.strftime("%Y-%m-%d %H:%M:%S")
 
@@ -162,10 +176,10 @@ def validate(extract_result: dict) -> dict:
 
     accepted_path = accepted_dir / "orders_accepted.csv"
     rejected_path = rejected_dir / "orders_rejected.csv"
-    accepted.drop(columns=["amount_num", "created_at_parsed", "reject_reason"]).to_csv(
+    accepted.drop(columns=["order_id_num", "amount_num", "created_at_parsed", "reject_reason"]).to_csv(
         accepted_path, index=False
     )
-    rejected.drop(columns=["amount_num", "created_at_parsed"]).to_csv(
+    rejected.drop(columns=["order_id_num", "amount_num", "created_at_parsed"]).to_csv(
         rejected_path, index=False
     )
 
