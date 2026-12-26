@@ -4,7 +4,7 @@ This local learning environment uses two PostgreSQL services: one for Airflow me
 
 ## 1. Prepare files
 
-The Compose project mounts the sibling `../starter/` directory read-only at `/opt/airflow/starter`. Do not copy or edit the starter files. Copy `.env.example` to `.env` and set local passwords.
+The Compose project mounts the sibling `../starter/` directory read-only at `/opt/airflow/starter`. Do not copy or edit the starter files. Copy `.env.example` to `.env` and set separate passwords for the Airflow metadata database, Airflow admin user and business database. Use alphanumeric passwords for the two database passwords, or URL-encode special characters in the metadata connection string.
 
 Generate a Fernet key for this local environment, for example with Python after installing the cryptography package:
 
@@ -13,7 +13,7 @@ from cryptography.fernet import Fernet
 print(Fernet.generate_key().decode())
 ```
 
-Put the generated value into `AIRFLOW_FERNET_KEY` in `.env`. The sample webserver secret is for local development only.
+Put the generated value into `AIRFLOW_FERNET_KEY` in `.env`. Replace the sample webserver secret with a long random value. The example values are for local development only.
 
 ## 2. Build and start
 
@@ -60,7 +60,7 @@ The DAG uses LocalExecutor. XCom carries only paths and small metadata dictionar
 
 ## 6. Tests and inspection
 
-From the reference solution root, install the Python test dependencies and run `pytest -q`. The unit test checks the deterministic transformation result.
+From the reference solution root, install the Python test dependencies and run `pytest -q`. The unit test checks the deterministic extraction, validation and transformation results.
 
 Inspect PostgreSQL and Airflow logs:
 
