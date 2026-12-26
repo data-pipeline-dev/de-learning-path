@@ -44,7 +44,7 @@ The business database schema and tables are created by `sql/init_business_db.sql
 
 Activate `orders_final_pipeline` and trigger a manual run. The DAG executes:
 
-Extract → Transform → Load → Quality Check → Spark Mart → Report.
+Extract → Validate → Transform → Load → Quality Check → Spark Mart → Report.
 
 The DAG uses LocalExecutor. XCom carries only paths and small metadata dictionaries, never full DataFrames.
 
