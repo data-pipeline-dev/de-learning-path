@@ -8,7 +8,12 @@
 - `src/main.py` — validates CSV input and upserts accepted orders.
 - `.env.example` — template for local PostgreSQL credentials.
 
-Copy `starter/orders.csv` and `starter/customers.csv` into `data/raw/`. Copy `.env.example` to `.env` and set a local password.
+Copy the two CSV files from the sibling `../starter/` folder into `data/raw/`:
+
+- `../starter/orders.csv` → `data/raw/orders.csv`
+- `../starter/customers.csv` → `data/raw/customers.csv`
+
+Copy `.env.example` to `.env` and set a local password.
 
 ## Run
 
