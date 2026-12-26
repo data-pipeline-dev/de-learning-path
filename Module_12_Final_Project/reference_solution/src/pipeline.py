@@ -10,7 +10,7 @@ import pandas as pd
 
 PROJECT_ROOT = Path("/opt/airflow")
 DATA_ROOT = PROJECT_ROOT / "data"
-STARTER = DATA_ROOT / "starter"
+STARTER = PROJECT_ROOT / "starter"
 logger = logging.getLogger("final_project")
 
 
@@ -277,6 +277,7 @@ def spark_mart(quality_result: dict) -> dict:
         SparkSession.builder
         .appName("DataEngineeringMentorFinalMart")
         .master("local[*]")
+        .config("spark.sql.shuffle.partitions", "4")
         .getOrCreate()
     )
     try:
@@ -293,7 +294,7 @@ def spark_mart(quality_result: dict) -> dict:
         )
         output = DATA_ROOT / "mart" / quality_result["run_key"]
         output.parent.mkdir(parents=True, exist_ok=True)
-        mart.write.mode("overwrite").parquet(str(output))
+        mart.coalesce(1).write.mode("overwrite").parquet(str(output))
         return {**quality_result, "parquet_path": str(output)}
     finally:
         spark.stop()
