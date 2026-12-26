@@ -2,10 +2,10 @@
 
 ## 1. Prepare the project
 
-Copy the contents of `starter/` into the project:
+Copy the two CSV files from the sibling `../starter/` folder into:
 
-- `orders.csv` → `data/raw/orders.csv`
-- `customers.csv` → `data/raw/customers.csv`
+- `data/raw/orders.csv`
+- `data/raw/customers.csv`
 
 Create the folders `data/raw`, `data/processed`, `data/rejected`, `logs`, and `reports`.
 
@@ -26,13 +26,19 @@ Copy `.env.example` to `.env` and fill in the local connection values. Never com
 
 ## 4. Run
 
-From the project root:
+From the reference solution root:
 
 ```bash
 python -m src.main
 ```
 
-## 5. Expected result
+## 5. Test
+
+```bash
+pytest -q
+```
+
+## 6. Expected result
 
 - 8 received rows
 - 6 accepted rows
