@@ -18,15 +18,26 @@ pre code{background:transparent;padding:0;color:inherit}.nav{display:flex;gap:10
 a{color:var(--blue)}
 @media(max-width:600px){.wrap{margin:14px auto;padding:0 12px}.hero,.card{padding:19px}pre{font-size:12px}}
 </style><script src="../course-navigation.js" data-root="../" data-page="m3-07-hw" defer></script></head><body><main class="wrap">
-<header class="hero"><div class="kicker">Data Engineering · Модуль 2 · Урок 7</div>
+<header class="hero"><div class="kicker">Data Engineering · Модуль 3 · Урок 7</div>
 <h1>Домашнє завдання — Урок 7. Структури даних: словники та множини</h1><p class="muted">Представити замовлення як структуровані записи та побудувати прості довідники.</p>
 <div class="pill">Домашнє завдання</div><div class="pill">Python</div><div class="pill">Практика</div>
 <div class="nav"><a href="07_dicts_sets_homework.html">Домашнє завдання</a><a href="07_dicts_sets_solution.html">Розбір завдання</a><a href="../index.html">До переліку уроків</a></div>
 </header>
 <section class="card"><h2>Мета практики</h2><p>dict, ключі та значення, get(), update(), items(), вкладені словники, set, унікальність.</p><div class="callout"><strong>Сценарій:</strong> Представити замовлення як структуровані записи та побудувати прості довідники.</div></section>
-<section class="card"><h2>Завдання</h2><ol><li><strong>Словник замовлення</strong><br>Створи словник із полями order_id, customer_id, amount, status. Прочитай значення за ключем.</li><li><strong>Безпечне читання</strong><br>Отримай поле delivery_city через get(), оскільки його може не бути. Задай значення за замовчуванням.</li><li><strong>Оновлення</strong><br>Зміни статус замовлення та додай поле processed_at.</li><li><strong>Колекція замовлень</strong><br>Створи список словників для щонайменше 5 замовлень. Порахуй суму paid-замовлень.</li><li><strong>Множини</strong><br>Знайди унікальні customer_id та перелік статусів. Порівняй клієнтів двох партій через перетин множин.</li></ol></section>
-<section class="card"><h2>Додаткове завдання</h2><p>Створи словник, де ключ — customer_id, а значення — загальна кількість замовлень клієнта.</p></section>
-<section class="card"><h2>Що потрібно здати</h2><ul><li>Python-файл або проєкт із виконаним рішенням.</li><li>Короткий опис логіки: які кроки виконує програма.</li><li>Приклади запуску та отриманого результату.</li><li>Перевірку щонайменше на кількох різних вхідних випадках.</li></ul></section>
+<section class="card"><h2>Завдання</h2><p>Створи список словників із конкретними записами:</p>
+<pre><code>orders = [
+    {"order_id": 1001, "customer_id": "C101", "amount": 300, "status": "paid"},
+    {"order_id": 1002, "customer_id": "C102", "amount": 850, "status": "paid"},
+    {"order_id": 1003, "customer_id": "C101", "amount": 360, "status": "pending"},
+    {"order_id": 1004, "customer_id": "C103", "amount": 1500, "status": "paid"},
+    {"order_id": 1005, "customer_id": "C102", "amount": 150, "status": "failed"},
+    {"order_id": 1006, "customer_id": "C104", "amount": 800, "status": "paid"},
+    {"order_id": 1007, "customer_id": "C103", "amount": 430, "status": "paid"},
+    {"order_id": 1008, "customer_id": "C101", "amount": 180, "status": "pending"},
+]</code></pre>
+<ol><li>Створи окремий словник для замовлення №1001 та прочитай його поля.</li><li>Отримай delivery_city через get(), значення за замовчуванням — unknown.</li><li>Зміни статус на processed і додай processed_at = "2026-12-26 10:00".</li><li>Порахуй суму paid-замовлень.</li><li>Знайди множини унікальних клієнтів і статусів.</li><li>Знайди перетин множин {"C101", "C102", "C103"} та {"C102", "C103", "C104"}.</li><li>Порахуй кількість замовлень кожного клієнта.</li></ol>
+<div class="check"><strong>Контрольний результат</strong><p>Сума paid — 3880; клієнти — C101, C102, C103, C104; перетин — C102 і C103; кількість замовлень: C101 — 3, C102 — 2, C103 — 2, C104 — 1.</p></div></section>
+<section class="card"><h2>Що потрібно здати</h2><ul><li>Файл dicts_sets.py.</li><li>Вивід сум, множин і кількості замовлень на клієнта.</li></ul></section><section class="card"><h2>Що потрібно здати</h2><ul><li>Python-файл або проєкт із виконаним рішенням.</li><li>Короткий опис логіки: які кроки виконує програма.</li><li>Приклади запуску та отриманого результату.</li><li>Перевірку щонайменше на кількох різних вхідних випадках.</li></ul></section>
 <section class="check"><strong>Критерії приймання</strong><p>Поля читаються за ключами; get() використано для необов'язкового поля; множина прибирає дублікати; агрегат по paid рахується правильно.</p></section>
 <section class="warning"><strong>Порада</strong><p>Спочатку розв'яжи основну частину без підглядання в розбір. Якщо результат відрізняється, перевір вхідні дані, типи значень і послідовність кроків.</p></section>
 
