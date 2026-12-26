@@ -73,22 +73,22 @@ style.textContent += `
 }
 html{scroll-behavior:smooth}
 body{background:var(--dem-bg)!important;color:var(--dem-ink)!important;font-family:Inter,"Segoe UI",Arial,sans-serif!important;line-height:1.72!important}
-.wrap,main.wrap{max-width:1160px!important}
+.wrap,main.wrap,body>main{max-width:1160px!important}body>main{margin-left:auto!important;margin-right:auto!important;padding-bottom:56px!important}
 h1,h2,h3,h4{color:var(--dem-ink);letter-spacing:-.025em}
 h1{font-weight:800!important;line-height:1.12!important}
 h2{font-weight:760!important;line-height:1.25!important;margin-top:28px!important}
 h3{font-weight:720!important;line-height:1.3!important}
 p,li{line-height:1.75}
 p{max-width:88ch}
-.hero,.wrap>header.hero,main>header.hero{
+.hero,.wrap>header.hero,main>header.hero,body>header,main.wrap>header:not(.hero){
  background:linear-gradient(135deg,#202a26 0%,#293b30 62%,#315b45 100%)!important;
  color:#f5faf6!important;border:1px solid rgba(255,255,255,.08)!important;
  border-bottom:4px solid #789681!important;border-radius:20px!important;
  padding:clamp(24px,3.4vw,38px)!important;
  box-shadow:0 14px 34px rgba(27,45,34,.13)!important;
 }
-.hero h1,.hero h2,.hero h3,.hero b,.hero strong{color:#fff!important}
-.hero p,.hero .muted{color:#d5e2d9!important}
+.hero h1,.hero h2,.hero h3,.hero b,.hero strong,body>header h1,body>header h2,main.wrap>header:not(.hero) h1{color:#fff!important}
+.hero p,.hero .muted,body>header p,main.wrap>header:not(.hero) p{color:#d5e2d9!important}
 .eyebrow,.kicker{letter-spacing:.14em!important}
 .card,.section,.step,.panel,.task-card,.exercise-card{
  background:var(--dem-paper)!important;border:1px solid var(--dem-line)!important;
