@@ -17,6 +17,8 @@ x-airflow-common: &airflow-common
     - ./src:/opt/airflow/src
     - ../starter:/opt/airflow/starter:ro
     - ./data:/opt/airflow/data
+  networks:
+    - de_network
   user: "${AIRFLOW_UID:-50000}:0"
   depends_on:
     airflow-db:
@@ -33,6 +35,8 @@ services:
       POSTGRES_DB: airflow
     volumes:
       - airflow_metadata:/var/lib/postgresql/data
+    networks:
+      - de_network
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U airflow -d airflow"]
       interval: 5s
@@ -48,6 +52,8 @@ services:
     volumes:
       - business_data:/var/lib/postgresql/data
       - ./sql/init_business_db.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    networks:
+      - de_network
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U etl_user -d etl_db"]
       interval: 5s
@@ -87,3 +93,7 @@ services:
 volumes:
   airflow_metadata:
   business_data:
+
+networks:
+  de_network:
+    driver: bridge
