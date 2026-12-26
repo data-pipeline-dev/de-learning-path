@@ -104,6 +104,8 @@ def validate(extract_result: dict) -> dict:
     )
 
     customers["customer_id"] = customers["customer_id"].astype("string").str.strip()
+    if customers["customer_id"].isna().any() or customers["customer_id"].eq("").any():
+        raise ValueError("customers.csv contains an empty customer_id")
     for required_text_column in ("customer_name", "city"):
         customers[required_text_column] = (
             customers[required_text_column].astype("string").str.strip()
