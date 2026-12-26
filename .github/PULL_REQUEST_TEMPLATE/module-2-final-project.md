@@ -1,7 +1,10 @@
 ## Фінальний проєкт Модуля 2 — Git
 
-**GitHub username:**  
-**Шлях до теки:** `Students/<github-username>/Module_2_Final_Project/`
+GitHub username: @
+Module: `Module_2_Git`
+Task: `task_2_final_project`
+
+**Шлях до теки:** `Students/<github-username>/Module_2_Git/task_2_final_project/`
 
 ### Реалізація
 - [ ] Структура проєкту та всі обов'язкові файли
@@ -18,7 +21,7 @@
 
 ### Самоперевірка
 - [ ] PR спрямований у `data-pipeline-dev/de-learning-path:main`
-- [ ] У Files changed є лише моя студентська тека
+- [ ] У Files changed є лише моя тека завдання
 - [ ] .venv та локальні секрети не потрапили до PR
 - [ ] Перевірив/перевірила Git history та робоче дерево
 
