@@ -26,6 +26,17 @@ h1{font-size:clamp(30px,4vw,42px);line-height:1.15;margin:10px 0}h2{font-size:21
 <body><main class="wrap">
 <header class="hero"><div class="eyebrow">Data Engineering Mentor · PostgreSQL</div><h1>Модуль 4. Основи SQL</h1><p>Практичні матеріали до уроків 3–7: умови завдань і готові розбори з наявних файлів репозиторію.</p></header>
 <div class="info"><b>Як працювати:</b> спочатку відкрий завдання, виконай запити у DBeaver, а потім звір результат із розбором. Умови та SQL-код перенесені з наявних файлів GitHub; нові вправи не додавалися.</div>
+<section class="info">
+<h2>Підготовка навчальної бази даних</h2>
+<p>Практичні завдання використовують схеми з каталогу <code>DB creation</code> цього репозиторію. Перед виконанням відкрий відповідні SQL-файли в DBeaver і виконай їх у своїй навчальній базі PostgreSQL.</p>
+<ul>
+<li><a href="https://github.com/data-pipeline-dev/de-learning-path/blob/main/DB%20creation/company.sql" target="_blank" rel="noopener noreferrer">company.sql</a> — <code>company.departments</code>, <code>company.employees</code>, <code>company.customers</code>, <code>company.orders</code>, <code>company.logins</code>. Використовується в уроках 3, 5, 6 і 7.</li>
+<li><a href="https://github.com/data-pipeline-dev/de-learning-path/blob/main/DB%20creation/family.sql" target="_blank" rel="noopener noreferrer">family.sql</a> — <code>family.family_members</code>, <code>family.goods</code>, <code>family.good_types</code>, <code>family.payments</code>. Використовується в уроках 4, 5, 6 і 7.</li>
+<li><a href="https://github.com/data-pipeline-dev/de-learning-path/blob/main/DB%20creation/flights.sql" target="_blank" rel="noopener noreferrer">flights.sql</a> — <code>flights.company</code>, <code>flights.passenger</code>, <code>flights.trip</code>, <code>flights.pass_in_trip</code>. Використовується в уроках 4, 6 і 7.</li>
+<li><a href="https://github.com/data-pipeline-dev/de-learning-path/blob/main/DB%20creation/schedule.sql" target="_blank" rel="noopener noreferrer">schedule.sql</a> — навчальна схема розкладу: класи, учні, предмети, викладачі, часові пари та уроки. Використовується в уроках 6 і 7.</li>
+</ul>
+<p><strong>Важливо:</strong> <code>company.sql</code> і <code>family.sql</code> починаються з видалення та повторного створення відповідних схем. Запускай їх лише у відведеній навчальній базі: повторний запуск скидає дані в цих схемах. Не використовуй їх у базі з важливими або робочими даними.</p>
+</section>
 <section class="grid">
 <article class="card"><div class="num">Урок 3 · SELECT</div><h2>Основи вибірки даних I</h2><p>Три бізнес-кейси: аналіз зарплат за підрозділами, продажів працівників і сегментація клієнтів.</p><div class="links"><a href="https://app.notion.com/p/4262777810fb801bae93ff555ef9e603" target="_blank" rel="noopener noreferrer">Теорія в Notion</a><a href="03_selection_1_task.html">Завдання</a><a href="03_selection_1_solution.html">Розбір</a></div></article>
 <article class="card"><div class="num">Урок 4 · JOIN / CTE / UNION</div><h2>Основи вибірки даних II</h2><p>Аналіз пасажирів, платежів членів родини, зарплат підрозділів і маршрутів.</p><div class="links"><a href="https://app.notion.com/p/4272777810fb80cd8eefe74f1d08e106" target="_blank" rel="noopener noreferrer">Теорія в Notion</a><a href="04_selection_2_task.html">Завдання</a><a href="04_selection_2_solution.html">Розбір</a></div></article>
