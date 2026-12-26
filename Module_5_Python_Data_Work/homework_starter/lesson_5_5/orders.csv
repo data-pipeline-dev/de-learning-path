@@ -1,0 +1,13 @@
+order_id,customer_id,amount,status
+301,C01,500,paid
+302,C02,750,paid
+303,C01,620,paid
+304,C03,900,paid
+305,C02,400,paid
+306,C03,800,paid
+307,C04,640,paid
+308,C01,650,paid
+309,C05,300,pending
+310,C02,120,cancelled
+311,C04,450,pending
+312,C05,200,failed
