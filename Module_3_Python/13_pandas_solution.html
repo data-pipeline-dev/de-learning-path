@@ -18,7 +18,7 @@ pre code{background:transparent;padding:0;color:inherit}.nav{display:flex;gap:10
 a{color:var(--blue)}
 @media(max-width:600px){.wrap{margin:14px auto;padding:0 12px}.hero,.card{padding:19px}pre{font-size:12px}}
 </style><script src="../course-navigation.js" data-root="../" data-page="m3-13-sol" defer></script></head><body><main class="wrap">
-<header class="hero"><div class="kicker">Data Engineering · Модуль 2 · Урок 13</div>
+<header class="hero"><div class="kicker">Data Engineering · Модуль 3 · Урок 13</div>
 <h1>Розбір — Урок 13. Основи роботи з бібліотекою Pandas</h1><p class="muted">Пояснення підходу, приклад коду та контрольні результати.</p>
 <div class="pill">Розбір завдання</div><div class="pill">Python</div><div class="pill">Практика</div>
 <div class="nav"><a href="13_pandas_homework.html">Домашнє завдання</a><a href="13_pandas_solution.html">Розбір завдання</a><a href="../index.html">До переліку уроків</a></div>
@@ -93,7 +93,7 @@ print(f&quot;Paid rows: {len(paid_orders)}&quot;)
 print(f&quot;Rejected rows: {len(rejected_orders)}&quot;)
 print(&quot;Customer summary saved&quot;)</code></pre></section>
 <section class="card"><h2>Пояснення логіки</h2><p>read_csv() створює DataFrame. Спочатку перевіряється схема, потім типи. valid_mask формує булеву маску: рядок проходить, лише якщо всі обов'язкові поля заповнені, дата коректна, а сума додатна. Окремий .copy() дає незалежні набори. groupby().agg() розраховує показники на рівні клієнта.</p><p>Зверни увагу на межі відповідальності окремих частин коду: вхідні значення, перевірки, основна операція та виведення або збереження результату.</p></section>
-<section class="callout"><strong>Очікуваний результат / контрольна перевірка</strong><p>Результат customer_summary.csv містить один рядок на клієнта з paid-замовленнями. Некоректні рядки зберігаються окремо в rejected_orders.csv.</p></section>
+<section class="callout"><strong>Очікуваний результат / контрольна перевірка</strong><p>8 валідних рядків і 4 відхилені. customer_summary: C101 — 1 замовлення, 300.00; C102 — 1, 850.00; C103 — 2, 1930.00; C104 — 1, 800.00. Загальна сума paid — 3880.00.</p></section>
 <section class="card"><h2>Що перевірити у власному рішенні</h2><ul><li>Чи відповідають типи даних очікуваним операціям?</li><li>Чи обробляються граничні та некоректні значення?</li><li>Чи не змінюється початковий набір даних без потреби?</li><li>Чи можна прочитати код і зрозуміти послідовність дій?</li></ul></section>
 
 <footer class="footer">Навчальні матеріали модуля «Основи Python». Виконуй завдання самостійно, а розбір використовуй для перевірки логіки та пошуку помилок.</footer>
