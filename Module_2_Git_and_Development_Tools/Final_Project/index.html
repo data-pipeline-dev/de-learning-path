@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Фінальний проєкт — Модуль 2 · Git</title>
+<style>
+:root{--bg:#f1f4f2;--paper:#fff;--ink:#202a26;--muted:#68766f;--line:#dbe4de;--green:#315b45;--sage:#eaf1ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,Segoe UI,Arial,sans-serif}.wrap{max-width:1000px;margin:34px auto;padding:0 20px}
+.hero{background:#202a26;color:#fff;border-bottom:5px solid #789681;border-radius:18px;padding:34px;margin-bottom:20px}.eyebrow{color:#b9cbbf;font-size:12px;font-weight:700;letter-spacing:.13em;text-transform:uppercase}h1{font-size:clamp(30px,5vw,46px);line-height:1.1;margin:12px 0}.hero p{color:#d8e2dc;max-width:760px;margin:0}.pill{display:inline-block;border:1px solid #789681;color:#d8e2dc;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:700;margin-top:18px}
+.notice,.card,.section{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px;margin:14px 0}.notice{border-left:4px solid #789681;background:#f8faf8}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.card{margin:0}.card h3{margin:8px 0}.card p{color:var(--muted);font-size:14px;margin:0}.tag{display:inline-block;background:var(--sage);color:var(--green);padding:3px 9px;border-radius:7px;font-size:12px;font-weight:800}.section h2{margin:0 0 10px;font-size:23px}.section h3{font-size:17px;margin:18px 0 6px}.section p,.section li{color:#3c4942}.section a{color:var(--green);font-weight:700}.section code{background:#edf2ee;padding:2px 5px;border-radius:4px}.tree{background:#202a26;color:#e3eee7;padding:16px;border-radius:10px;overflow:auto;font:13px/1.6 Consolas,monospace;white-space:pre}.steps{counter-reset:step;list-style:none;padding:0}.steps li{counter-increment:step;padding:10px 0 10px 42px;position:relative;border-bottom:1px solid #edf1ee}.steps li:before{content:counter(step);position:absolute;left:0;top:10px;background:var(--sage);color:var(--green);font-weight:800;border-radius:8px;width:28px;height:28px;display:grid;place-items:center}.table{width:100%;border-collapse:collapse;font-size:14px}.table th,.table td{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}.table th{background:#f6f8f6}.cta{display:inline-block;background:var(--green);color:#fff!important;text-decoration:none;padding:10px 15px;border-radius:9px;margin:6px 8px 0 0}.secondary{background:#edf3ee;color:var(--green)!important}.foot{text-align:center;color:var(--muted);font-size:13px;margin:28px 0}
+</style><script src="../../course-navigation.js" data-root="../../" data-page="m2-final-project" defer></script></head>
+<body><main class="wrap">
+<header class="hero"><div class="eyebrow">Data Engineering Mentor · Module 2</div><h1>Фінальний проєкт<br>Git та інструменти розробки</h1><p>Підготуй власний репозиторій Data Engineering-проєкту, продемонструй роботу з Git і пройди справжній Pull Request із Code Review ментора.</p><span class="pill">Самостійна робота · 100 балів · GitHub PR</span></header>
+<div class="notice"><b>Твоя місія.</b> Ти отримав/отримала набір замовлень інтернет-магазину. Підготуй для майбутньої команди акуратну структуру репозиторію, документацію, налаштування Git і зрозумілу історію змін. Python-код та SQL писати не потрібно — оцінюється саме workflow цього модуля.</div>
+<section class="grid">
+<article class="card"><span class="tag">01 · REPOSITORY</span><h3>Структура проєкту</h3><p>README, каталоги data, docs, src, tests, словник даних та правила ігнорування файлів.</p></article>
+<article class="card"><span class="tag">02 · GIT</span><h3>Історія змін</h3><p>Окрема feature-гілка, щонайменше 5 змістовних комітів, перевірка status і log.</p></article>
+<article class="card"><span class="tag">03 · MERGE</span><h3>Розв'язання конфлікту</h3><p>Самостійно змоделюй конфлікт у двох гілках, узгодь зміни та заверши merge.</p></article>
+<article class="card"><span class="tag">04 · REVIEW</span><h3>Pull Request</h3><p>Надішли роботу з власного fork у захищену main-гілку оригінального репозиторію.</p></article>
+</section>
+<section class="section"><h2>Як здати проєкт</h2><ol class="steps">
+<li>Зроби Fork <a href="https://github.com/data-pipeline-dev/de-learning-path" target="_blank" rel="noopener">оригінального репозиторію</a> та клонуй власний fork.</li>
+<li>Створи гілку <code>feature/&lt;github-username&gt;-module-2-final</code>.</li>
+<li>Підготуй роботу в <code>Students/&lt;github-username&gt;/Module_2_Final_Project/</code>.</li>
+<li>Зроби коміти, виконай вправу з merge conflict і запуш гілку у свій fork.</li>
+<li>Відкрий PR: base — <code>data-pipeline-dev/de-learning-path:main</code>, compare — твоя feature-гілка.</li>
+<li>Опрацюй зауваження ментора в тій самій гілці. Після фінального Approve PR зливає ментор.</li>
+</ol><p><b>Важливо:</b> не пуш безпосередньо в оригінальний <code>main</code>. Не змінюй чужі студентські теки.</p></section>
+<section class="section"><h2>Структура твоєї теки</h2><div class="tree">Students/
+└── &lt;github-username&gt;/
+    └── Module_2_Final_Project/
+        ├── README.md
+        ├── .gitignore
+        ├── requirements.txt
+        ├── data/
+        │   ├── raw/orders.csv
+        │   └── processed/.gitkeep
+        ├── docs/
+        │   ├── data_dictionary.md
+        │   ├── project_structure.md
+        │   ├── git_workflow.md
+        │   └── merge_conflict_demo.md
+        ├── src/README.md
+        └── tests/README.md</div><p>Використовуй GitHub username, а не справжнє ім'я чи email. Порожні каталоги Git не відстежує — додай у них пояснювальні README або <code>.gitkeep</code>.</p><a class="cta" href="starter/orders.csv">Завантажити стартовий CSV</a><a class="cta secondary" href="README.md">Повна специфікація проєкту</a><a class="cta secondary" href="PULL_REQUEST_TEMPLATE.md">Шаблон опису PR</a></section>
+<section class="section"><h2>Вимоги до документації</h2><div class="grid">
+<article class="card"><h3>README.md</h3><p>Мета, опис даних, структура, підготовка середовища та наступні кроки.</p></article>
+<article class="card"><h3>Data Dictionary</h3><p>Усі 8 колонок CSV: значення, тип, приклад і статуси замовлень.</p></article>
+<article class="card"><h3>Project Structure</h3><p>Призначення raw, processed, docs, src і tests.</p></article>
+<article class="card"><h3>Git Workflow</h3><p>Команди, назви гілок, коміти, перевірки та посилання на PR.</p></article>
+</div></section>
+<section class="section"><h2>Обов'язкова демонстрація merge conflict</h2><p>Створи допоміжну гілку, зміни один і той самий рядок у двох гілках, виконай merge, самостійно узгодь зміни й прибери всі маркери конфлікту. Фінальний рядок у файлі: <code>Статус перевірки: resolved</code>. Детальна послідовність і команди є у повній специфікації.</p></section>
+<section class="section"><h2>Локальне середовище</h2><p>Створи <code>.venv</code>, активуй його, перевір пакети через <code>python -m pip list</code> і створи <code>requirements.txt</code>. Додай <code>.venv/</code>, <code>__pycache__/</code>, <code>.env</code> та <code>.idea/</code> до <code>.gitignore</code>. Саму теку віртуального середовища не коміть.</p></section>
+<section class="section"><h2>Оцінювання</h2><table class="table"><thead><tr><th>Критерій</th><th>Бали</th></tr></thead><tbody><tr><td>Структура репозиторію</td><td>15</td></tr><tr><td>README та документація</td><td>20</td></tr><tr><td>CSV і словник даних</td><td>10</td></tr><tr><td>.gitignore, requirements і venv</td><td>10</td></tr><tr><td>Гілки, коміти та історія</td><td>15</td></tr><tr><td>Merge conflict</td><td>10</td></tr><tr><td>Pull Request і Code Review</td><td>20</td></tr><tr><th>Разом</th><th>100</th></tr></tbody></table></section>
+<section class="section"><h2>Коли проєкт зараховано?</h2><p>Коли всі обов'язкові файли на місці, робота лежить у правильній теці, Git-історія показує реальну послідовність дій, конфлікт розв'язано, PR спрямований у правильний репозиторій, а зауваження ментора опрацьовані.</p><a class="cta" href="https://github.com/data-pipeline-dev/de-learning-path" target="_blank" rel="noopener">Відкрити GitHub-репозиторій</a><a class="cta secondary" href="https://github.com/data-pipeline-dev/de-learning-path/pulls" target="_blank" rel="noopener">Переглянути Pull Requests</a></section>
+<div class="foot">Data Engineering Mentor · Фінальний проєкт Модуля 2</div></main></body></html>
