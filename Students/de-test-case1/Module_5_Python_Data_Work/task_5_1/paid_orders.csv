@@ -1,0 +1,6 @@
+order_id,customer_id,amount,status
+1001,C101,300.00,paid
+1002,C102,850.00,paid
+1004,C103,1500.00,paid
+1006,C104,800.00,paid
+1007,C103,430.00,paid
