@@ -33,7 +33,7 @@ def main():
         reader = csv.DictReader(file)
 
         for row in reader:
-            if row["status"] == required_status:
+            if row["status"] == "nonexistent_status":
                 paid_orders.append(row)
                 total_amount += float(row["amount"])
 
