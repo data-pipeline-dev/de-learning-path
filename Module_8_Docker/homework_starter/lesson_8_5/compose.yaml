@@ -1,0 +1,5 @@
+# compose.yaml — Урок 8.5 — Docker Volumes та Networks
+# TODO: Додай конфігурацію сервісів, volumes і networks за умовою.
+services: {}
+volumes: {}
+networks: {}

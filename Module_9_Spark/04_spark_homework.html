@@ -4,4 +4,6 @@
 (4,C03,300)
 (5,C02,50)
 (6,C03,400)</pre><h2>Завдання</h2><ol><li>Створи DataFrame зі схемою order_id INTEGER, customer_id STRING, amount INTEGER.</li><li>Відфільтруй amount &gt;= 150.</li><li>Згрупуй за customer_id та обчисли count і sum(amount).</li><li>Поясни, чому DataFrame зручніший для структурованих даних, ніж низькорівневий RDD.</li></ol><div class="callout">Контроль: після фільтрації 4 рядки; C01 — 1/150, C02 — 1/250, C03 — 2/700; сума — 1 100.</div></section><section class="card"><h2>Автоматична перевірка pytest</h2><p>Збережи результати у <code>homework/lesson_9_4/</code> згідно з <a href="homework_tests/PYTEST_GUIDE.md">інструкцією pytest для модуля 9</a>.</p><pre><code>python -m pip install -r homework_tests/requirements-dev.txt
-python -m pytest homework_tests -v</code></pre></section></main></body></html>
+python -m pytest homework_tests -v</code></pre></section>
+<section class="card"><h2>Шаблон для виконання</h2><p>Завантаж мінімальний PySpark-каркас і доповни його в PyCharm. Шаблон містить імпорт SparkSession, точку запуску та блоки <code>TODO</code>.</p><div class="callout"><b>Завантаж шаблон:</b> <a href="homework_starter/lesson_9_4/main.py" download>main.py — Урок 9.4 — RDD та DataFrame</a></div><p>Використовуй вхідні файли та контрольні значення з умови. Не застосовуй <code>collect()</code> до великих наборів даних.</p></section>
+</main></body></html>

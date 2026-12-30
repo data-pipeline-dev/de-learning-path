@@ -7,4 +7,6 @@
 6,C03,400,2026-02
 7,C01,200,2026-03
 8,C02,350,2026-03</pre><h2>Завдання</h2><ol><li>Прочитай CSV через Spark і перевір схему та кількість рядків.</li><li>Запиши результат у Parquet із partitionBy("order_month").</li><li>Прочитай Parquet назад.</li><li>Порівняй кількість рядків і SUM(amount) з оригіналом.</li><li>Поясни, чому Parquet зручний для аналітики.</li></ol><div class="callout">Контроль: 8 рядків; сума amount = 1 800; папки розділені за order_month.</div></section><section class="card"><h2>Автоматична перевірка pytest</h2><p>Збережи результати у <code>homework/lesson_9_6/</code> згідно з <a href="homework_tests/PYTEST_GUIDE.md">інструкцією pytest для модуля 9</a>.</p><pre><code>python -m pip install -r homework_tests/requirements-dev.txt
-python -m pytest homework_tests -v</code></pre></section></main></body></html>
+python -m pytest homework_tests -v</code></pre></section>
+<section class="card"><h2>Шаблон для виконання</h2><p>Завантаж мінімальний PySpark-каркас і доповни його в PyCharm. Шаблон містить імпорт SparkSession, точку запуску та блоки <code>TODO</code>.</p><div class="callout"><b>Завантаж шаблон:</b> <a href="homework_starter/lesson_9_6/main.py" download>main.py — Урок 9.6 — Формати даних</a></div><p>Використовуй вхідні файли й контрольні значення з умови. Не застосовуй <code>collect()</code> до великих наборів даних.</p></section>
+</main></body></html>
