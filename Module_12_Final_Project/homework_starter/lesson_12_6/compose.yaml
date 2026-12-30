@@ -1,0 +1,5 @@
+# compose.yaml — Етап 12.6 — Контейнеризація проєкту
+# TODO: Опиши сервіси, залежності, volumes, networks та змінні середовища.
+services: {}
+volumes: {}
+networks: {}
