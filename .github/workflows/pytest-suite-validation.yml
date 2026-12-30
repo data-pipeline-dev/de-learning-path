@@ -28,20 +28,28 @@ jobs:
           filters: |
             module_5:
               - 'Module_5_Python_Data_Work/**'
+              - 'Students/*/Module_5_Python_Data_Work/**'
             module_6:
               - 'Module_6_PostgreSQL_Modeling/**'
+              - 'Students/*/Module_6_PostgreSQL_Modeling/**'
             module_7:
               - 'Module_7_ETL_Pipelines/**'
+              - 'Students/*/Module_7_ETL_Pipelines/**'
             module_8:
               - 'Module_8_Docker/**'
+              - 'Students/*/Module_8_Docker/**'
             module_9:
               - 'Module_9_Spark/**'
+              - 'Students/*/Module_9_Spark/**'
             module_10:
               - 'Module_10_Data_Quality/**'
+              - 'Students/*/Module_10_Data_Quality/**'
             module_11:
               - 'Module_11_Airflow/**'
+              - 'Students/*/Module_11_Airflow/**'
             module_12:
               - 'Module_12_Final_Project/**'
+              - 'Students/*/Module_12_Final_Project/**'
             shared:
               - '.github/workflows/pytest-suite-validation.yml'
               - 'pytest.ini'
