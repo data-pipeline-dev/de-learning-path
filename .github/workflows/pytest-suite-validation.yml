@@ -12,23 +12,16 @@ permissions:
 
 jobs:
   detect-changes:
-    if: ${{ github.event_name != 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     outputs:
-      module_5: ${{ steps.filter.outputs.module_5 }}
-      module_6: ${{ steps.filter.outputs.module_6 }}
-      module_7: ${{ steps.filter.outputs.module_7 }}
-      module_8: ${{ steps.filter.outputs.module_8 }}
-      module_9: ${{ steps.filter.outputs.module_9 }}
-      module_10: ${{ steps.filter.outputs.module_10 }}
-      module_11: ${{ steps.filter.outputs.module_11 }}
-      module_12: ${{ steps.filter.outputs.module_12 }}
-      shared: ${{ steps.filter.outputs.shared }}
+      modules: ${{ steps.matrix.outputs.modules }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
       - name: Detect changed modules
+        if: ${{ github.event_name != 'workflow_dispatch' }}
         uses: dorny/paths-filter@v3
         id: filter
         with:
@@ -59,31 +52,50 @@ jobs:
               - 'requirements*.txt'
               - 'constraints*.txt'
 
+      - name: Build module matrix
+        id: matrix
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          SHARED: ${{ steps.filter.outputs.shared }}
+          MODULE_5: ${{ steps.filter.outputs.module_5 }}
+          MODULE_6: ${{ steps.filter.outputs.module_6 }}
+          MODULE_7: ${{ steps.filter.outputs.module_7 }}
+          MODULE_8: ${{ steps.filter.outputs.module_8 }}
+          MODULE_9: ${{ steps.filter.outputs.module_9 }}
+          MODULE_10: ${{ steps.filter.outputs.module_10 }}
+          MODULE_11: ${{ steps.filter.outputs.module_11 }}
+          MODULE_12: ${{ steps.filter.outputs.module_12 }}
+        run: |
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            echo 'modules=["Module_5_Python_Data_Work","Module_6_PostgreSQL_Modeling","Module_7_ETL_Pipelines","Module_8_Docker","Module_9_Spark","Module_10_Data_Quality","Module_11_Airflow","Module_12_Final_Project"]' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          modules='[]'
+          add_module() {
+            modules=$(jq -c --arg module "$1" '. + [$module]' <<< "$modules")
+          }
+
+          if [[ "$SHARED" == "true" || "$MODULE_5" == "true" ]]; then add_module "Module_5_Python_Data_Work"; fi
+          if [[ "$SHARED" == "true" || "$MODULE_6" == "true" ]]; then add_module "Module_6_PostgreSQL_Modeling"; fi
+          if [[ "$SHARED" == "true" || "$MODULE_7" == "true" ]]; then add_module "Module_7_ETL_Pipelines"; fi
+          if [[ "$SHARED" == "true" || "$MODULE_8" == "true" ]]; then add_module "Module_8_Docker"; fi
+          if [[ "$SHARED" == "true" || "$MODULE_9" == "true" ]]; then add_module "Module_9_Spark"; fi
+          if [[ "$SHARED" == "true" || "$MODULE_10" == "true" ]]; then add_module "Module_10_Data_Quality"; fi
+          if [[ "$SHARED" == "true" || "$MODULE_11" == "true" ]]; then add_module "Module_11_Airflow"; fi
+          if [[ "$SHARED" == "true" || "$MODULE_12" == "true" ]]; then add_module "Module_12_Final_Project"; fi
+
+          echo "modules=$modules" >> "$GITHUB_OUTPUT"
+
   validate-homework-suites:
     name: Validate ${{ matrix.module }}
     needs: detect-changes
-    if: ${{ always() && (github.event_name == 'workflow_dispatch' || needs.detect-changes.result == 'success') && (github.event_name == 'workflow_dispatch' || needs.detect-changes.outputs.shared == 'true' || (matrix.filter == 'module_5' && needs.detect-changes.outputs.module_5 == 'true') || (matrix.filter == 'module_6' && needs.detect-changes.outputs.module_6 == 'true') || (matrix.filter == 'module_7' && needs.detect-changes.outputs.module_7 == 'true') || (matrix.filter == 'module_8' && needs.detect-changes.outputs.module_8 == 'true') || (matrix.filter == 'module_9' && needs.detect-changes.outputs.module_9 == 'true') || (matrix.filter == 'module_10' && needs.detect-changes.outputs.module_10 == 'true') || (matrix.filter == 'module_11' && needs.detect-changes.outputs.module_11 == 'true') || (matrix.filter == 'module_12' && needs.detect-changes.outputs.module_12 == 'true')) }}
+    if: ${{ needs.detect-changes.outputs.modules != '[]' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - module: Module_5_Python_Data_Work
-            filter: module_5
-          - module: Module_6_PostgreSQL_Modeling
-            filter: module_6
-          - module: Module_7_ETL_Pipelines
-            filter: module_7
-          - module: Module_8_Docker
-            filter: module_8
-          - module: Module_9_Spark
-            filter: module_9
-          - module: Module_10_Data_Quality
-            filter: module_10
-          - module: Module_11_Airflow
-            filter: module_11
-          - module: Module_12_Final_Project
-            filter: module_12
+        module: ${{ fromJSON(needs.detect-changes.outputs.modules) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
