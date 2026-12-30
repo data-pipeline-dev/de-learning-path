@@ -7,4 +7,6 @@
   amount NUMERIC(12,2) NOT NULL,
   status TEXT NOT NULL
 );</code></pre></section><section class="card"><h2>Завдання</h2><ol><li>Створи тимчасову таблицю за DDL вище.</li><li>Завантаж три фіксовані записи.</li><li>Перевір COUNT(*) = 3, COUNT(DISTINCT order_id) = 3 та SUM(amount) = 600.</li><li>Повтори завантаження з ON CONFLICT (order_id) DO NOTHING або UPSERT.</li><li>Перевір, що після повтору кількість та сума не змінилися.</li><li>Додай тест на відсутність обов'язкової колонки order_id у вхідному наборі.</li></ol><div class="callout">Контроль: 3 рядки; 3 унікальні order_id; сума 600.00; після повторного завантаження значення не змінюються.</div></section><section class="card"><h2>Автоматична перевірка pytest</h2><p>Збережи результати у <code>homework/lesson_10_4/</code> згідно з <a href="homework_tests/PYTEST_GUIDE.md">інструкцією pytest для модуля 10</a>.</p><pre><code>python -m pip install -r homework_tests/requirements-dev.txt
-python -m pytest homework_tests -v</code></pre></section></main></body></html>
+python -m pytest homework_tests -v</code></pre></section>
+<section class="card"><h2>Шаблон для виконання</h2><p>Завантаж стартовий Python-файл і доповни його перевірками або логікою, передбаченою умовою.</p><div class="callout"><b>Завантаж шаблон:</b> <a href="homework_starter/lesson_10_4/test_etl.py" download>test_etl.py — Урок 10.4 — Тестування ETL-процесів</a></div><p>Шаблон містить лише необхідну структуру та <code>TODO</code>; тести й правила якості потрібно реалізувати самостійно.</p></section>
+</main></body></html>
