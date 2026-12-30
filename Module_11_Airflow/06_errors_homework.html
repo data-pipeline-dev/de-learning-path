@@ -3,4 +3,6 @@
 Attempt 1 → failed, retry scheduled
 Attempt 2 → failed, retry scheduled
 Attempt 3 → success</code></pre><div class="callout"><b>Контроль:</b> рівно три спроби; фінальний статус success; причина кожного retry видима в логах.</div></section><section class="card"><h2>Додатковий сценарій</h2><p>Створи окрему task, яка завжди піднімає <code>ValueError</code>. Поясни, чому після вичерпання retries вона має статус failed, а downstream task за стандартною залежністю не запускається.</p></section><section class="card"><h2>Автоматична перевірка pytest</h2><p>Збережи результати у <code>homework/lesson_11_6/</code> згідно з <a href="homework_tests/PYTEST_GUIDE.md">інструкцією pytest для модуля 11</a>.</p><pre><code>python -m pip install -r homework_tests/requirements-dev.txt
-python -m pytest homework_tests -v</code></pre></section></main></body></html>
+python -m pytest homework_tests -v</code></pre></section>
+<section class="card"><h2>Шаблон для виконання</h2><p>Завантаж стартові файли й доповни їх за умовою. Працюй у локальному навчальному середовищі Airflow.</p><div class="callout"><b>Файли шаблону:</b><ul><li><a href="homework_starter/lesson_11_6/dag.py" download>dag.py — Урок 11.6 — Обробка помилок та контроль виконання</a></li></ul></div><p>Шаблони містять лише базову структуру та <code>TODO</code>; конфігурацію й логіку потрібно реалізувати самостійно.</p></section>
+</main></body></html>
