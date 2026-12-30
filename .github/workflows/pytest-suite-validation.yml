@@ -6,21 +6,84 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+  pull-requests: read
+
 jobs:
+  detect-changes:
+    if: ${{ github.event_name != 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    outputs:
+      module_5: ${{ steps.filter.outputs.module_5 }}
+      module_6: ${{ steps.filter.outputs.module_6 }}
+      module_7: ${{ steps.filter.outputs.module_7 }}
+      module_8: ${{ steps.filter.outputs.module_8 }}
+      module_9: ${{ steps.filter.outputs.module_9 }}
+      module_10: ${{ steps.filter.outputs.module_10 }}
+      module_11: ${{ steps.filter.outputs.module_11 }}
+      module_12: ${{ steps.filter.outputs.module_12 }}
+      shared: ${{ steps.filter.outputs.shared }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Detect changed modules
+        uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            module_5:
+              - 'Module_5_Python_Data_Work/**'
+            module_6:
+              - 'Module_6_PostgreSQL_Modeling/**'
+            module_7:
+              - 'Module_7_ETL_Pipelines/**'
+            module_8:
+              - 'Module_8_Docker/**'
+            module_9:
+              - 'Module_9_Spark/**'
+            module_10:
+              - 'Module_10_Data_Quality/**'
+            module_11:
+              - 'Module_11_Airflow/**'
+            module_12:
+              - 'Module_12_Final_Project/**'
+            shared:
+              - '.github/workflows/pytest-suite-validation.yml'
+              - 'pytest.ini'
+              - 'pyproject.toml'
+              - 'setup.cfg'
+              - 'tox.ini'
+              - 'conftest.py'
+              - 'requirements*.txt'
+              - 'constraints*.txt'
+
   validate-homework-suites:
+    name: Validate ${{ matrix.module }}
+    needs: detect-changes
+    if: ${{ always() && (github.event_name == 'workflow_dispatch' || needs.detect-changes.result == 'success') && (github.event_name == 'workflow_dispatch' || needs.detect-changes.outputs.shared == 'true' || needs.detect-changes.outputs[matrix.filter] == 'true') }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        module:
-          - Module_5_Python_Data_Work
-          - Module_6_PostgreSQL_Modeling
-          - Module_7_ETL_Pipelines
-          - Module_8_Docker
-          - Module_9_Spark
-          - Module_10_Data_Quality
-          - Module_11_Airflow
-          - Module_12_Final_Project
+        include:
+          - module: Module_5_Python_Data_Work
+            filter: module_5
+          - module: Module_6_PostgreSQL_Modeling
+            filter: module_6
+          - module: Module_7_ETL_Pipelines
+            filter: module_7
+          - module: Module_8_Docker
+            filter: module_8
+          - module: Module_9_Spark
+            filter: module_9
+          - module: Module_10_Data_Quality
+            filter: module_10
+          - module: Module_11_Airflow
+            filter: module_11
+          - module: Module_12_Final_Project
+            filter: module_12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -30,9 +93,7 @@ jobs:
         run: python -m pip install "pytest>=8,<10"
       - name: Compile test files
         working-directory: ${{ matrix.module }}
-        run: |
-          python -m compileall -q homework_tests
+        run: python -m compileall -q homework_tests
       - name: Collect homework tests
         working-directory: ${{ matrix.module }}
-        run: |
-          python -m pytest --collect-only -q homework_tests
+        run: python -m pytest --collect-only -q homework_tests
