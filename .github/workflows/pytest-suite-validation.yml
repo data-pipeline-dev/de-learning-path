@@ -62,7 +62,7 @@ jobs:
   validate-homework-suites:
     name: Validate ${{ matrix.module }}
     needs: detect-changes
-    if: ${{ always() && (github.event_name == 'workflow_dispatch' || needs.detect-changes.result == 'success') && (github.event_name == 'workflow_dispatch' || needs.detect-changes.outputs.shared == 'true' || needs.detect-changes.outputs[matrix.filter] == 'true') }}
+    if: ${{ always() && (github.event_name == 'workflow_dispatch' || needs.detect-changes.result == 'success') && (github.event_name == 'workflow_dispatch' || needs.detect-changes.outputs.shared == 'true' || (matrix.filter == 'module_5' && needs.detect-changes.outputs.module_5 == 'true') || (matrix.filter == 'module_6' && needs.detect-changes.outputs.module_6 == 'true') || (matrix.filter == 'module_7' && needs.detect-changes.outputs.module_7 == 'true') || (matrix.filter == 'module_8' && needs.detect-changes.outputs.module_8 == 'true') || (matrix.filter == 'module_9' && needs.detect-changes.outputs.module_9 == 'true') || (matrix.filter == 'module_10' && needs.detect-changes.outputs.module_10 == 'true') || (matrix.filter == 'module_11' && needs.detect-changes.outputs.module_11 == 'true') || (matrix.filter == 'module_12' && needs.detect-changes.outputs.module_12 == 'true')) }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
