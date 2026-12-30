@@ -1,0 +1,12 @@
+{
+  "run_id": "",
+  "start_time": "",
+  "end_time": "",
+  "status": "",
+  "received": null,
+  "accepted": null,
+  "rejected": null,
+  "inserted": null,
+  "updated": null,
+  "duration_seconds": null
+}
