@@ -52,5 +52,6 @@ def main():
     print(f"Total amount: {total_amount:.2f}")
 
 
+
 if __name__ == "__main__":
     main()
