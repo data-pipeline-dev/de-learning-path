@@ -11,6 +11,7 @@ def main():
     # 1. Читаємо конфігурацію
     config_path = input_dir / "pipeline_config.json"
 
+    
     with open(config_path, "r", encoding="utf-8") as file:
         config = json.load(file)
 
