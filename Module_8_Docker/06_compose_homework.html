@@ -23,4 +23,6 @@ volumes:
   pg_data:
 networks:
   training_net:</pre><h2>Завдання</h2><ol><li>Створи compose.yaml, .env і .gitignore; додай .env до .gitignore.</li><li>Перевір docker compose config.</li><li>Запусти docker compose up -d та перевір docker compose ps.</li><li>Відкрий Adminer на localhost:8081; сервер db; використай облікові дані з .env.</li><li>Створи тестову таблицю й запис.</li><li>Виконай docker compose down, потім up -d і перевір збереження.</li></ol><div class="callout">Контроль: Adminer підключається до db; запис зберігається в named volume.</div></section><section class="card"><h2>Автоматична перевірка pytest</h2><p>Збережи результати у <code>homework/lesson_8_6/</code> згідно з <a href="homework_tests/PYTEST_GUIDE.md">інструкцією pytest для модуля 8</a>.</p><pre><code>python -m pip install -r homework_tests/requirements-dev.txt
-python -m pytest homework_tests -v</code></pre></section></main></body></html>
+python -m pytest homework_tests -v</code></pre></section>
+<section class="card"><h2>Шаблон для виконання</h2><p>Завантаж стартовий файл і доповни його відповідно до вимог завдання. Команди виконуй у локальному навчальному середовищі з Docker Desktop.</p><div class="callout"><b>Завантаж шаблон:</b> <a href="homework_starter/lesson_8_6/compose.yaml" download>compose.yaml — Урок 8.6 — Docker Compose</a></div><p>У шаблоні залишені лише структура та коментарі <code>TODO</code>; готової конфігурації немає.</p></section>
+</main></body></html>
