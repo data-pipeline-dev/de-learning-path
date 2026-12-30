@@ -8,6 +8,7 @@ def main():
     input_dir = Path("data/input")
     output_dir = Path("data/output")
 
+    
     # 1. Читаємо конфігурацію
     config_path = input_dir / "pipeline_config.json"
 
