@@ -40,6 +40,31 @@
     .dashboard-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
     .linkbtn,.signout{display:inline-flex;align-items:center;justify-content:center;padding:11px 14px;border:1px solid var(--line);border-radius:9px;text-decoration:none;font:700 12px "DM Sans";background:#fff;color:var(--green);cursor:pointer}
     .signout{background:#f7f9f7;color:#59675e}
+    .progress-section{margin-top:22px;padding-top:22px;border-top:1px solid var(--line)}
+    .progress-heading h2{margin:5px 0;font:800 22px/1.2 Manrope,sans-serif;letter-spacing:-.03em}
+    .progress-heading p{margin:0;color:var(--muted);font-size:13px}
+    .course-progress-summary{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;margin:18px 0;padding:18px;background:#f4f8f4;border:1px solid var(--line);border-radius:14px}
+    .progress-ring{display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:conic-gradient(var(--green) var(--progress),#e3ebe4 0);position:relative}
+    .progress-ring:before{content:"";position:absolute;inset:7px;border-radius:50%;background:#f4f8f4}
+    .progress-ring strong{position:relative;font:800 18px Manrope,sans-serif;color:var(--green)}
+    .course-progress-copy strong{display:block;font:800 16px Manrope,sans-serif;color:var(--ink)}
+    .course-progress-copy span{display:block;margin-top:4px;color:var(--muted);font-size:12px}
+    .progress-track{height:7px;margin-top:10px;overflow:hidden;border-radius:99px;background:#e5ece6}
+    .progress-track span{display:block;height:100%;border-radius:99px;background:var(--green);transition:width .25s ease}
+    .module-progress-list{display:grid;gap:10px}
+    .module-progress-card{padding:15px 16px;border:1px solid var(--line);border-radius:12px;background:#fff}
+    .module-progress-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+    .module-progress-title{font-weight:800;font-size:13px}
+    .module-progress-count{white-space:nowrap;color:var(--muted);font-size:11px;font-weight:700}
+    .module-progress-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:9px}
+    .module-progress-bottom .progress-track{flex:1;margin:0;height:6px}
+    .module-progress-percent{min-width:36px;text-align:right;color:var(--green);font-size:11px;font-weight:800}
+    .module-completed-list{margin:9px 0 0;padding-left:18px;color:var(--muted);font-size:11px}
+    .module-completed-list li+li{margin-top:2px}
+    .module-open{display:inline-block;margin-top:8px;font-size:11px;font-weight:800;text-decoration:none}
+    .progress-loading,.progress-error{padding:14px;border:1px solid var(--line);border-radius:10px;background:#f7f9f7;color:var(--muted);font-size:12px}
+    .progress-error{border-color:#efd8d4;background:#fff6f4;color:#773d35}
+    @media(max-width:480px){.course-progress-summary{grid-template-columns:1fr;justify-items:start}.module-progress-top{display:block}.module-progress-count{display:block;margin-top:3px}.module-progress-bottom{gap:8px}}
     .foot{text-align:center;margin-top:18px;color:#89958d;font-size:11px}
     @media(max-width:480px){.topbar{align-items:flex-start}.card{border-radius:17px}}
   </style>
@@ -77,6 +102,17 @@
       </div>
       <div id="dashboard-view" class="hidden">
         <div class="status" id="account-status"></div>
+        <section id="student-progress" class="progress-section hidden" aria-labelledby="progress-heading">
+          <div class="progress-heading">
+            <div>
+              <div class="eyebrow">Навчальний прогрес</div>
+              <h2 id="progress-heading">Мій прогрес</h2>
+              <p>Завершені уроки та практичні матеріали зберігаються у твоєму акаунті.</p>
+            </div>
+          </div>
+          <div id="course-progress-summary" class="course-progress-summary"></div>
+          <div id="module-progress-list" class="module-progress-list"></div>
+        </section>
         <div class="dashboard-actions" id="dashboard-actions"></div>
       </div>
       <div id="portal-message" class="message" role="status" aria-live="polite"></div>
