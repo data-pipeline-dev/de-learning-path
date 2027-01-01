@@ -2,5 +2,5 @@
 // Never put a service_role key or any secret in this file.
 window.PORTAL_CONFIG = {
   supabaseUrl: "https://cqogwivifololnohuyvj.supabase.co",
-  supabasePublishableKey: "PASTE_SUPABASE_PUBLISHABLE_KEY_HERE"
+  supabasePublishableKey: "sb_publishable_sE26_slcdmavd09loz5rXg_Pl3_vuKn"
 };
