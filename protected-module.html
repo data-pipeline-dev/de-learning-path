@@ -83,7 +83,7 @@
       }
       if (parts.some(part => !part || part === "." || part === ".." ||
           part.includes("/") || part.includes("\\") ||
-          /[\\u0000-\\u001f\\u007f]/.test(part))) return null;
+          /[\u0000-\u001f\u007f]/.test(part))) return null;
       if (!MODULES.has(parts[0]) || parts.length < 2) return null;
       return parts.join("/");
     }
