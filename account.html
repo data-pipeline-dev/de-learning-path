@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#202a26">
+  <title>Вхід до Data Engineering Mentor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--ink:#202a26;--muted:#68766f;--line:#dce5de;--green:#315b45;--sage:#eaf1ec;--bg:#f3f6f3}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:linear-gradient(145deg,#eef3ef,#f8faf8 55%,#e8f0e9);color:var(--ink);font:15px/1.6 "DM Sans",Arial,sans-serif}
+    a{color:var(--green)}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px clamp(18px,4vw,56px)}
+    .brand{font:800 15px Manrope,sans-serif;color:var(--green);text-decoration:none;letter-spacing:-.02em}
+    .back{font-size:13px;font-weight:700;text-decoration:none}
+    .shell{width:min(100% - 32px,520px);margin:clamp(24px,7vh,72px) auto 56px}
+    .card{padding:clamp(24px,5vw,42px);background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 22px 60px #20362912}
+    .eyebrow{font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#789681}
+    h1{margin:10px 0 8px;font:800 clamp(26px,5vw,34px)/1.15 Manrope,sans-serif;letter-spacing:-.035em}
+    .intro{margin:0 0 24px;color:var(--muted);font-size:14px}
+    .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;background:#f0f4f0;border-radius:11px;margin:20px 0}
+    .tab{border:0;border-radius:8px;padding:10px;background:transparent;color:#68766f;font:700 13px "DM Sans";cursor:pointer}
+    .tab[aria-selected=true]{background:#fff;color:var(--green);box-shadow:0 2px 8px #20362912}
+    form{display:grid;gap:13px}
+    label{display:grid;gap:6px;font-size:12px;font-weight:700;color:#46564b}
+    input{width:100%;padding:12px 13px;border:1px solid #cfdad2;border-radius:9px;background:#fff;color:var(--ink);font:14px "DM Sans"}
+    input:focus{outline:3px solid #e4eee6;border-color:#789681}
+    .submit{margin-top:5px;border:0;border-radius:10px;padding:13px 16px;background:var(--green);color:#fff;font:800 14px "DM Sans";cursor:pointer}
+    .submit:disabled{opacity:.6;cursor:wait}
+    .message{display:none;margin:16px 0 0;padding:13px 15px;border:1px solid #dce8de;border-left:4px solid #789681;border-radius:10px;background:#f4f8f4;color:#34483a;font-size:13px;white-space:pre-wrap}
+    .message.show{display:block}.message.error{border-color:#efd8d4;border-left-color:#b65b4d;background:#fff6f4;color:#773d35}
+    .setup{margin:0 0 16px;padding:13px 15px;border-radius:10px;background:#fff6e9;border:1px solid #efdfc7;color:#62451f;font-size:13px}
+    .hidden{display:none!important}
+    .status{margin-top:20px;padding:18px;border-radius:13px;background:#f3f7f3;border:1px solid var(--line)}
+    .status strong{display:block;margin-bottom:5px;color:var(--green)}
+    .status p{margin:0;color:var(--muted);font-size:13px}
+    .dashboard-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+    .linkbtn,.signout{display:inline-flex;align-items:center;justify-content:center;padding:11px 14px;border:1px solid var(--line);border-radius:9px;text-decoration:none;font:700 12px "DM Sans";background:#fff;color:var(--green);cursor:pointer}
+    .signout{background:#f7f9f7;color:#59675e}
+    .foot{text-align:center;margin-top:18px;color:#89958d;font-size:11px}
+    @media(max-width:480px){.topbar{align-items:flex-start}.card{border-radius:17px}}
+  </style>
+  <script src="./portal-config.js"></script>
+  <script type="module" src="./portal-auth.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./index.html">DATA ENGINEERING MENTOR</a>
+    <a class="back" href="./index.html">← На головну</a>
+  </header>
+  <main class="shell">
+    <section class="card">
+      <div class="eyebrow">Student portal</div>
+      <h1 id="page-title">Твій навчальний кабінет</h1>
+      <p class="intro" id="page-intro">Увійди або створи обліковий запис. Доступ до навчання відкривається після підтвердження email та схвалення ментором.</p>
+      <div id="setup-warning" class="setup hidden"></div>
+      <div id="auth-view">
+        <div class="tabs" role="tablist" aria-label="Вхід або реєстрація">
+          <button class="tab" type="button" data-mode="login" aria-selected="true">Вхід</button>
+          <button class="tab" type="button" data-mode="signup" aria-selected="false">Реєстрація</button>
+        </div>
+        <form id="login-form">
+          <label>Email<input name="email" type="email" autocomplete="email" required></label>
+          <label>Пароль<input name="password" type="password" autocomplete="current-password" minlength="8" required></label>
+          <button class="submit" type="submit">Увійти</button>
+        </form>
+        <form id="signup-form" class="hidden">
+          <label>Ім'я та прізвище<input name="display_name" type="text" autocomplete="name" maxlength="120" required></label>
+          <label>Email<input name="email" type="email" autocomplete="email" required></label>
+          <label>Пароль<input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+          <label>Повторити пароль<input name="password_confirm" type="password" autocomplete="new-password" minlength="8" required></label>
+          <button class="submit" type="submit">Створити акаунт</button>
+        </form>
+      </div>
+      <div id="dashboard-view" class="hidden">
+        <div class="status" id="account-status"></div>
+        <div class="dashboard-actions" id="dashboard-actions"></div>
+      </div>
+      <div id="portal-message" class="message" role="status" aria-live="polite"></div>
+    </section>
+    <div class="foot">Data Engineering Mentor · Індивідуальне навчання</div>
+  </main>
+</body>
+</html>
