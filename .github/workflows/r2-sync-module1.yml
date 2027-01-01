@@ -18,8 +18,6 @@ concurrency:
 
 jobs:
   sync:
-    # This legacy public-repository sync is skipped after Module 1 moves to private storage.
-    if: ${{ hashFiles('Module_1_Data_Engineering_Basics/**') != '' }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -44,6 +42,8 @@ jobs:
           test -n "$R2_SECRET_ACCESS_KEY" || { echo "Missing R2_SECRET_ACCESS_KEY secret"; exit 1; }
 
       - name: Sync Module 1 to private R2 bucket
+        # hashFiles is evaluated at step level; an absent public module is a safe no-op.
+        if: ${{ hashFiles('Module_1_Data_Engineering_Basics/**') != '' }}
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
