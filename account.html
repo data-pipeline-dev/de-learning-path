@@ -3,86 +3,151 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#202a26">
-  <title>Вхід до Data Engineering Mentor</title>
+  <meta name="theme-color" content="#17251f">
+  <title>Навчальний кабінет · Data Engineering Mentor</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root{--ink:#202a26;--muted:#68766f;--line:#dce5de;--green:#315b45;--sage:#eaf1ec;--bg:#f3f6f3}
+    :root{--ink:#17251f;--muted:#718078;--line:#e3eae5;--green:#24563e;--green-2:#367653;--lime:#c7e5a4;--paper:#f5f7f4;--white:#fff;--nav:#17251f;--shadow:0 18px 55px #17251f0d}
     *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;background:linear-gradient(145deg,#eef3ef,#f8faf8 55%,#e8f0e9);color:var(--ink);font:15px/1.6 "DM Sans",Arial,sans-serif}
-    a{color:var(--green)}
-    .topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px clamp(18px,4vw,56px)}
-    .brand{font:800 15px Manrope,sans-serif;color:var(--green);text-decoration:none;letter-spacing:-.02em}
-    .back{font-size:13px;font-weight:700;text-decoration:none}
-    .shell{width:min(100% - 32px,520px);margin:clamp(24px,7vh,72px) auto 56px}
-    .card{padding:clamp(24px,5vw,42px);background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 22px 60px #20362912}
-    .eyebrow{font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#789681}
-    h1{margin:10px 0 8px;font:800 clamp(26px,5vw,34px)/1.15 Manrope,sans-serif;letter-spacing:-.035em}
-    .intro{margin:0 0 24px;color:var(--muted);font-size:14px}
-    .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;background:#f0f4f0;border-radius:11px;margin:20px 0}
-    .tab{border:0;border-radius:8px;padding:10px;background:transparent;color:#68766f;font:700 13px "DM Sans";cursor:pointer}
-    .tab[aria-selected=true]{background:#fff;color:var(--green);box-shadow:0 2px 8px #20362912}
-    form{display:grid;gap:13px}
-    label{display:grid;gap:6px;font-size:12px;font-weight:700;color:#46564b}
-    input{width:100%;padding:12px 13px;border:1px solid #cfdad2;border-radius:9px;background:#fff;color:var(--ink);font:14px "DM Sans"}
-    input:focus{outline:3px solid #e4eee6;border-color:#789681}
-    .submit{margin-top:5px;border:0;border-radius:10px;padding:13px 16px;background:var(--green);color:#fff;font:800 14px "DM Sans";cursor:pointer}
-    .submit:disabled{opacity:.6;cursor:wait}
-    .message{display:none;margin:16px 0 0;padding:13px 15px;border:1px solid #dce8de;border-left:4px solid #789681;border-radius:10px;background:#f4f8f4;color:#34483a;font-size:13px;white-space:pre-wrap}
-    .message.show{display:block}.message.error{border-color:#efd8d4;border-left-color:#b65b4d;background:#fff6f4;color:#773d35}
-    .setup{margin:0 0 16px;padding:13px 15px;border-radius:10px;background:#fff6e9;border:1px solid #efdfc7;color:#62451f;font-size:13px}
+    body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.6 "DM Sans",Arial,sans-serif}
+    a{color:inherit}
+    button,input{font:inherit}
+    .topbar{height:76px;padding:0 clamp(20px,5vw,76px);display:flex;align-items:center;justify-content:space-between;background:var(--white);border-bottom:1px solid var(--line)}
+    .brand{display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none;font:800 13px Manrope,sans-serif;letter-spacing:.055em}
+    .brand-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:var(--green);color:#fff;font:800 17px Manrope}
+    .topbar-right{display:flex;align-items:center;gap:22px}
+    .topbar-link{color:#53635a;text-decoration:none;font-size:12px;font-weight:700}
+    .topbar-link:hover{color:var(--green)}
+    .topbar-pill{padding:8px 12px;border:1px solid var(--line);border-radius:9px;color:var(--green);font-size:11px;font-weight:800;text-decoration:none}
+    .page{width:min(1320px,100% - 48px);margin:34px auto 70px}
+    .auth-layout{min-height:calc(100vh - 180px);display:grid;grid-template-columns:minmax(0,1.08fr) minmax(390px,.92fr);overflow:hidden;border:1px solid var(--line);border-radius:24px;background:#fff;box-shadow:var(--shadow)}
+    .auth-story{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:620px;padding:clamp(34px,5vw,72px);overflow:hidden;background:#17251f;color:#fff}
+    .auth-story:before,.auth-story:after{content:"";position:absolute;border:1px solid #ffffff1c;border-radius:50%;pointer-events:none}
+    .auth-story:before{width:540px;height:540px;right:-180px;bottom:-240px}
+    .auth-story:after{width:370px;height:370px;right:-95px;bottom:-155px}
+    .story-label,.story-content,.story-bottom{position:relative;z-index:1}
+    .story-label{display:flex;align-items:center;gap:10px;color:#c7e5a4;font-size:10px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+    .story-label:before{content:"";width:24px;height:2px;background:#c7e5a4}
+    .story-content{max-width:570px;margin:65px 0}
+    .story-content h2{margin:0 0 20px;font:800 clamp(36px,5vw,62px)/1.06 Manrope,sans-serif;letter-spacing:-.055em}
+    .story-content h2 span{color:#c7e5a4}
+    .story-content p{max-width:440px;margin:0;color:#bdc9c1;font-size:15px;line-height:1.8}
+    .story-points{display:grid;gap:13px;margin-top:34px}
+    .story-point{display:flex;align-items:center;gap:12px;color:#e2eae4;font-size:12px;font-weight:600}
+    .point-icon{width:28px;height:28px;display:grid;place-items:center;border:1px solid #ffffff2b;border-radius:9px;color:#c7e5a4}
+    .story-bottom{display:flex;align-items:center;gap:10px;color:#8fa096;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+    .story-bottom strong{color:#dce8de}
+    .auth-panel{padding:clamp(28px,5vw,66px);display:flex;flex-direction:column;justify-content:center}
+    .eyebrow{color:#789681;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+    h1{margin:10px 0 8px;font:800 clamp(27px,3vw,38px)/1.15 Manrope,sans-serif;letter-spacing:-.045em}
+    .intro{margin:0 0 26px;color:var(--muted);font-size:13px;line-height:1.75}
+    .tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;margin:8px 0 22px;border-radius:11px;background:#f0f4f0}
+    .tab{border:0;border-radius:8px;padding:11px;background:transparent;color:#718078;font:700 12px "DM Sans";cursor:pointer}
+    .tab[aria-selected=true]{background:#fff;color:var(--green);box-shadow:0 2px 9px #17251f12}
+    form{display:grid;gap:15px}
+    label{display:grid;gap:7px;color:#46564b;font-size:11px;font-weight:800}
+    input{width:100%;min-height:46px;padding:12px 14px;border:1px solid #d6e0d8;border-radius:10px;background:#fff;color:var(--ink);font:13px "DM Sans";transition:border-color .15s,box-shadow .15s}
+    input:focus{outline:0;border-color:#6e9a7a;box-shadow:0 0 0 4px #e9f2eb}
+    .submit{min-height:48px;margin-top:7px;border:0;border-radius:10px;padding:13px 18px;background:var(--green);color:#fff;font:800 13px "DM Sans";cursor:pointer;transition:transform .15s,background .15s}
+    .submit:hover{background:#19462f;transform:translateY(-1px)}
+    .submit:disabled{opacity:.6;cursor:wait;transform:none}
+    .auth-note{margin:18px 0 0;color:#89958d;font-size:10px;line-height:1.7}
+    .setup{margin:0 0 16px;padding:13px 15px;border-radius:10px;background:#fff6e9;border:1px solid #efdfc7;color:#62451f;font-size:12px}
     .hidden{display:none!important}
-    .status{margin-top:20px;padding:18px;border-radius:13px;background:#f3f7f3;border:1px solid var(--line)}
-    .status strong{display:block;margin-bottom:5px;color:var(--green)}
-    .status p{margin:0;color:var(--muted);font-size:13px}
-    .dashboard-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-    .linkbtn,.signout{display:inline-flex;align-items:center;justify-content:center;padding:11px 14px;border:1px solid var(--line);border-radius:9px;text-decoration:none;font:700 12px "DM Sans";background:#fff;color:var(--green);cursor:pointer}
-    .signout{background:#f7f9f7;color:#59675e}
-    .progress-section{margin-top:22px;padding-top:22px;border-top:1px solid var(--line)}
-    .progress-heading h2{margin:5px 0;font:800 22px/1.2 Manrope,sans-serif;letter-spacing:-.03em}
-    .progress-heading p{margin:0;color:var(--muted);font-size:13px}
-    .course-progress-summary{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;margin:18px 0;padding:18px;background:#f4f8f4;border:1px solid var(--line);border-radius:14px}
-    .progress-ring{display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:conic-gradient(var(--green) var(--progress),#e3ebe4 0);position:relative}
-    .progress-ring:before{content:"";position:absolute;inset:7px;border-radius:50%;background:#f4f8f4}
-    .progress-ring strong{position:relative;font:800 18px Manrope,sans-serif;color:var(--green)}
-    .course-progress-copy strong{display:block;font:800 16px Manrope,sans-serif;color:var(--ink)}
-    .course-progress-copy span{display:block;margin-top:4px;color:var(--muted);font-size:12px}
-    .progress-track{height:7px;margin-top:10px;overflow:hidden;border-radius:99px;background:#e5ece6}
-    .progress-track span{display:block;height:100%;border-radius:99px;background:var(--green);transition:width .25s ease}
-    .module-progress-list{display:grid;gap:10px}
-    .module-progress-card{padding:15px 16px;border:1px solid var(--line);border-radius:12px;background:#fff}
-    .module-progress-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-    .module-progress-title{font-weight:800;font-size:13px}
-    .module-progress-count{white-space:nowrap;color:var(--muted);font-size:11px;font-weight:700}
-    .module-progress-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:9px}
-    .module-progress-bottom .progress-track{flex:1;margin:0;height:6px}
-    .module-progress-percent{min-width:36px;text-align:right;color:var(--green);font-size:11px;font-weight:800}
-    .module-completed-list{margin:9px 0 0;padding-left:18px;color:var(--muted);font-size:11px}
+    .message{display:none;margin:16px 0 0;padding:13px 15px;border:1px solid #dce8de;border-left:4px solid #789681;border-radius:10px;background:#f4f8f4;color:#34483a;font-size:12px;white-space:pre-wrap}
+    .message.show{display:block}.message.error{border-color:#efd8d4;border-left-color:#b65b4d;background:#fff6f4;color:#773d35}
+    .dashboard-view{display:grid;gap:22px}
+    .dashboard-welcome{position:relative;display:flex;justify-content:space-between;align-items:center;gap:25px;min-height:220px;padding:clamp(26px,4vw,48px);overflow:hidden;border-radius:22px;background:var(--nav);color:#fff}
+    .dashboard-welcome:after{content:"";position:absolute;width:330px;height:330px;right:5%;top:-190px;border:1px solid #ffffff20;border-radius:50%;box-shadow:0 0 0 42px #ffffff08,0 0 0 84px #ffffff05}
+    .welcome-copy{position:relative;z-index:1;max-width:650px}
+    .welcome-copy .eyebrow{color:#b9d99b}
+    .welcome-copy h1{margin:12px 0;font-size:clamp(30px,4vw,46px)}
+    .welcome-copy p{margin:0;color:#bdc9c1;font-size:13px}
+    .welcome-symbol{position:relative;z-index:1;display:grid;place-items:center;width:112px;height:112px;flex:0 0 112px;border:1px solid #ffffff38;border-radius:30px;background:#ffffff0b;color:#c7e5a4;font:800 48px Manrope;transform:rotate(7deg)}
+    .dashboard-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
+    .main-column,.side-column{display:grid;gap:18px;min-width:0}
+    .panel{padding:24px;border:1px solid var(--line);border-radius:17px;background:#fff;box-shadow:0 8px 28px #17251f06}
+    .panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:17px}
+    .panel-heading h2{margin:3px 0 0;font:800 20px Manrope;letter-spacing:-.035em}
+    .panel-heading p{margin:5px 0 0;color:var(--muted);font-size:11px}
+    .status{display:flex;align-items:flex-start;gap:13px;padding:17px;border:1px solid #dce8de;border-radius:13px;background:#f4f8f4}
+    .status:before{content:"✓";display:grid;place-items:center;width:28px;height:28px;flex:0 0 28px;border-radius:9px;background:#e2efdf;color:var(--green);font-weight:900}
+    .status strong{display:block;margin:1px 0 4px;color:var(--green);font:800 13px Manrope}
+    .status p{margin:0;color:#64736a;font-size:11px;line-height:1.6}
+    .status:has(strong):not(:has(p)){align-items:center}
+    .progress-section{padding:0;border:0;background:transparent;box-shadow:none}
+    .course-progress-summary{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;margin:0 0 17px;padding:20px;border:1px solid var(--line);border-radius:14px;background:#f7faf7}
+    .progress-ring{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:conic-gradient(var(--green-2) var(--progress),#e3ebe4 0);position:relative}
+    .progress-ring:before{content:"";position:absolute;inset:7px;border-radius:50%;background:#f7faf7}
+    .progress-ring strong{position:relative;font:800 19px Manrope;color:var(--green)}
+    .course-progress-copy strong{display:block;font:800 15px Manrope;color:var(--ink)}
+    .course-progress-copy span{display:block;margin-top:4px;color:var(--muted);font-size:11px}
+    .progress-track{height:7px;margin-top:11px;overflow:hidden;border-radius:99px;background:#e5ece6}
+    .progress-track span{display:block;height:100%;border-radius:99px;background:var(--green-2);transition:width .25s ease}
+    .module-progress-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+    .module-progress-card{min-width:0;padding:15px;border:1px solid var(--line);border-radius:12px;background:#fff;transition:border-color .15s,transform .15s}
+    .module-progress-card:hover{border-color:#b9cdbd;transform:translateY(-2px)}
+    .module-progress-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+    .module-progress-title{font-weight:800;font-size:11px;line-height:1.5}
+    .module-progress-count{white-space:nowrap;color:var(--muted);font-size:9px;font-weight:700}
+    .module-progress-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:11px}
+    .module-progress-bottom .progress-track{flex:1;margin:0;height:5px}
+    .module-progress-percent{min-width:30px;text-align:right;color:var(--green);font-size:10px;font-weight:800}
+    .module-completed-list{margin:9px 0 0;padding-left:16px;color:var(--muted);font-size:10px}
     .module-completed-list li+li{margin-top:2px}
-    .module-open{display:inline-block;margin-top:8px;font-size:11px;font-weight:800;text-decoration:none}
-    .progress-loading,.progress-error{padding:14px;border:1px solid var(--line);border-radius:10px;background:#f7f9f7;color:var(--muted);font-size:12px}
+    .module-open{display:inline-block;margin-top:9px;color:var(--green);font-size:10px;font-weight:800;text-decoration:none}
+    .module-open:hover{text-decoration:underline}
+    .module-locked{color:#87928b}
+    .progress-loading,.progress-error{padding:14px;border:1px solid var(--line);border-radius:10px;background:#f7f9f7;color:var(--muted);font-size:11px}
     .progress-error{border-color:#efd8d4;background:#fff6f4;color:#773d35}
-    @media(max-width:480px){.course-progress-summary{grid-template-columns:1fr;justify-items:start}.module-progress-top{display:block}.module-progress-count{display:block;margin-top:3px}.module-progress-bottom{gap:8px}}
-    .foot{text-align:center;margin-top:18px;color:#89958d;font-size:11px}
-    @media(max-width:480px){.topbar{align-items:flex-start}.card{border-radius:17px}}
+    .side-card{padding:22px;border:1px solid var(--line);border-radius:16px;background:#fff}
+    .side-card.dark{border-color:var(--nav);background:var(--nav);color:#fff}
+    .side-card h3{margin:5px 0 7px;font:800 16px Manrope}
+    .side-card p{margin:0;color:var(--muted);font-size:11px;line-height:1.7}
+    .side-card.dark p{color:#b8c5bc}
+    .side-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:#eaf2eb;color:var(--green);font-size:17px}
+    .side-card.dark .side-icon{background:#ffffff14;color:#c7e5a4}
+    .dashboard-actions{display:grid;gap:9px;margin-top:16px}
+    .linkbtn,.signout{display:flex;align-items:center;justify-content:center;min-height:43px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;font:800 11px "DM Sans";background:#fff;color:var(--green);cursor:pointer}
+    .linkbtn{background:var(--green);border-color:var(--green);color:#fff}
+    .linkbtn:hover{background:#19462f}
+    .signout{background:#f7f9f7;color:#59675e}
+    .signout:hover{border-color:#cbd7cd}
+    .foot{text-align:center;margin-top:28px;color:#98a39b;font-size:10px}
+    @media(max-width:900px){.auth-layout{grid-template-columns:1fr}.auth-story{min-height:360px;padding:34px}.story-content{margin:38px 0}.story-content h2{font-size:42px}.story-points{grid-template-columns:repeat(3,1fr)}.story-point{align-items:flex-start;font-size:10px}.dashboard-grid{grid-template-columns:1fr}.side-column{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:600px){.topbar{height:64px;padding:0 18px}.topbar-link{display:none}.page{width:calc(100% - 24px);margin:14px auto 38px}.auth-layout{border-radius:17px}.auth-story{min-height:310px;padding:25px}.story-content{margin:30px 0}.story-content h2{font-size:36px}.story-content p{font-size:12px}.story-points{grid-template-columns:1fr;gap:8px;margin-top:20px}.auth-panel{padding:27px 22px}.dashboard-welcome{min-height:190px;padding:25px}.welcome-symbol{width:68px;height:68px;flex-basis:68px;border-radius:20px;font-size:30px}.welcome-copy h1{font-size:30px}.welcome-copy p{font-size:11px}.panel{padding:17px}.module-progress-list{grid-template-columns:1fr}.side-column{grid-template-columns:1fr}.course-progress-summary{grid-template-columns:auto 1fr;gap:12px;padding:14px}.progress-ring{width:68px;height:68px}.panel-heading h2{font-size:18px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
   </style>
   <script src="./portal-config.js"></script>
   <script type="module" src="./portal-auth.js"></script>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="./index.html">DATA ENGINEERING MENTOR</a>
-    <a class="back" href="./index.html">← На головну</a>
+    <a class="brand" href="./index.html"><span class="brand-mark">D</span><span>DATA ENGINEERING MENTOR</span></a>
+    <div class="topbar-right"><a class="topbar-link" href="./index.html#catalog">Програма навчання</a><a class="topbar-pill" href="./index.html">На головну ↗</a></div>
   </header>
-  <main class="shell">
-    <section class="card">
-      <div class="eyebrow">Student portal</div>
-      <h1 id="page-title">Твій навчальний кабінет</h1>
-      <p class="intro" id="page-intro">Увійди або створи обліковий запис. Доступ до навчання відкривається після підтвердження email та схвалення ментором.</p>
-      <div id="setup-warning" class="setup hidden"></div>
-      <div id="auth-view">
+  <main class="page">
+    <div id="setup-warning" class="setup hidden"></div>
+    <section id="auth-view" class="auth-layout">
+      <div class="auth-story">
+        <div class="story-label">Твій простір для розвитку</div>
+        <div class="story-content">
+          <h2>Від першого кроку до <span>Data Engineer.</span></h2>
+          <p>Послідовна програма, практичні завдання та підтримка ментора — в одному навчальному просторі.</p>
+          <div class="story-points">
+            <div class="story-point"><span class="point-icon">↗</span>Навчання крок за кроком</div>
+            <div class="story-point"><span class="point-icon">⌁</span>Практика на реальних кейсах</div>
+            <div class="story-point"><span class="point-icon">✓</span>Особистий прогрес</div>
+          </div>
+        </div>
+        <div class="story-bottom"><strong>Data Engineering Mentor</strong><span>·</span>Learn by building</div>
+      </div>
+      <div class="auth-panel">
+        <div class="eyebrow">Student workspace</div>
+        <h1 id="page-title">Твій навчальний кабінет</h1>
+        <p class="intro" id="page-intro">Увійди або створи обліковий запис. Доступ до навчання відкривається після підтвердження email та схвалення ментором.</p>
         <div class="tabs" role="tablist" aria-label="Вхід або реєстрація">
           <button class="tab" type="button" data-mode="login" aria-selected="true">Вхід</button>
           <button class="tab" type="button" data-mode="signup" aria-selected="false">Реєстрація</button>
@@ -90,34 +155,54 @@
         <form id="login-form">
           <label>Email<input name="email" type="email" autocomplete="email" required></label>
           <label>Пароль<input name="password" type="password" autocomplete="current-password" minlength="8" required></label>
-          <button class="submit" type="submit">Увійти</button>
+          <button class="submit" type="submit">Увійти до кабінету <span aria-hidden="true">→</span></button>
         </form>
         <form id="signup-form" class="hidden">
           <label>Ім'я та прізвище<input name="display_name" type="text" autocomplete="name" maxlength="120" required></label>
           <label>Email<input name="email" type="email" autocomplete="email" required></label>
           <label>Пароль<input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
           <label>Повторити пароль<input name="password_confirm" type="password" autocomplete="new-password" minlength="8" required></label>
-          <button class="submit" type="submit">Створити акаунт</button>
+          <button class="submit" type="submit">Створити акаунт <span aria-hidden="true">→</span></button>
         </form>
+        <p class="auth-note">Після реєстрації підтвердь email. Доступ до матеріалів буде активовано після схвалення акаунта ментором.</p>
       </div>
-      <div id="dashboard-view" class="hidden">
-        <div class="status" id="account-status"></div>
-        <section id="student-progress" class="progress-section hidden" aria-labelledby="progress-heading">
-          <div class="progress-heading">
-            <div>
-              <div class="eyebrow">Навчальний прогрес</div>
-              <h2 id="progress-heading">Мій прогрес</h2>
-              <p>Завершені уроки та практичні матеріали зберігаються у твоєму акаунті.</p>
-            </div>
-          </div>
-          <div id="course-progress-summary" class="course-progress-summary"></div>
-          <div id="module-progress-list" class="module-progress-list"></div>
-        </section>
-        <div class="dashboard-actions" id="dashboard-actions"></div>
-      </div>
-      <div id="portal-message" class="message" role="status" aria-live="polite"></div>
     </section>
-    <div class="foot">Data Engineering Mentor · Індивідуальне навчання</div>
+    <section id="dashboard-view" class="dashboard-view hidden">
+      <div class="dashboard-welcome">
+        <div class="welcome-copy"><div class="eyebrow">Твій навчальний простір</div><h1 id="dashboard-greeting">Продовжуй свій шлях у Data Engineering</h1><p id="dashboard-subtitle">Тут зібрані твій прогрес, доступ до навчання та наступні кроки.</p></div>
+        <div class="welcome-symbol" aria-hidden="true">DE</div>
+      </div>
+      <div class="dashboard-grid">
+        <div class="main-column">
+          <section class="panel">
+            <div class="panel-heading"><div><div class="eyebrow">Обліковий запис</div><h2>Статус доступу</h2><p>Актуальна інформація про твій акаунт.</p></div></div>
+            <div class="status" id="account-status"></div>
+          </section>
+          <section id="student-progress" class="panel progress-section hidden" aria-labelledby="progress-heading">
+            <div class="panel-heading progress-heading">
+              <div><div class="eyebrow">Твій результат</div><h2 id="progress-heading">Прогрес навчання</h2><p>Завершені уроки та практичні матеріали зберігаються у твоєму акаунті.</p></div>
+            </div>
+            <div id="course-progress-summary" class="course-progress-summary"></div>
+            <div id="module-progress-list" class="module-progress-list"></div>
+          </section>
+        </div>
+        <aside class="side-column">
+          <section class="side-card dark"><div class="side-icon">✦</div><h3>Наступний крок</h3><p>Продовжуй навчання послідовно. Наступний модуль відкриється після завершення поточного.</p><div class="dashboard-actions" id="dashboard-actions"></div></section>
+          <section class="side-card"><div class="side-icon">⌂</div><h3>Навчальна програма</h3><p>Переглянь структуру курсу та теми, які входять до навчання.</p><a class="linkbtn" style="margin-top:15px" href="./index.html#catalog">Переглянути програму →</a></section>
+        </aside>
+      </div>
+    </section>
+    <div id="portal-message" class="message" role="status" aria-live="polite"></div>
+    <div class="foot">Data Engineering Mentor <span aria-hidden="true">·</span> Індивідуальне навчання</div>
   </main>
+  <script>
+    // Keep the greeting area in sync with the existing authentication controller.
+    const titleObserver = new MutationObserver(() => {
+      const title = document.getElementById("page-title");
+      const greeting = document.getElementById("dashboard-greeting");
+      if (title && greeting && title.textContent.trim()) greeting.textContent = title.textContent;
+    });
+    titleObserver.observe(document.getElementById("page-title"), {childList:true,characterData:true,subtree:true});
+  </script>
 </body>
 </html>
