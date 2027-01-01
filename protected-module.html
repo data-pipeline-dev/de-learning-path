@@ -74,7 +74,7 @@
 
     function normalizeCoursePath(value) {
       if (typeof value !== "string" || !value || value.startsWith("/") ||
-          value.includes("\\\\") || value.includes("?") || value.includes("#")) return null;
+          value.includes("\\") || value.includes("?") || value.includes("#")) return null;
       let parts;
       try {
         parts = value.split("/").map(part => decodeURIComponent(part));
@@ -82,7 +82,7 @@
         return null;
       }
       if (parts.some(part => !part || part === "." || part === ".." ||
-          part.includes("/") || part.includes("\\\\") ||
+          part.includes("/") || part.includes("\\") ||
           /[\\u0000-\\u001f\\u007f]/.test(part))) return null;
       if (!MODULES.has(parts[0]) || parts.length < 2) return null;
       return parts.join("/");
@@ -101,10 +101,19 @@
       if (!session?.access_token) throw new Error("Немає активної сесії.");
       const controller = navigator.serviceWorker.controller;
       if (!controller) throw new Error("Захищений переглядач ще не активовано. Онови сторінку.");
-      controller.postMessage({
-        type: "SET_PRIVATE_COURSE_TOKEN",
-        token: session.access_token,
-        expiresAt: (session.expires_at || 0) * 1000
+      const channel = new MessageChannel();
+      await new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => reject(new Error("Не вдалося оновити сесію захищеного переглядача.")), 5000);
+        channel.port1.onmessage = event => {
+          clearTimeout(timeout);
+          if (event.data?.ok) resolve();
+          else reject(new Error("Не вдалося зберегти сесію захищеного переглядача."));
+        };
+        controller.postMessage({
+          type: "SET_PRIVATE_COURSE_TOKEN",
+          token: session.access_token,
+          expiresAt: (session.expires_at || 0) * 1000
+        }, [channel.port2]);
       });
       return session;
     }
