@@ -12,7 +12,7 @@ let supabase;
 let currentUser;
 let students = [];
 let activeFilter = "all";
-let busyIds = new Set();
+const busyIds = new Set();
 
 function showNotice(message, isError = false) {
   notice.textContent = message;
@@ -84,6 +84,15 @@ function render() {
       reject.addEventListener("click",()=>showRejectForm(card,student));
       actions.append(reject);
     }
+    if (student.approval_status !== "pending") {
+      const reopen = document.createElement("button");
+      reopen.type = "button";
+      reopen.className = "action";
+      reopen.textContent = "Повернути на розгляд";
+      reopen.disabled = busyIds.has(student.id);
+      reopen.addEventListener("click",()=>reviewStudent(student.id,"pending",""));
+      actions.append(reopen);
+    }
     card.append(details,actions);
     studentsEl.append(card);
   }
@@ -117,12 +126,15 @@ async function reviewStudent(id, status, reason) {
   if (busyIds.has(id)) return;
   busyIds.add(id);
   render();
+  const reviewed = status === "pending" ? null : new Date().toISOString();
   const {data,error} = await supabase.from("profiles").update({
     approval_status:status,
     rejection_reason:status==="rejected"?reason:null,
-    reviewed_at:new Date().toISOString(),
-    reviewed_by:currentUser.id
-  }).eq("id",id).eq("role","student").select("id,display_name,role,approval_status,created_at,reviewed_at,reviewed_by,rejection_reason").maybeSingle();
+    reviewed_at:reviewed,
+    reviewed_by:status==="pending"?null:currentUser.id
+  }).eq("id",id).eq("role","student")
+    .select("id,display_name,role,approval_status,created_at,reviewed_at,reviewed_by,rejection_reason")
+    .maybeSingle();
   busyIds.delete(id);
   if (error) {
     showNotice("Не вдалося зберегти рішення: "+error.message,true);
@@ -136,7 +148,12 @@ async function reviewStudent(id, status, reason) {
   }
   const index = students.findIndex(s=>s.id===id);
   if (index>=0) students[index]=data;
-  showNotice(status==="approved"?"Заявку схвалено. Доступ до матеріалів активовано.":"Заявку відхилено. Причину збережено.");
+  const messages = {
+    approved:"Заявку схвалено. Доступ до матеріалів активовано.",
+    rejected:"Заявку відхилено. Причину збережено.",
+    pending:"Заявку повернуто на повторний розгляд. Доступ до матеріалів призупинено."
+  };
+  showNotice(messages[status]);
   render();
 }
 async function loadStudents() {
