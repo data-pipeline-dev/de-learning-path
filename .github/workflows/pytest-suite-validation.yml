@@ -74,15 +74,26 @@ jobs:
           MODULE_11: ${{ steps.filter.outputs.module_11 }}
           MODULE_12: ${{ steps.filter.outputs.module_12 }}
         run: |
-          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
-            echo 'modules=["Module_5_Python_Data_Work","Module_6_PostgreSQL_Modeling","Module_7_ETL_Pipelines","Module_8_Docker","Module_9_Spark","Module_10_Data_Quality","Module_11_Airflow","Module_12_Final_Project"]' >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
           modules='[]'
           add_module() {
-            modules=$(jq -c --arg module "$1" '. + [$module]' <<< "$modules")
+            local module="$1"
+            if [[ -d "$module" ]]; then
+              modules=$(jq -c --arg module "$module" '. + [$module]' <<< "$modules")
+            fi
           }
+
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            add_module "Module_5_Python_Data_Work"
+            add_module "Module_6_PostgreSQL_Modeling"
+            add_module "Module_7_ETL_Pipelines"
+            add_module "Module_8_Docker"
+            add_module "Module_9_Spark"
+            add_module "Module_10_Data_Quality"
+            add_module "Module_11_Airflow"
+            add_module "Module_12_Final_Project"
+            echo "modules=$modules" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
 
           if [[ "$SHARED" == "true" || "$MODULE_5" == "true" ]]; then add_module "Module_5_Python_Data_Work"; fi
           if [[ "$SHARED" == "true" || "$MODULE_6" == "true" ]]; then add_module "Module_6_PostgreSQL_Modeling"; fi
