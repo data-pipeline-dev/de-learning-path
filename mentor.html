@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#202a26">
+  <title>Кабінет ментора · Data Engineering Mentor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./mentor-dashboard.css">
+  <script src="./portal-config.js"></script>
+  <script type="module" src="./mentor-dashboard.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./index.html">DATA ENGINEERING MENTOR</a>
+    <nav><a href="./account.html">Мій акаунт</a><a href="./index.html">На головну</a></nav>
+  </header>
+  <main class="shell">
+    <section class="heading">
+      <div><div class="eyebrow">MENTOR WORKSPACE</div><h1>Кабінет ментора</h1><p>Заявки студентів та керування доступом до навчальних матеріалів.</p></div>
+      <button id="refresh" class="secondary" type="button">↻ Оновити</button>
+    </section>
+    <div id="notice" class="notice" role="status" aria-live="polite">Перевіряємо доступ…</div>
+    <section id="workspace" class="hidden">
+      <div class="stats">
+        <article><span>Очікують розгляду</span><strong id="pending-count">0</strong></article>
+        <article><span>Схвалені</span><strong id="approved-count">0</strong></article>
+        <article><span>Відхилені</span><strong id="rejected-count">0</strong></article>
+        <article><span>Усього студентів</span><strong id="total-count">0</strong></article>
+      </div>
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="Пошук за ім’ям…" aria-label="Пошук студентів">
+        <div class="filters" role="group" aria-label="Фільтр заявок">
+          <button type="button" data-filter="all" aria-pressed="true">Усі</button>
+          <button type="button" data-filter="pending" aria-pressed="false">Очікують</button>
+          <button type="button" data-filter="approved" aria-pressed="false">Схвалені</button>
+          <button type="button" data-filter="rejected" aria-pressed="false">Відхилені</button>
+        </div>
+      </div>
+      <div id="students" class="students"></div>
+      <div id="empty" class="empty hidden">За цим фільтром студентів не знайдено.</div>
+    </section>
+  </main>
+</body>
+</html>

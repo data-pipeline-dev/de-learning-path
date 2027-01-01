@@ -85,6 +85,13 @@ if (!config.supabaseUrl || !config.supabasePublishableKey ||
       const roleLabel = profile.role === "mentor" ? "Обліковий запис ментора активний." : "Твій доступ до навчання активовано.";
       status.innerHTML = "<strong>Доступ підтверджено</strong><p></p>";
       status.querySelector("p").textContent = roleLabel;
+      if (profile.role === "mentor") {
+        const mentorLink = document.createElement("a");
+        mentorLink.className = "linkbtn";
+        mentorLink.href = "./mentor.html";
+        mentorLink.textContent = "Відкрити кабінет ментора →";
+        actions.append(mentorLink);
+      }
       const courseLink = document.createElement("a");
       courseLink.className = "linkbtn";
       courseLink.href = "./index.html#catalog";
