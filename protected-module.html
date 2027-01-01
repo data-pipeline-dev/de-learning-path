@@ -40,16 +40,31 @@
     import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
     const config = window.PORTAL_CONFIG || {};
-    const WORKER = "https://de-mentor-gateway.data-engineering-mentor.workers.dev/";
-    const WORKER_ORIGIN = new URL(WORKER).origin;
-    const PUBLIC_ROOT = "https://data-pipeline-dev.github.io/de-learning-path/";
-    const PREFIX = "Module_1_Data_Engineering_Basics/";
     const params = new URLSearchParams(location.search);
-    let currentPath = params.get("path") || PREFIX + "index.html";
+    const WORKER = "https://de-mentor-gateway.data-engineering-mentor.workers.dev/";
+    const PORTAL_ROOT = new URL("./", location.href);
+    const PROXY_PREFIX = new URL("__private__/", PORTAL_ROOT).pathname;
+    const MODULES = new Set([
+      "Module_1_Data_Engineering_Basics",
+      "Module_2_Git_and_Development_Tools",
+      "Module_3_Python",
+      "Module_4_SQL",
+      "Module_5_Python_Data_Work",
+      "Module_6_PostgreSQL_Modeling",
+      "Module_7_ETL_Pipelines",
+      "Module_8_Docker",
+      "Module_9_Spark",
+      "Module_10_Data_Quality",
+      "Module_11_Airflow",
+      "Module_12_Final_Project"
+    ]);
+    let currentPath = params.get("path") || "Module_1_Data_Engineering_Basics/index.html";
 
     const statusBox = document.getElementById("status");
     const frame = document.getElementById("lesson");
     const retry = document.getElementById("retry");
+    let supabase;
+    let refreshTimer;
 
     function showStatus(message, isError = false) {
       statusBox.textContent = message;
@@ -57,158 +72,190 @@
       statusBox.hidden = false;
     }
 
-    if (!config.supabaseUrl || !config.supabasePublishableKey) {
-      showStatus("Не налаштовано підключення до Supabase. Відкрий навчальний кабінет або звернися до ментора.", true);
-      retry.disabled = true;
-    } else {
-      const supabase = createClient(config.supabaseUrl, config.supabasePublishableKey, {
-        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-      });
-
-      async function getAccessToken() {
-        const { data, error } = await supabase.auth.getSession();
-        if (error) throw error;
-        return data.session?.access_token || null;
+    function normalizeCoursePath(value) {
+      if (typeof value !== "string" || !value || value.startsWith("/") ||
+          value.includes("\\\\") || value.includes("?") || value.includes("#")) return null;
+      let parts;
+      try {
+        parts = value.split("/").map(part => decodeURIComponent(part));
+      } catch {
+        return null;
       }
-
-      function validModulePath(path) {
-        return typeof path === "string" &&
-          path.startsWith(PREFIX) &&
-          !path.split("/").some(part => part === "." || part === "..");
-      }
-
-      function publicUrl(path) {
-        return new URL(path.replace(/^\/+/, ""), PUBLIC_ROOT).href;
-      }
-
-      async function fetchPrivate(path) {
-        const token = await getAccessToken();
-        if (!token) {
-          showStatus("Спочатку увійди до свого акаунта. Після входу повернися до Модуля 1.", true);
-          return null;
-        }
-        const response = await fetch(WORKER + path.split("/").map(encodeURIComponent).join("/"), {
-          method: "GET",
-          headers: { Authorization: "Bearer " + token }
-        });
-        if (!response.ok) {
-          const message = (await response.text()).slice(0, 300);
-          if (response.status === 401) {
-            showStatus("Сесія відсутня або завершилася. Увійди до акаунта та спробуй ще раз.", true);
-          } else if (response.status === 403) {
-            showStatus("Доступ ще не підтверджено або профіль не має дозволу. Перевір статус у навчальному кабінеті.", true);
-          } else {
-            showStatus("Не вдалося завантажити матеріал (" + response.status + "): " + message, true);
-          }
-          return null;
-        }
-        return response;
-      }
-
-      function installFrameNavigation() {
-        const doc = frame.contentDocument;
-        if (!doc) return;
-        doc.addEventListener("click", async event => {
-          const anchor = event.target.closest && event.target.closest("a[href]");
-          if (!anchor || event.defaultPrevented || event.button !== 0 ||
-              event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
-              anchor.target === "_blank") return;
-
-          const rawHref = anchor.getAttribute("href") || "";
-          if (!rawHref || rawHref.startsWith("#") || rawHref.startsWith("mailto:") ||
-              rawHref.startsWith("tel:") || rawHref.startsWith("javascript:")) return;
-
-          let target;
-          try { target = new URL(anchor.href, doc.baseURI); } catch { return; }
-          if (target.origin !== WORKER_ORIGIN) return;
-
-          event.preventDefault();
-
-          const targetPath = decodeURIComponent(target.pathname.replace(/^\/+/, ""));
-          if (!validModulePath(targetPath)) {
-            location.href = publicUrl(targetPath) + target.search + target.hash;
-            return;
-          }
-
-          if (anchor.hasAttribute("download")) {
-            const response = await fetchPrivate(targetPath);
-            if (!response) return;
-            const blob = await response.blob();
-            const blobUrl = URL.createObjectURL(blob);
-            const download = document.createElement("a");
-            download.href = blobUrl;
-            download.download = anchor.getAttribute("download") || targetPath.split("/").pop();
-            document.body.append(download);
-            download.click();
-            download.remove();
-            setTimeout(() => URL.revokeObjectURL(blobUrl), 30000);
-            return;
-          }
-
-          await loadPage(targetPath + target.search + target.hash);
-        }, true);
-      }
-
-      async function loadPage(pathWithHash) {
-        const [pathPart, hashPart] = pathWithHash.split("#", 2);
-        const path = pathPart.split("?")[0];
-        if (!validModulePath(path)) {
-          showStatus("Некоректний шлях до навчального матеріалу.", true);
-          return;
-        }
-        showStatus("Завантажуємо навчальний матеріал…");
-        const response = await fetchPrivate(path);
-        if (!response) return;
-        const type = response.headers.get("Content-Type") || "";
-        if (!type.includes("text/html")) {
-          showStatus("Отримано файл не HTML-формату. Для завантаження використовуй посилання на файл у сторінці.", true);
-          return;
-        }
-
-        let html = await response.text();
-        html = html.replace(
-          /(<script\b[^>]*\bsrc=["'])(?:\.\.\/|\.\/)*course-navigation\.js(["'][^>]*>)/gi,
-          "$1" + PUBLIC_ROOT + "course-navigation.js$2"
-        );
-
-        const baseTag = '<base href="' + WORKER + path.slice(0, path.lastIndexOf("/") + 1) + '">';
-        if (/<head[^>]*>/i.test(html)) {
-          html = html.replace(/<head([^>]*)>/i, "<head$1>" + baseTag);
-        } else {
-          html = baseTag + html;
-        }
-
-        currentPath = path;
-        frame.hidden = false;
-        frame.onload = () => {
-          installFrameNavigation();
-          showStatus("Матеріал відкрито. Доступ перевіряється Worker під час кожного завантаження.");
-          if (hashPart) {
-            const target = frame.contentDocument.getElementById(decodeURIComponent(hashPart));
-            if (target) target.scrollIntoView();
-          }
-        };
-        frame.srcdoc = html;
-      }
-
-      async function start() {
-        try {
-          const token = await getAccessToken();
-          if (!token) {
-            frame.hidden = true;
-            showStatus("Для перегляду матеріалів увійди до акаунта. " +
-              "Після входу відкрий Модуль 1 ще раз.", true);
-            return;
-          }
-          await loadPage(currentPath);
-        } catch (error) {
-          showStatus("Не вдалося перевірити сесію Supabase. Спробуй оновити сторінку.", true);
-        }
-      }
-
-      retry.addEventListener("click", start);
-      start();
+      if (parts.some(part => !part || part === "." || part === ".." ||
+          part.includes("/") || part.includes("\\\\") ||
+          /[\\u0000-\\u001f\\u007f]/.test(part))) return null;
+      if (!MODULES.has(parts[0]) || parts.length < 2) return null;
+      return parts.join("/");
     }
+
+    function proxyUrl(path) {
+      const normalized = normalizeCoursePath(path);
+      if (!normalized) throw new Error("Некоректний шлях до матеріалу.");
+      return new URL("__private__/" + normalized.split("/").map(encodeURIComponent).join("/"), PORTAL_ROOT).href;
+    }
+
+    async function publishSessionToWorker() {
+      const { data, error } = await supabase.auth.getSession();
+      if (error) throw error;
+      const session = data.session;
+      if (!session?.access_token) throw new Error("Немає активної сесії.");
+      const controller = navigator.serviceWorker.controller;
+      if (!controller) throw new Error("Захищений переглядач ще не активовано. Онови сторінку.");
+      controller.postMessage({
+        type: "SET_PRIVATE_COURSE_TOKEN",
+        token: session.access_token,
+        expiresAt: (session.expires_at || 0) * 1000
+      });
+      return session;
+    }
+
+    async function waitForServiceWorker() {
+      if (!("serviceWorker" in navigator)) throw new Error("Цей браузер не підтримує Service Worker.");
+      await navigator.serviceWorker.register("./private-course-sw.js", { scope: "./" });
+      await navigator.serviceWorker.ready;
+      if (!navigator.serviceWorker.controller) {
+        await new Promise((resolve, reject) => {
+          const timeout = setTimeout(() => reject(new Error("Не вдалося активувати захищений переглядач. Онови сторінку.")), 7000);
+          navigator.serviceWorker.addEventListener("controllerchange", () => {
+            clearTimeout(timeout);
+            resolve();
+          }, { once: true });
+        });
+      }
+    }
+
+    async function fetchPrivate(path) {
+      const response = await fetch(proxyUrl(path), { cache: "no-store", credentials: "same-origin" });
+      if (!response.ok) {
+        if (response.status === 401) showStatus("Сесія завершилася. Увійди до акаунта та спробуй ще раз.", true);
+        else if (response.status === 403) showStatus("Доступ не підтверджено. Перевір статус у навчальному кабінеті.", true);
+        else showStatus("Не вдалося завантажити матеріал (" + response.status + ").", true);
+        return null;
+      }
+      return response;
+    }
+
+    function installFrameNavigation() {
+      const doc = frame.contentDocument;
+      if (!doc) return;
+      doc.addEventListener("click", async event => {
+        const anchor = event.target.closest && event.target.closest("a[href]");
+        if (!anchor || event.defaultPrevented || event.button !== 0 ||
+            event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+            anchor.target === "_blank" || anchor.hasAttribute("download")) return;
+
+        const rawHref = anchor.getAttribute("href") || "";
+        if (!rawHref || rawHref.startsWith("#") || /^(mailto:|tel:|javascript:)/i.test(rawHref)) return;
+
+        let target;
+        try { target = new URL(anchor.href, doc.baseURI); } catch { return; }
+        if (target.origin !== location.origin || !target.pathname.startsWith(PROXY_PREFIX)) return;
+
+        const path = target.pathname.slice(PROXY_PREFIX.length);
+        let normalized;
+        try {
+          normalized = path.split("/").map(part => decodeURIComponent(part)).join("/");
+        } catch {
+          event.preventDefault();
+          showStatus("Некоректне посилання.", true);
+          return;
+        }
+        normalized = normalizeCoursePath(normalized);
+        if (!normalized) {
+          event.preventDefault();
+          showStatus("Посилання виходить за межі приватних навчальних матеріалів.", true);
+          return;
+        }
+
+        event.preventDefault();
+        if (normalized === currentPath && target.hash) {
+          const element = doc.getElementById(decodeURIComponent(target.hash.slice(1)));
+          if (element) element.scrollIntoView();
+          return;
+        }
+        await loadPage(normalized, target.hash);
+      }, true);
+    }
+
+    async function loadPage(path, hash = "") {
+      const normalized = normalizeCoursePath(path);
+      if (!normalized) {
+        showStatus("Некоректний шлях до навчального матеріалу.", true);
+        return;
+      }
+      showStatus("Завантажуємо навчальний матеріал…");
+      const response = await fetchPrivate(normalized);
+      if (!response) return;
+      const type = response.headers.get("Content-Type") || "";
+      if (!type.toLowerCase().includes("text/html")) {
+        showStatus("Це файл для завантаження, а не HTML-сторінка. Використовуй посилання на нього в уроці.", true);
+        return;
+      }
+
+      let html = await response.text();
+      const directory = normalized.slice(0, normalized.lastIndexOf("/") + 1);
+      const baseUrl = new URL("__private__/" + directory.split("/").map(encodeURIComponent).join("/"), PORTAL_ROOT).href;
+      const baseTag = '<base href="' + baseUrl.replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '">';
+      if (/<head[^>]*>/i.test(html)) html = html.replace(/<head([^>]*)>/i, "<head$1>" + baseTag);
+      else html = "<head>" + baseTag + "</head>" + html;
+
+      currentPath = normalized;
+      frame.hidden = false;
+      frame.onload = () => {
+        installFrameNavigation();
+        showStatus("Матеріал відкрито. Запити до файлів проходять через авторизований шлюз.");
+        if (hash) {
+          const id = decodeURIComponent(hash.slice(1));
+          const target = frame.contentDocument.getElementById(id);
+          if (target) target.scrollIntoView();
+        }
+      };
+      frame.srcdoc = html;
+      history.replaceState(null, "", "?path=" + encodeURIComponent(normalized));
+    }
+
+    async function start() {
+      try {
+        if (!config.supabaseUrl || !config.supabasePublishableKey) {
+          showStatus("Не налаштовано підключення до Supabase.", true);
+          retry.disabled = true;
+          return;
+        }
+        supabase = supabase || createClient(config.supabaseUrl, config.supabasePublishableKey, {
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        });
+        const { data, error } = await supabase.auth.getSession();
+        if (error || !data.session) {
+          frame.hidden = true;
+          showStatus("Для перегляду матеріалів увійди до акаунта. Після входу відкрий потрібний модуль ще раз.", true);
+          return;
+        }
+
+        await waitForServiceWorker();
+        await publishSessionToWorker();
+        if (!refreshTimer) {
+          refreshTimer = setInterval(() => publishSessionToWorker().catch(() => {}), 30000);
+          supabase.auth.onAuthStateChange((_event, session) => {
+            const controller = navigator.serviceWorker.controller;
+            if (!session?.access_token) {
+              controller?.postMessage({ type: "CLEAR_PRIVATE_COURSE_TOKEN" });
+              return;
+            }
+            controller?.postMessage({
+              type: "SET_PRIVATE_COURSE_TOKEN",
+              token: session.access_token,
+              expiresAt: (session.expires_at || 0) * 1000
+            });
+          });
+        }
+        await loadPage(currentPath);
+      } catch (error) {
+        showStatus(error?.message || "Не вдалося перевірити доступ. Онови сторінку.", true);
+      }
+    }
+
+    retry.addEventListener("click", start);
+    start();
   </script>
 </body>
 </html>
