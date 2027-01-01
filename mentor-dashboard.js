@@ -229,6 +229,11 @@ function render() {
     card.append(details,actions);
     if (student.approval_status === "approved") {
       card.append(buildStudentProgress(student));
+      const reportLink = document.createElement("a");
+      reportLink.className = "student-report-link";
+      reportLink.href = "./student-progress.html?student_id=" + encodeURIComponent(student.id);
+      reportLink.textContent = "Відкрити детальний звіт →";
+      card.append(reportLink);
     }
     studentsEl.append(card);
   }
