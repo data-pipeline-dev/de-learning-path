@@ -50,11 +50,99 @@ h1{max-width:720px;margin:18px 0 16px;font:800 clamp(38px,5.4vw,66px)/1.04 Manro
 @media(max-width:720px){.hero{grid-template-columns:1fr;padding:30px 24px}.hero-art{min-height:180px}.stats{grid-template-columns:repeat(2,1fr)}.section-head{display:block}.section-head p{margin-top:8px}.roadmap{grid-template-columns:repeat(2,1fr)}.learning-grid{grid-template-columns:1fr}.final-cta{display:block}.final-cta .btn{margin-top:18px}}
 @media(max-width:520px){.module-grid{grid-template-columns:1fr}.roadmap{grid-template-columns:1fr}.tool-grid{grid-template-columns:repeat(2,1fr)}.progress-panel{grid-template-columns:1fr}.hero-copy>p{font-size:15px}.pipeline-row{grid-template-columns:1fr 16px 1fr 16px 1fr}.pipeline-node{min-height:72px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
+
+/* 2027 visual refresh */
+:root{
+  --ink:#18231d;--muted:#65736b;--line:#e1e8e2;--green:#315b45;
+  --sage:#eaf1ec;--bg:#f5f7f5;--shadow:0 18px 48px rgba(24,42,30,.075);
+  --radius-lg:26px;
+}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{background:radial-gradient(ellipse at 12% 0%,#e8f0e9 0,transparent 34%),var(--bg);color:var(--ink)}
+.portal{max-width:1440px;padding:0 clamp(20px,4.4vw,68px) 64px}
+.site-header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:24px;margin:0 calc(clamp(20px,4.4vw,68px)*-1) 26px;padding:15px clamp(20px,4.4vw,68px);background:rgba(248,250,248,.88);border-bottom:1px solid rgba(218,228,220,.8);backdrop-filter:blur(18px)}
+.site-brand{display:flex;align-items:center;gap:11px;color:var(--ink);text-decoration:none;font:800 13px Manrope,sans-serif;letter-spacing:.025em}
+.brand-mark{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#315b45,#203b2b);color:#e9f2eb;font:800 17px Manrope;box-shadow:0 6px 16px #315b452c}
+.site-nav{display:flex;align-items:center;gap:27px}
+.site-nav a{color:#536259;text-decoration:none;font-size:12px;font-weight:700;transition:color .18s}
+.site-nav a:hover{color:var(--green)}
+.site-nav .nav-account{padding:10px 15px;border:1px solid #cbd9ce;border-radius:10px;background:#fff;color:var(--green)}
+.hero{min-height:430px;grid-template-columns:minmax(0,1.12fr) minmax(320px,.88fr);gap:clamp(24px,4vw,64px);padding:clamp(34px,5.5vw,76px);border-radius:30px;background:radial-gradient(circle at 85% 20%,#426b50 0,transparent 30%),linear-gradient(118deg,#17251d 0%,#20382a 58%,#315b45 100%);box-shadow:0 28px 70px rgba(25,49,33,.17)}
+.hero:before{width:650px;height:650px;right:-150px;top:-320px;border-color:#ffffff18}
+.hero:after{content:"";position:absolute;width:360px;height:360px;right:12%;bottom:-270px;border:1px solid #ffffff15;border-radius:50%}
+.hero-copy,.hero-art{z-index:2}
+.kicker{font-size:10px;letter-spacing:.19em}
+.hero .kicker{display:inline-flex;align-items:center;gap:9px;color:#c5d8c9}
+.hero .kicker:before{content:"";width:22px;height:1px;background:#9fbea6}
+h1{max-width:690px;margin:22px 0 18px;font-size:clamp(42px,5.2vw,70px);line-height:1.02;letter-spacing:-.055em}
+.hero-copy>p{max-width:590px;color:#d5e0d7;font-size:16px;line-height:1.8}
+.hero-actions{gap:11px;margin-top:32px}
+.btn{min-height:46px;padding:13px 18px;border-radius:11px;font-size:12px;box-shadow:0 5px 14px #0b1a1030}
+.btn.ghost{background:#ffffff0b;border-color:#ffffff40;box-shadow:none}
+.pipeline{width:min(100%,430px);padding:27px 24px;border-color:#ffffff30;border-radius:22px;background:linear-gradient(145deg,#ffffff16,#ffffff08);box-shadow:0 24px 55px #0b1a1030;transform:none}
+.pipeline-label{margin-bottom:20px;color:#c3d4c7;font-size:9px;letter-spacing:.18em}
+.pipeline-row{grid-template-columns:1fr 22px 1fr 22px 1fr;gap:7px}
+.pipeline-node{min-height:112px;border-color:#ffffff30;border-radius:15px;background:#10201766;font-size:11px}
+.pipeline-node b{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#ffffff12;color:#c6dec9;font-size:21px}
+.pipeline-arrow{color:#c0d5c4}
+.pipeline-foot{margin-top:19px;color:#c0d0c4;font-size:9px;letter-spacing:.1em}
+.stats{gap:14px;margin-top:20px}
+.stat{min-height:112px;padding:21px 22px;border-color:#e2e9e3;border-radius:17px;box-shadow:0 7px 22px rgba(24,42,30,.035)}
+.stat strong{font-size:29px;letter-spacing:-.04em}
+.stat span{max-width:180px;font-size:11px;line-height:1.5}
+.progress-panel{padding:23px 26px;margin-top:16px;border-color:#e1e8e2;border-radius:17px;box-shadow:0 7px 22px rgba(24,42,30,.035)}
+.progress-title{font-size:14px}
+.progress-sub{font-size:12px}
+.progress-number{font-size:26px}
+.section-head{margin:62px 0 22px}
+.section-head h2{font-size:clamp(25px,3vw,34px);letter-spacing:-.045em}
+.section-head p{font-size:12px;line-height:1.75}
+.catalog-tools{margin-bottom:18px}
+.catalog-search{min-height:45px;border-color:#dce5de;border-radius:11px;font-size:13px}
+.filter-btn{min-height:42px;padding:10px 15px;border-radius:10px;font-size:11px}
+.module-grid{gap:16px}
+.module-card{min-height:224px;padding:22px;border-color:#e1e8e2;border-radius:17px;box-shadow:0 5px 18px rgba(24,42,30,.025)}
+.module-card:hover{border-color:#b6cbbb;box-shadow:var(--shadow)}
+.module-no{height:32px;border-radius:9px;font-size:10px;letter-spacing:.04em}
+.module-tag{font-size:9px;letter-spacing:.1em}
+.module-card h3{font-size:17px;line-height:1.4}
+.module-card p{font-size:12px;line-height:1.7}
+.module-bottom{padding-top:15px}
+.module-link{font-size:11px}
+.complete-toggle{font-size:10px}
+.phase,.learning-card{padding:20px;border-color:#e1e8e2;border-radius:16px;box-shadow:0 5px 18px rgba(24,42,30,.025)}
+.phase-num{letter-spacing:.14em}
+.phase h3{font-size:14px}
+.phase p,.learning-card p{font-size:11px;line-height:1.7}
+.tool{padding:18px 12px;border-color:#e1e8e2;border-radius:14px;font-size:10px}
+.tool span{font-size:22px}
+.learning-card h3{font-size:15px}
+.learning-icon{width:42px;height:42px;border-radius:12px}
+.final-cta{margin-top:58px;padding:34px 36px;border-radius:20px;background:radial-gradient(circle at 90% 0%,#3b6348,transparent 36%),#20372a}
+.final-cta h2{font-size:25px;letter-spacing:-.035em}
+.final-cta p{font-size:12px}
+.footer{margin-top:34px;padding-top:22px;font-size:10px}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #8db49a;outline-offset:3px}
+@media(max-width:900px){.site-nav{gap:15px}.site-nav a:not(.nav-account){display:none}.hero{grid-template-columns:1fr minmax(250px,.75fr)}}
+@media(max-width:720px){.portal{padding-bottom:38px}.site-header{margin-bottom:16px;padding-top:12px;padding-bottom:12px}.site-brand{font-size:11px}.brand-mark{width:33px;height:33px}.site-nav .nav-account{padding:9px 12px;font-size:11px}.hero{grid-template-columns:1fr;min-height:0;padding:34px 25px;gap:30px}.hero-art{min-height:0}.pipeline{margin:0 auto}.stats{gap:10px}.stat{min-height:100px;padding:16px}.section-head{margin-top:46px}.final-cta{padding:27px 24px}}
+@media(max-width:520px){.site-header{gap:10px}.site-brand{font-size:10px;letter-spacing:0}.hero{border-radius:22px;padding:30px 21px}.hero-copy>p{font-size:14px}.hero-actions{display:grid;grid-template-columns:1fr}.hero-actions .btn{justify-content:center}.pipeline{padding:20px 14px}.pipeline-row{grid-template-columns:1fr 12px 1fr 12px 1fr;gap:3px}.pipeline-node{min-height:84px;font-size:9px}.pipeline-node b{width:32px;height:32px;font-size:18px}.pipeline-foot{font-size:7px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.progress-panel{padding:18px}.module-card{min-height:205px}.final-cta .btn{display:inline-flex}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
 </style>
 <script src="./portal-config.js"></script>
 <script src="./course-navigation.js" data-root="./" data-page="home" defer></script>
 <script type="module" src="./course-access.js"></script>
-</head><body><main class="portal">
+</head><body><main class="portal"><header class="site-header">
+  <a class="site-brand" href="./index.html" aria-label="Data Engineering Mentor — головна">
+    <span class="brand-mark" aria-hidden="true">D</span><span>DATA ENGINEERING MENTOR</span>
+  </a>
+  <nav class="site-nav" aria-label="Головна навігація">
+    <a href="#catalog">Навчальна програма</a>
+    <a href="#learning-format">Формат навчання</a>
+    <a href="#tools">Технології</a>
+    <a class="nav-account" href="./account.html">Особистий кабінет ↗</a>
+  </nav>
+</header>
 <section class="hero"><div class="hero-copy"><div class="kicker">Data Engineering Mentor · Learning platform</div><h1>Від даних — до інженерних рішень.</h1><p>Практичний навчальний шлях, який допоможе зрозуміти роботу Data Engineer, опанувати ключові інструменти та самостійно побудувати повноцінний Data Pipeline.</p><div class="hero-actions"><a class="btn" href="./protected-module.html?path=Module_1_Data_Engineering_Basics%2Findex.html">Почати навчання →</a><a class="btn ghost" href="https://app.notion.com/p/40b2777810fb809f85f6c4719e14ed46" target="_blank" rel="noopener">Структура курсу ↗</a><a class="btn ghost" href="account.html">Увійти / Реєстрація</a></div></div>
 <div class="hero-art"><div class="pipeline"><div class="pipeline-label">Data pipeline · simplified architecture</div><div class="pipeline-row"><div class="pipeline-node"><b>↘</b>Source</div><div class="pipeline-arrow">→</div><div class="pipeline-node"><b>⚙</b>Transform</div><div class="pipeline-arrow">→</div><div class="pipeline-node"><b>▤</b>Analytics</div></div><div class="pipeline-foot"><span>INGESTION</span><span>PROCESSING</span><span>DELIVERY</span></div></div></div></section>
 <section class="stats"><div class="stat"><strong>13</strong><span>навчальних модулів · 0–12</span></div><div class="stat"><strong>80+</strong><span>уроків і тематичних блоків</span></div><div class="stat"><strong>55</strong><span>практичних завдань у модулях 5–12</span></div><div class="stat"><strong>1</strong><span>наскрізний фінальний проєкт</span></div></section>
@@ -78,9 +166,9 @@ h1{max-width:720px;margin:18px 0 16px;font:800 clamp(38px,5.4vw,66px)/1.04 Manro
 </div><div class="no-results" id="no-results">За цим запитом модулів не знайдено. Спробуй іншу назву або технологію.</div></section>
 <section><div class="section-head"><div><div class="kicker">Логіка навчання</div><h2>Від першого кроку до власного проєкту</h2></div><p>Кожен етап спирається на попередній. Ти поступово збираєш цілісну інженерну систему, а не просто вивчаєш інструменти окремо.</p></div><div class="roadmap">
 <article class="phase"><div class="phase-num">ЕТАП 00</div><h3>Підготовка</h3><p>Середовище, IDE, база даних і контроль версій.</p></article><article class="phase"><div class="phase-num">ЕТАП 01</div><h3>Фундамент</h3><p>Професія, Python, SQL, Git і принципи роботи з даними.</p></article><article class="phase"><div class="phase-num">ЕТАП 02</div><h3>Інженерна практика</h3><p>Файли, Pandas, PostgreSQL, моделювання та ETL.</p></article><article class="phase"><div class="phase-num">ЕТАП 03</div><h3>Інструменти</h3><p>Docker, Spark, Data Quality та Airflow.</p></article><article class="phase"><div class="phase-num">ЕТАП 04</div><h3>Результат</h3><p>Завершений проєкт, документація та GitHub-портфоліо.</p></article></div></section>
-<section><div class="section-head"><div><div class="kicker">Технологічний стек</div><h2>Інструменти, з якими працюватимеш</h2></div><p>Основні завдання виконуються локально на комп'ютері. Для практики не потрібні платні хмарні сервіси.</p></div><div class="tool-grid">
+<section id="tools"><div class="section-head"><div><div class="kicker">Технологічний стек</div><h2>Інструменти, з якими працюватимеш</h2></div><p>Основні завдання виконуються локально на комп'ютері. Для практики не потрібні платні хмарні сервіси.</p></div><div class="tool-grid">
 <div class="tool"><span>🐍</span>Python</div><div class="tool"><span>▤</span>SQL</div><div class="tool"><span>🐘</span>PostgreSQL</div><div class="tool"><span>🐼</span>Pandas</div><div class="tool"><span>🔀</span>Git / GitHub</div><div class="tool"><span>🐳</span>Docker</div><div class="tool"><span>⚡</span>Apache Spark</div><div class="tool"><span>🧭</span>Apache Airflow</div><div class="tool"><span>🧪</span>pytest</div><div class="tool"><span>🛠</span>PyCharm</div><div class="tool"><span>🗃</span>DBeaver</div><div class="tool"><span>📦</span>Parquet</div></div></section>
-<section><div class="section-head"><div><div class="kicker">Формат навчання</div><h2>Теорія, практика, розбір</h2></div><p>Матеріали побудовані так, щоб можна було не лише прочитати тему, а й застосувати її на конкретному завданні.</p></div><div class="learning-grid">
+<section id="learning-format"><div class="section-head"><div><div class="kicker">Формат навчання</div><h2>Теорія, практика, розбір</h2></div><p>Матеріали побудовані так, щоб можна було не лише прочитати тему, а й застосувати її на конкретному завданні.</p></div><div class="learning-grid">
 <article class="learning-card"><div class="learning-icon">📘</div><h3>Зрозуміла теорія</h3><p>Пояснення концепцій, приклади з робочих сценаріїв, схеми архітектури та зв'язок між темами.</p></article>
 <article class="learning-card"><div class="learning-icon">💻</div><h3>Самостійна практика</h3><p>Конкретні умови, підготовлені дані та критерії результату. Код запускається локально в PyCharm або DBeaver.</p></article>
 <article class="learning-card"><div class="learning-icon">🔎</div><h3>Розбір рішення</h3><p>Покрокове пояснення, контрольні результати та типові помилки після самостійної спроби.</p></article></div></section>
