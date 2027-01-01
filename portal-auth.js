@@ -43,6 +43,71 @@ if (!config.supabaseUrl || !config.supabasePublishableKey ||
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
 
+const COURSE_MODULES = [
+  { number:1, title:"Вступ до Data Engineering", folder:"Module_1_Data_Engineering_Basics", lessons:[
+    ["Практичний кейс", "practical_case_task.html"],
+    ["Самоперевірка", "module1_self_check_explained.html"],
+    ["Практична лабораторія", "Practice_Lab/index.html"]
+  ]},
+  { number:2, title:"Git та інструменти розробки", folder:"Module_2_Git_and_Development_Tools", lessons:[
+    ["2.1 · Основи контролю версій", "Lesson_2_1_Git_History/index.html"],
+    ["2.2 · Основні команди Git", "Lesson_2_2_Git_Commands/index.html"],
+    ["2.3 · Робота з гілками", "Lesson_2_3_Git_Branches/index.html"],
+    ["Merge Conflicts", "Lesson_2_3_Merge_Conflicts/index.html"],
+    ["Pull Requests", "Lesson_2_3_Pull_Requests/index.html"],
+    ["2.4 · Організація Python-проєктів", "Lesson_2_4_Repository_Organization/index.html"],
+    ["2.5 · Робота з терміналом", "Lesson_2_5_Terminal/index.html"],
+    ["2.6 · Віртуальні середовища Python", "Lesson_2_6_Python_Virtual_Environments/index.html"],
+    ["Практична лабораторія", "Practice_Lab/index.html"],
+    ["Підсумковий проєкт", "Final_Project/index.html"]
+  ]},
+  { number:3, title:"Основи Python", folder:"Module_3_Python", lessons:[
+    ...["intro_python","variables_types","operators_expressions","conditionals","loops","lists_tuples","dicts_sets","functions","strings_dates","files","exceptions","modules_environment","pandas"].map((slug,i)=>["Урок "+(i+1),String(i+1).padStart(2,"0")+"_"+slug+"_homework.html"]),
+    ["Практична лабораторія","Practice_Lab/index.html"]
+  ]},
+  { number:4, title:"Основи SQL", folder:"Module_4_SQL", lessons:[
+    ...["03_selection_1","04_selection_2","05_data_manipulation","06_advanced_sql","07_databases_tables"].map((slug,i)=>["Урок "+(i+3),slug+"_task.html"]),
+    ["Практична лабораторія","Practice_Lab/index.html"],
+    ["Підсумковий проєкт","Final_Project/index.html"]
+  ]},
+  { number:5, title:"Python для роботи з даними", folder:"Module_5_Python_Data_Work", lessons:[
+    ...["files","datetime","regex","api","pandas","data_cleaning","logging"].map((slug,i)=>["Урок "+(i+1),String(i+1).padStart(2,"0")+"_"+slug+"_homework.html"]),
+    ["Практична лабораторія","Practice_Lab/index.html"],
+    ["Підсумковий проєкт","Final_Project/index.html"]
+  ]},
+  { number:6, title:"PostgreSQL та моделювання даних", folder:"Module_6_PostgreSQL_Modeling", lessons:[
+    ...["postgresql","relationships","normalization","indexes_transactions","query_optimization","analytical_model"].map((slug,i)=>["Урок "+(i+1),String(i+1).padStart(2,"0")+"_"+slug+"_homework.html"]),
+    ["Практична лабораторія","Practice_Lab/index.html"]
+  ]},
+  { number:7, title:"Data Pipelines та ETL-процеси", folder:"Module_7_ETL_Pipelines", lessons:[
+    ...["pipeline_basics","etl_elt","extract","transform","load","reliability","first_etl_project"].map((slug,i)=>["Урок "+(i+1),String(i+1).padStart(2,"0")+"_"+slug+"_homework.html"]),
+    ["Практична лабораторія","Practice_Lab/index.html"]
+  ]},
+  { number:8, title:"Docker та контейнеризація", folder:"Module_8_Docker", lessons:[
+    ...["containerization","docker_basics","docker_commands","dockerfile","volumes_networks","compose","docker_etl_project"].map((slug,i)=>["Урок "+(i+1),String(i+1).padStart(2,"0")+"_"+slug+"_homework.html"]),
+    ["Практична лабораторія","Practice_Lab/index.html"]
+  ]},
+  { number:9, title:"Big Data та Apache Spark", folder:"Module_9_Spark", lessons:[
+    ...Array.from({length:8},(_,i)=>["Урок "+(i+1),String(i+1).padStart(2,"0")+"_spark_homework.html"]),
+    ["Практична лабораторія","Practice_Lab/index.html"]
+  ]},
+  { number:10, title:"Data Quality та тестування", folder:"Module_10_Data_Quality", lessons:[
+    ...["quality","validation","pytest","etl_tests","logging"].map((slug,i)=>["Урок "+(i+1),String(i+1).padStart(2,"0")+"_"+slug+"_homework.html"]),
+    ["Практична лабораторія","Practice_Lab/index.html"]
+  ]},
+  { number:11, title:"Apache Airflow та оркестрація", folder:"Module_11_Airflow", lessons:[
+    ...["orchestration","architecture","dag","schedule","features","errors","integration","airflow_docker"].map((slug,i)=>["Урок "+(i+1),String(i+1).padStart(2,"0")+"_"+slug+"_homework.html"]),
+    ["Практична лабораторія","Practice_Lab/index.html"]
+  ]},
+  { number:12, title:"Підсумковий Data Engineering проєкт", folder:"Module_12_Final_Project", lessons:[
+    ...["planning","extract","transform","quality","airflow","docker","documentation"].map((slug,i)=>["Етап "+(i+1),String(i+1).padStart(2,"0")+"_"+slug+"_homework.html"])
+  ]}
+].map(module => ({
+  ...module,
+  indexPath: module.folder + "/index.html",
+  paths: module.lessons.map(([,file]) => module.folder + "/" + file)
+}));
+
   async function loadAccount() {
     clearMessage();
     const { data: { user }, error: userError } = await supabase.auth.getUser();
@@ -75,6 +140,117 @@ if (!config.supabaseUrl || !config.supabasePublishableKey ||
     pageTitle.textContent = "Вітаємо, " + name + "!";
     pageIntro.textContent = "Стан твого облікового запису Data Engineering Mentor.";
 
+    async function loadStudentProgress(userId) {
+      const section = document.getElementById("student-progress");
+      const summary = document.getElementById("course-progress-summary");
+      const list = document.getElementById("module-progress-list");
+      section.classList.remove("hidden");
+      summary.innerHTML = '<div class="progress-loading">Завантажуємо прогрес…</div>';
+      list.replaceChildren();
+
+      const { data, error } = await supabase.from("lesson_progress")
+        .select("lesson_id,status,completed_at,last_activity_at")
+        .eq("user_id", userId);
+
+      if (error) {
+        summary.innerHTML = "";
+        const message = document.createElement("div");
+        message.className = "progress-error";
+        message.textContent = "Не вдалося завантажити прогрес. Онови сторінку або звернися до ментора.";
+        list.append(message);
+        return;
+      }
+
+      const records = new Map((data || []).map(row => [row.lesson_id, row]));
+      const total = COURSE_MODULES.reduce((sum, module) => sum + module.paths.length, 0);
+      const completed = COURSE_MODULES.reduce((sum, module) =>
+        sum + module.paths.filter(path => records.get(path)?.status === "completed").length, 0);
+      const percent = total ? Math.round(completed / total * 100) : 0;
+
+      const ring = document.createElement("div");
+      ring.className = "progress-ring";
+      ring.style.setProperty("--progress", percent + "%");
+      const ringValue = document.createElement("strong");
+      ringValue.textContent = percent + "%";
+      ring.append(ringValue);
+
+      const copy = document.createElement("div");
+      copy.className = "course-progress-copy";
+      const title = document.createElement("strong");
+      title.textContent = "Завершено " + completed + " із " + total + " навчальних матеріалів";
+      const caption = document.createElement("span");
+      caption.textContent = "Загальний прогрес за всіма 12 модулями";
+      const track = document.createElement("div");
+      track.className = "progress-track";
+      const fill = document.createElement("span");
+      fill.style.width = percent + "%";
+      track.append(fill);
+      copy.append(title, caption, track);
+      summary.replaceChildren(ring, copy);
+
+      for (const module of COURSE_MODULES) {
+        const moduleCompleted = module.paths.filter(path => records.get(path)?.status === "completed");
+        const moduleStarted = module.paths.filter(path => records.has(path));
+        const modulePercent = Math.round(moduleCompleted.length / module.paths.length * 100);
+        const card = document.createElement("article");
+        card.className = "module-progress-card";
+
+        const top = document.createElement("div");
+        top.className = "module-progress-top";
+        const moduleTitle = document.createElement("div");
+        moduleTitle.className = "module-progress-title";
+        moduleTitle.textContent = "Модуль " + module.number + ". " + module.title;
+        const count = document.createElement("div");
+        count.className = "module-progress-count";
+        count.textContent = moduleCompleted.length + " / " + module.paths.length + " завершено";
+        top.append(moduleTitle, count);
+
+        const bottom = document.createElement("div");
+        bottom.className = "module-progress-bottom";
+        const bar = document.createElement("div");
+        bar.className = "progress-track";
+        const barFill = document.createElement("span");
+        barFill.style.width = modulePercent + "%";
+        bar.append(barFill);
+        const percentLabel = document.createElement("span");
+        percentLabel.className = "module-progress-percent";
+        percentLabel.textContent = modulePercent + "%";
+        bottom.append(bar, percentLabel);
+
+        card.append(top, bottom);
+
+        if (moduleCompleted.length) {
+          const completedList = document.createElement("ul");
+          completedList.className = "module-completed-list";
+          module.lessons.filter(([,file],i) => records.get(module.paths[i])?.status === "completed")
+            .slice(0, 4).forEach(([label]) => {
+              const item = document.createElement("li");
+              item.textContent = label;
+              completedList.append(item);
+            });
+          if (moduleCompleted.length > 4) {
+            const more = document.createElement("li");
+            more.textContent = "Ще " + (moduleCompleted.length - 4);
+            completedList.append(more);
+          }
+          card.append(completedList);
+        } else if (moduleStarted.length) {
+          const started = document.createElement("div");
+          started.className = "module-progress-count";
+          started.style.marginTop = "7px";
+          started.textContent = "Розпочато: " + moduleStarted.length;
+          card.append(started);
+        }
+
+        const open = document.createElement("a");
+        open.className = "module-open";
+        open.href = "./protected-module.html?path=" + encodeURIComponent(module.indexPath);
+        open.textContent = "Відкрити модуль →";
+        card.append(open);
+        list.append(card);
+      }
+    }
+
     if (profile.approval_status === "pending") {
       status.innerHTML = "<strong>Очікуємо підтвердження ментора</strong><p>Твій акаунт створено. Після перевірки ментор відкриє доступ до навчальних матеріалів. Можеш повернутися на цю сторінку пізніше.</p>";
     } else if (profile.approval_status === "rejected") {
@@ -85,6 +261,9 @@ if (!config.supabaseUrl || !config.supabasePublishableKey ||
       const roleLabel = profile.role === "mentor" ? "Обліковий запис ментора активний." : "Твій доступ до навчання активовано.";
       status.innerHTML = "<strong>Доступ підтверджено</strong><p></p>";
       status.querySelector("p").textContent = roleLabel;
+      if (profile.role === "student") {
+        await loadStudentProgress(user.id);
+      }
       if (profile.role === "mentor") {
         const mentorLink = document.createElement("a");
         mentorLink.className = "linkbtn";
