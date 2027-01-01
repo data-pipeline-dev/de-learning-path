@@ -64,7 +64,9 @@ self.addEventListener("message", event => {
       .then(() => event.ports[0]?.postMessage({ ok: true }))
       .catch(() => event.ports[0]?.postMessage({ ok: false })));
   } else if (data.type === "CLEAR_PRIVATE_COURSE_TOKEN") {
-    event.waitUntil(clearToken());
+    event.waitUntil(clearToken()
+      .then(() => event.ports[0]?.postMessage({ ok: true }))
+      .catch(() => event.ports[0]?.postMessage({ ok: false })));
   }
 });
 
