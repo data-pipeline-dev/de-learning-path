@@ -36,7 +36,7 @@ jobs:
           from pathlib import Path
           import re
           html = Path("protected-module.html").read_text(encoding="utf-8")
-          match = re.search(r'<script\\s+type="module"[^>]*>(.*?)</script>', html, re.S | re.I)
+          match = re.search(r'<script[^>]*type="module"[^>]*>(.*?)</script>', html, re.S | re.I)
           if not match:
               raise SystemExit("Inline viewer module script was not found")
           Path("/tmp/protected-module-inline.mjs").write_text(match.group(1), encoding="utf-8")
