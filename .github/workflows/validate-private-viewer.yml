@@ -7,6 +7,7 @@ on:
       - "protected-module.html"
       - "private-course-sw.js"
       - "portal-auth.js"
+      - "course-access.js"
       - "mentor.html"
       - "mentor-dashboard.js"
       - "mentor-dashboard.css"
@@ -28,6 +29,8 @@ jobs:
         run: node --check private-course-sw.js
       - name: Check portal auth syntax
         run: node --input-type=module --check < portal-auth.js
+      - name: Check course access syntax
+        run: node --input-type=module --check < course-access.js
       - name: Check mentor dashboard syntax
         run: node --input-type=module --check < mentor-dashboard.js
       - name: Check inline viewer module syntax
