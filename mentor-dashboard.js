@@ -51,7 +51,7 @@ const COURSE_MODULES = [
     ...["orchestration","architecture","dag","schedule","features","errors","integration","airflow_docker"].map((slug,i)=>["Урок "+(i+1),String(i+1).padStart(2,"0")+"_"+slug+"_homework.html"]),
     ["Практична лабораторія","Practice_Lab/index.html"]]},
   {number:12,title:"Підсумковий Data Engineering проєкт",folder:"Module_12_Final_Project",lessons:[
-    ...["planning","extract","transform","quality","airflow","docker","documentation"].map((slug,i)=>["Етап "+(i+1),String(i+1).padStart(2,"0")+"_"+slug+"_homework.html"])}
+    ...["planning","extract","transform","quality","airflow","docker","documentation"].map((slug,i)=>["Етап "+(i+1),String(i+1).padStart(2,"0")+"_"+slug+"_homework.html"])]}
 ].map(module=>({...module,paths:module.lessons.map(([,file])=>module.folder+"/"+file)}));
 
 
