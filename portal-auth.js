@@ -167,6 +167,11 @@ const COURSE_MODULES = [
       const completed = COURSE_MODULES.reduce((sum, module) =>
         sum + module.paths.filter(path => records.get(path)?.status === "completed").length, 0);
       const percent = total ? Math.round(completed / total * 100) : 0;
+      let unlockedThrough = 1;
+      for (const module of COURSE_MODULES) {
+        if (!module.paths.length || !module.paths.every(path => records.get(path)?.status === "completed")) break;
+        unlockedThrough = Math.min(module.number + 1, COURSE_MODULES.length);
+      }
 
       const ring = document.createElement("div");
       ring.className = "progress-ring";
@@ -243,11 +248,18 @@ const COURSE_MODULES = [
           card.append(started);
         }
 
-        const open = document.createElement("a");
-        open.className = "module-open";
-        open.href = "./protected-module.html?path=" + encodeURIComponent(module.indexPath);
-        open.textContent = "Відкрити модуль →";
-        card.append(open);
+        if (module.number <= unlockedThrough) {
+          const open = document.createElement("a");
+          open.className = "module-open";
+          open.href = "./protected-module.html?path=" + encodeURIComponent(module.indexPath);
+          open.textContent = "Відкрити модуль →";
+          card.append(open);
+        } else {
+          const locked = document.createElement("span");
+          locked.className = "module-open module-locked";
+          locked.textContent = "🔒 Спочатку заверши модуль " + (module.number - 1);
+          card.append(locked);
+        }
         list.append(card);
       }
     }
