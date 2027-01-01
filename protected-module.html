@@ -167,7 +167,7 @@
 
         let html = await response.text();
         html = html.replace(
-          /(<script\b[^>]*\bsrc=["'])(?:\.\.\/|\.\/)?course-navigation\.js(["'][^>]*>)/gi,
+          /(<script\b[^>]*\bsrc=["'])(?:\.\.\/|\.\/)*course-navigation\.js(["'][^>]*>)/gi,
           "$1" + PUBLIC_ROOT + "course-navigation.js$2"
         );
 
