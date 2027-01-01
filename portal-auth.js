@@ -110,6 +110,7 @@ const COURSE_MODULES = [
 
   async function loadAccount() {
     clearMessage();
+    document.getElementById("student-progress").classList.add("hidden");
     const { data: { user }, error: userError } = await supabase.auth.getUser();
     if (userError || !user) {
       authView.classList.remove("hidden");
