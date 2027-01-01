@@ -156,8 +156,5 @@ if (!config.supabaseUrl || !config.supabasePublishableKey ||
     }
   });
 
-  supabase.auth.onAuthStateChange(async () => {
-    await loadAccount();
-  });
   loadAccount();
 }
