@@ -60,7 +60,9 @@ self.addEventListener("message", event => {
   const data = event.data || {};
   if (data.type === "SET_PRIVATE_COURSE_TOKEN" && typeof data.token === "string" &&
       Number.isFinite(data.expiresAt)) {
-    event.waitUntil(saveToken(data.token, data.expiresAt));
+    event.waitUntil(saveToken(data.token, data.expiresAt)
+      .then(() => event.ports[0]?.postMessage({ ok: true }))
+      .catch(() => event.ports[0]?.postMessage({ ok: false })));
   } else if (data.type === "CLEAR_PRIVATE_COURSE_TOKEN") {
     event.waitUntil(clearToken());
   }
