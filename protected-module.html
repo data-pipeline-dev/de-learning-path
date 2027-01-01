@@ -105,8 +105,8 @@
     }
 
     function isLessonPath(path) {
-      return /^Module_\d+_[^/]+\/.+\.html$/i.test(path) ||
-        /^Module_\d+_[^/]+\/.+\/index\.html$/i.test(path);
+      return /^Module_\d+_[^/]+\/.+\.html$/i.test(path) &&
+        !/^Module_\d+_[^/]+\/index\.html$/i.test(path);
     }
 
     function moduleNumber(path) {
@@ -136,7 +136,7 @@
       const now = new Date().toISOString();
       const { data: existing, error: readError } = await supabase
         .from("lesson_progress")
-        .select("id,status")
+        .select("id,status,progress_data")
         .eq("user_id", currentUserId)
         .eq("lesson_id", path)
         .maybeSingle();
@@ -148,6 +148,7 @@
         const { error } = await supabase.from("lesson_progress").update({
           last_activity_at: now,
           progress_data: {
+            ...(existing.progress_data && typeof existing.progress_data === "object" ? existing.progress_data : {}),
             path,
             module_number: moduleNumber(path)
           }
