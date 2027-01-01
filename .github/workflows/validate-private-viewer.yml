@@ -24,7 +24,7 @@ jobs:
       - name: Check service worker syntax
         run: node --check private-course-sw.js
       - name: Check portal auth syntax
-        run: node --check portal-auth.js
+        run: node --input-type=module --check < portal-auth.js
       - name: Check inline viewer module syntax
         run: |
           python - <<'PY'
