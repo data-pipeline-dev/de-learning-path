@@ -27,3 +27,6 @@ a{color:var(--green);text-decoration:none}.topbar{display:flex;justify-content:s
 .mentor-module-started{margin-top:6px;color:var(--muted);font-size:10px}
 .progress-load-error{border-color:#efd8d4;background:#fff6f4;color:#773d35;font-size:12px}
 @media(max-width:700px){.student-progress-header{align-items:flex-start;flex-direction:column;gap:3px}.student-progress-header span{text-align:left}}
+
+.student-report-link{grid-column:1/-1;justify-self:start;margin-top:-8px;font-size:12px;font-weight:800;color:var(--green)}
+.student-report-link:hover{text-decoration:underline}
