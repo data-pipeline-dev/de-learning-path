@@ -1,5 +1,0 @@
-{
-  "source_file": "orders.csv",
-  "target_file": "paid_orders.csv",
-  "required_status": "paid"
-}

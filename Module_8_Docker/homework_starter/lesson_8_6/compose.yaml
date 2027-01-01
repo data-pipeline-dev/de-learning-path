@@ -1,5 +1,0 @@
-# compose.yaml — Урок 8.6 — Docker Compose
-# TODO: Додай конфігурацію сервісів, volumes і networks за умовою.
-services: {}
-volumes: {}
-networks: {}
