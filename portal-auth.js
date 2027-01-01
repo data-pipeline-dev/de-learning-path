@@ -99,6 +99,15 @@ if (!config.supabaseUrl || !config.supabasePublishableKey ||
     signOut.type = "button";
     signOut.textContent = "Вийти з акаунта";
     signOut.addEventListener("click", async () => {
+      const worker = navigator.serviceWorker?.controller;
+      if (worker) {
+        const channel = new MessageChannel();
+        await new Promise(resolve => {
+          const timeout = setTimeout(resolve, 1500);
+          channel.port1.onmessage = () => { clearTimeout(timeout); resolve(); };
+          worker.postMessage({ type: "CLEAR_PRIVATE_COURSE_TOKEN" }, [channel.port2]);
+        });
+      }
       const { error: signOutError } = await supabase.auth.signOut();
       if (signOutError) showMessage(signOutError.message, true);
       else await loadAccount();

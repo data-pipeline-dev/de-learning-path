@@ -1,0 +1,39 @@
+name: Validate private course viewer
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "protected-module.html"
+      - "private-course-sw.js"
+      - "portal-auth.js"
+      - "course-navigation.js"
+      - ".github/workflows/validate-private-viewer.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check service worker syntax
+        run: node --check private-course-sw.js
+      - name: Check portal auth syntax
+        run: node --input-type=module --check < portal-auth.js
+      - name: Check inline viewer module syntax
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("protected-module.html").read_text(encoding="utf-8")
+          match = re.search(r'<script\s+type="module"[^>]*>(.*?)</script>', html, re.S | re.I)
+          if not match:
+              raise SystemExit("Inline viewer module script was not found")
+          Path("/tmp/protected-module-inline.mjs").write_text(match.group(1), encoding="utf-8")
+          PY
+          node --check /tmp/protected-module-inline.mjs

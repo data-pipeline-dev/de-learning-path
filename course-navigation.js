@@ -274,7 +274,7 @@ if(lessonMatch){
   figure.className='dem-lesson-diagram-wrap';
   const img=document.createElement('img');
   img.className='dem-lesson-diagram';
-  img.src='https://raw.githubusercontent.com/data-pipeline-dev/de-learning-path/main/assets/lesson-diagrams/'+diagram;
+  img.src=new URL('assets/lesson-diagrams/'+diagram,script.src).href;
   img.alt='Візуальна схема до уроку '+lessonMatch[1].split('/')[1].replace(/_/g,' ');
   img.loading='lazy';
   figure.appendChild(img);
