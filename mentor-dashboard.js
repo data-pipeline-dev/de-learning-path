@@ -38,7 +38,7 @@ function render() {
   const query = search.value.trim().toLocaleLowerCase("uk-UA");
   const visible = students.filter(s =>
     (activeFilter === "all" || s.approval_status === activeFilter) &&
-    (!query || (s.display_name || "").toLocaleLowerCase("uk-UA").includes(query))
+    (!query || [s.display_name || "",s.email || ""].some(value=>value.toLocaleLowerCase("uk-UA").includes(query)))
   );
   studentsEl.replaceChildren();
   empty.classList.toggle("hidden", visible.length !== 0);
@@ -54,6 +54,13 @@ function render() {
     meta.textContent = "Реєстрація: " + dateLabel(student.created_at) +
       (student.reviewed_at ? " · Розглянуто: " + dateLabel(student.reviewed_at) : "");
     details.append(name,meta);
+    if (student.email) {
+      const email = document.createElement("a");
+      email.className = "student-email";
+      email.href = "mailto:" + student.email;
+      email.textContent = student.email;
+      details.append(email);
+    }
     if (student.rejection_reason) {
       const reason = document.createElement("div");
       reason.className = "student-reason";
@@ -133,7 +140,7 @@ async function reviewStudent(id, status, reason) {
     reviewed_at:reviewed,
     reviewed_by:status==="pending"?null:currentUser.id
   }).eq("id",id).eq("role","student")
-    .select("id,display_name,role,approval_status,created_at,reviewed_at,reviewed_by,rejection_reason")
+    .select("id,display_name,email,role,approval_status,created_at,reviewed_at,reviewed_by,rejection_reason")
     .maybeSingle();
   busyIds.delete(id);
   if (error) {
@@ -160,7 +167,7 @@ async function loadStudents() {
   refreshButton.disabled = true;
   showNotice("Завантажуємо список студентів…");
   const {data,error} = await supabase.from("profiles")
-    .select("id,display_name,role,approval_status,created_at,reviewed_at,reviewed_by,rejection_reason")
+    .select("id,display_name,email,role,approval_status,created_at,reviewed_at,reviewed_by,rejection_reason")
     .eq("role","student")
     .order("created_at",{ascending:false});
   refreshButton.disabled = false;
