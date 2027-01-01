@@ -1,4 +1,0 @@
-# TODO: Опиши Python ETL та PostgreSQL як окремі сервіси.
-services: {}
-volumes: {}
-networks: {}

@@ -1,5 +1,0 @@
-# compose.yaml — Урок 11.8 — Практична робота з Airflow у Docker
-# TODO: Опиши сервіси Airflow, volumes, мережу та змінні середовища.
-services: {}
-volumes: {}
-networks: {}
