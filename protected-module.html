@@ -32,6 +32,8 @@
     <div id="status" role="status">Перевіряємо доступ до навчального матеріалу…</div>
     <div class="actions">
       <button id="retry" type="button">Повторити перевірку</button>
+      <button id="complete-lesson" type="button" hidden>Позначити урок завершеним</button>
+      <span id="progress-status" role="status" aria-live="polite"></span>
       <a href="./index.html">На головну курсу</a>
     </div>
     <iframe id="lesson" title="Навчальний матеріал" hidden></iframe>
@@ -65,6 +67,14 @@
     const retry = document.getElementById("retry");
     let supabase;
     let refreshTimer;
+    let currentUserId = null;
+    let currentRole = null;
+    let currentProgressId = null;
+    let currentLessonCompleted = false;
+    let lastActivityWrite = 0;
+
+    const completeButton = document.getElementById("complete-lesson");
+    const progressStatus = document.getElementById("progress-status");
 
     function showStatus(message, isError = false) {
       statusBox.textContent = message;
@@ -92,6 +102,96 @@
       const normalized = normalizeCoursePath(path);
       if (!normalized) throw new Error("Некоректний шлях до матеріалу.");
       return new URL("__private__/" + normalized.split("/").map(encodeURIComponent).join("/"), PORTAL_ROOT).href;
+    }
+
+    function isLessonPath(path) {
+      return /^Module_\d+_[^/]+\/.+\.html$/i.test(path) ||
+        /^Module_\d+_[^/]+\/.+\/index\.html$/i.test(path);
+    }
+
+    function moduleNumber(path) {
+      const match = path.match(/^Module_(\d+)_/);
+      return match ? Number(match[1]) : null;
+    }
+
+    function updateProgressControls() {
+      const visible = currentRole === "student" && currentUserId && isLessonPath(currentPath);
+      completeButton.hidden = !visible;
+      if (!visible) {
+        progressStatus.textContent = "";
+        return;
+      }
+      completeButton.disabled = currentLessonCompleted || !currentProgressId;
+      completeButton.textContent = currentLessonCompleted ? "Урок завершено ✓" : "Позначити урок завершеним";
+    }
+
+    async function saveLessonProgress(path) {
+      if (!currentUserId || currentRole !== "student" || !isLessonPath(path)) {
+        currentProgressId = null;
+        currentLessonCompleted = false;
+        updateProgressControls();
+        return;
+      }
+
+      const now = new Date().toISOString();
+      const { data: existing, error: readError } = await supabase
+        .from("lesson_progress")
+        .select("id,status")
+        .eq("user_id", currentUserId)
+        .eq("lesson_id", path)
+        .maybeSingle();
+      if (readError) throw readError;
+
+      if (existing) {
+        currentProgressId = existing.id;
+        currentLessonCompleted = existing.status === "completed";
+        const { error } = await supabase.from("lesson_progress").update({
+          last_activity_at: now,
+          progress_data: {
+            path,
+            module_number: moduleNumber(path)
+          }
+        }).eq("id", existing.id);
+        if (error) throw error;
+      } else {
+        const { data, error } = await supabase.from("lesson_progress").insert({
+          user_id: currentUserId,
+          lesson_id: path,
+          status: "in_progress",
+          progress_data: {
+            path,
+            module_number: moduleNumber(path)
+          }
+        }).select("id,status").single();
+        if (error) throw error;
+        currentProgressId = data.id;
+        currentLessonCompleted = data.status === "completed";
+      }
+
+      progressStatus.textContent = "Прогрес уроку збережено.";
+      updateProgressControls();
+    }
+
+    async function markLessonCompleted() {
+      if (!currentProgressId || currentLessonCompleted) return;
+      completeButton.disabled = true;
+      progressStatus.textContent = "Зберігаємо результат…";
+      const now = new Date().toISOString();
+      const { data, error } = await supabase.from("lesson_progress").update({
+        status: "completed",
+        completed_at: now,
+        last_activity_at: now
+      }).eq("id", currentProgressId).select("id").maybeSingle();
+
+      if (error || !data) {
+        progressStatus.textContent = "Не вдалося зберегти завершення. Спробуй ще раз.";
+        completeButton.disabled = false;
+        return;
+      }
+
+      currentLessonCompleted = true;
+      progressStatus.textContent = "Урок позначено завершеним.";
+      updateProgressControls();
     }
 
     async function publishSessionToWorker() {
@@ -147,6 +247,15 @@
     function installFrameNavigation() {
       const doc = frame.contentDocument;
       if (!doc) return;
+      const recordActivity = () => {
+        if (!currentProgressId || Date.now() - lastActivityWrite < 30000) return;
+        lastActivityWrite = Date.now();
+        supabase.from("lesson_progress").update({
+          last_activity_at: new Date().toISOString()
+        }).eq("id", currentProgressId);
+      };
+      doc.addEventListener("click", recordActivity, true);
+      doc.defaultView?.addEventListener("scroll", recordActivity, { passive: true });
       doc.addEventListener("click", async event => {
         const anchor = event.target.closest && event.target.closest("a[href]");
         if (!anchor || event.defaultPrevented || event.button !== 0 ||
@@ -209,6 +318,9 @@
       else html = "<head>" + baseTag + "</head>" + html;
 
       currentPath = normalized;
+      currentProgressId = null;
+      currentLessonCompleted = false;
+      updateProgressControls();
       frame.hidden = false;
       frame.onload = () => {
         installFrameNavigation();
@@ -221,6 +333,12 @@
       };
       frame.srcdoc = html;
       history.replaceState(null, "", "?path=" + encodeURIComponent(normalized));
+      try {
+        await saveLessonProgress(normalized);
+      } catch (error) {
+        progressStatus.textContent = "Матеріал відкрито, але прогрес не вдалося зберегти.";
+        updateProgressControls();
+      }
     }
 
     async function start() {
@@ -239,6 +357,13 @@
           showStatus("Для перегляду матеріалів увійди до акаунта. Після входу відкрий потрібний модуль ще раз.", true);
           return;
         }
+
+        currentUserId = data.session.user?.id || null;
+        const { data: profile } = await supabase.from("profiles")
+          .select("role,approval_status")
+          .eq("id", currentUserId)
+          .maybeSingle();
+        currentRole = profile?.approval_status === "approved" ? profile.role : null;
 
         await waitForServiceWorker();
         await publishSessionToWorker();
@@ -264,6 +389,7 @@
     }
 
     retry.addEventListener("click", start);
+    completeButton.addEventListener("click", markLessonCompleted);
     start();
   </script>
 </body>
