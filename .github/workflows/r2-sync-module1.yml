@@ -18,6 +18,8 @@ concurrency:
 
 jobs:
   sync:
+    # This legacy public-repository sync is skipped after Module 1 moves to private storage.
+    if: ${{ hashFiles('Module_1_Data_Engineering_Basics/**') != '' }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
