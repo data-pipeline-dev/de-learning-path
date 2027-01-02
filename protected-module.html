@@ -28,8 +28,6 @@
     <div id="status" role="status">Перевіряємо доступ до навчального матеріалу…</div>
     <div class="actions" id="lesson-actions" hidden>
       <button id="retry" type="button" hidden>Повторити перевірку</button>
-      <button id="complete-lesson" type="button" hidden>Позначити урок завершеним</button>
-      <span id="progress-status" role="status" aria-live="polite"></span>
     </div>
     <iframe id="lesson" title="Навчальний матеріал" referrerpolicy="no-referrer" hidden></iframe>
   </main>
@@ -66,11 +64,8 @@
     let currentUserId = null;
     let currentRole = null;
     let currentProgressId = null;
-    let currentLessonCompleted = false;
     let lastActivityWrite = 0;
 
-    const completeButton = document.getElementById("complete-lesson");
-    const progressStatus = document.getElementById("progress-status");
     const lessonActions = document.getElementById("lesson-actions");
 
     function showStatus(message, isError = false) {
@@ -117,21 +112,14 @@
     }
 
     function updateProgressControls() {
-      const visible = currentRole === "student" && currentUserId && isLessonPath(currentPath);
-      completeButton.hidden = !visible;
-      lessonActions.hidden = !visible;
-      if (!visible) {
-        progressStatus.textContent = "";
-        return;
-      }
-      completeButton.disabled = currentLessonCompleted || !currentProgressId;
-      completeButton.textContent = currentLessonCompleted ? "Урок завершено ✓" : "Позначити урок завершеним";
+      // Lesson completion is granted only by the verified GitHub assignment workflow.
+      lessonActions.hidden = true;
     }
 
     async function saveLessonProgress(path) {
       if (!currentUserId || currentRole !== "student" || !isLessonPath(path)) {
         currentProgressId = null;
-        currentLessonCompleted = false;
+
         updateProgressControls();
         return;
       }
@@ -147,7 +135,7 @@
 
       if (existing) {
         currentProgressId = existing.id;
-        currentLessonCompleted = existing.status === "completed";
+
         const { error } = await supabase.from("lesson_progress").update({
           last_activity_at: now,
           progress_data: {
@@ -169,32 +157,9 @@
         }).select("id,status").single();
         if (error) throw error;
         currentProgressId = data.id;
-        currentLessonCompleted = data.status === "completed";
+
       }
 
-      progressStatus.textContent = "Прогрес уроку збережено.";
-      updateProgressControls();
-    }
-
-    async function markLessonCompleted() {
-      if (!currentProgressId || currentLessonCompleted) return;
-      completeButton.disabled = true;
-      progressStatus.textContent = "Зберігаємо результат…";
-      const now = new Date().toISOString();
-      const { data, error } = await supabase.from("lesson_progress").update({
-        status: "completed",
-        completed_at: now,
-        last_activity_at: now
-      }).eq("id", currentProgressId).select("id").maybeSingle();
-
-      if (error || !data) {
-        progressStatus.textContent = "Не вдалося зберегти завершення. Спробуй ще раз.";
-        completeButton.disabled = false;
-        return;
-      }
-
-      currentLessonCompleted = true;
-      progressStatus.textContent = "Урок позначено завершеним.";
       updateProgressControls();
     }
 
@@ -345,7 +310,7 @@
       showStatus("Створюємо ізольований перегляд навчального матеріалу…");
       currentPath = normalized;
       currentProgressId = null;
-      currentLessonCompleted = false;
+
       updateProgressControls();
       try {
         const token = await issueViewerToken(normalized);
@@ -418,7 +383,6 @@
     }
 
     retry.addEventListener("click", start);
-    completeButton.addEventListener("click", markLessonCompleted);
     start();
   </script>
 </body>
