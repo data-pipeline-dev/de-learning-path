@@ -273,15 +273,24 @@
         if (target.origin !== location.origin || !target.pathname.startsWith(PROXY_PREFIX)) return;
 
         const path = target.pathname.slice(PROXY_PREFIX.length);
-        let normalized;
+        let decodedPath;
         try {
-          normalized = path.split("/").map(part => decodeURIComponent(part)).join("/");
+          decodedPath = path.split("/").map(part => decodeURIComponent(part)).join("/");
         } catch {
           event.preventDefault();
           showStatus("Некоректне посилання.", true);
           return;
         }
-        normalized = normalizeCoursePath(normalized);
+
+        // The course homepage is public portal navigation, not a private lesson asset.
+        // Allow only this exact proxy-relative target; all other paths stay protected.
+        if (decodedPath === "index.html" && !target.search && !target.hash) {
+          event.preventDefault();
+          location.assign(PORTAL_ROOT.href);
+          return;
+        }
+
+        let normalized = normalizeCoursePath(decodedPath);
         if (!normalized) {
           event.preventDefault();
           showStatus("Посилання виходить за межі приватних навчальних матеріалів.", true);
