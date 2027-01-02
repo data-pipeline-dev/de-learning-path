@@ -482,25 +482,41 @@ const COURSE_MODULES = [
 
   async function initializeAccount() {
     const params = new URLSearchParams(window.location.search);
+    let githubLinkResult = null;
+
     if (params.get("github_link") === "1") {
       params.delete("github_link");
       const query = params.toString();
       window.history.replaceState({}, document.title,
         window.location.pathname + (query ? "?" + query : "") + window.location.hash);
+
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
       if (sessionError || !session) {
-        showMessage("Не вдалося завершити підключення GitHub. Увійди в кабінет і спробуй ще раз.", true);
+        githubLinkResult = {
+          message: "Не вдалося завершити підключення GitHub. Увійди в кабінет і спробуй ще раз.",
+          isError: true
+        };
       } else {
         const { data, error: syncError } = await supabase.functions.invoke("sync-github-identity");
         if (syncError) {
-          showMessage("GitHub авторизовано, але не вдалося зберегти прив'язку. " +
-            "Онови сторінку або звернися до ментора. " + syncError.message, true);
+          githubLinkResult = {
+            message: "GitHub авторизовано, але не вдалося зберегти прив'язку. " +
+              "Онови сторінку або звернися до ментора. " + syncError.message,
+            isError: true
+          };
         } else {
-          showMessage("GitHub успішно підключено: @" + data.github_username);
+          githubLinkResult = {
+            message: "GitHub успішно підключено: @" + data.github_username,
+            isError: false
+          };
         }
       }
     }
+
     await loadAccount();
+    if (githubLinkResult) {
+      showMessage(githubLinkResult.message, githubLinkResult.isError);
+    }
   }
 
   initializeAccount();
