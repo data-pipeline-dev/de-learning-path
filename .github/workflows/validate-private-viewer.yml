@@ -10,6 +10,7 @@ on:
       - "course-access.js"
       - "mentor.html"
       - "mentor-dashboard.js"
+      - "student-progress-detail.js"
       - "mentor-dashboard.css"
       - "course-navigation.js"
       - ".github/workflows/validate-private-viewer.yml"
@@ -33,6 +34,26 @@ jobs:
         run: node --input-type=module --check < course-access.js
       - name: Check mentor dashboard syntax
         run: node --input-type=module --check < mentor-dashboard.js
+      - name: Check student progress report syntax
+        run: node --input-type=module --check < student-progress-detail.js
+      - name: Validate theory progress catalogue
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          counts = {1: 1, 2: 6, 3: 13, 4: 8, 5: 7, 6: 6, 7: 7, 8: 7, 9: 8, 10: 5, 11: 8, 12: 7}
+          expected = ["theory.html"]
+          for module in range(2, 12):
+              expected.extend(f"lessons/{module}-{lesson}.html" for lesson in range(1, counts[module] + 1))
+          expected.extend(f"lessons/theory-12-{lesson}.html" for lesson in range(1, 8))
+          for filename in ("portal-auth.js", "mentor-dashboard.js", "student-progress-detail.js"):
+              source = Path(filename).read_text(encoding="utf-8")
+              missing = [path for path in expected if f'"{path}"' not in source]
+              if missing:
+                  raise SystemExit(f"{filename} is missing theory progress paths: " + ", ".join(missing))
+              if "requiredPaths" not in source:
+                  raise SystemExit(f"{filename} does not distinguish required materials from progress materials")
+          print(f"Validated {len(expected)} theory pages across all three progress views.")
+          PY
       - name: Check inline viewer module syntax
         run: |
           python - <<'PY'
