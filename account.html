@@ -153,9 +153,32 @@
     .side-card p{font-size:14px;line-height:1.75}
     .linkbtn,.signout{font-size:13px}
     .foot{font-size:12px}
+  
+    .student-overview{display:grid;gap:16px}
+    .student-profile{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:19px 22px;border:1px solid var(--line);border-radius:15px;background:#fff}
+    .student-profile-main{display:grid;gap:3px;min-width:0}
+    .student-profile-label{color:var(--muted);font-size:12px;font-weight:700}
+    .student-profile-name{font-size:17px;font-weight:800;overflow-wrap:anywhere}
+    .student-profile-email{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+    .student-profile-date{color:var(--muted);font-size:12px;text-align:right;white-space:nowrap}
+    .student-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .student-stat{padding:18px;border:1px solid var(--line);border-radius:14px;background:#fff}
+    .student-stat-label{color:var(--muted);font-size:12px;font-weight:700}
+    .student-stat-value{display:block;margin-top:7px;color:var(--green);font:800 28px/1.1 Inter,sans-serif;letter-spacing:-.04em}
+    .student-stat-note{display:block;margin-top:5px;color:var(--muted);font-size:12px}
+    .student-resume{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 24px;border:1px solid #d6e5d8;border-radius:16px;background:linear-gradient(115deg,#f1f7f1,#fff)}
+    .student-resume-copy{min-width:0}
+    .student-resume-copy .eyebrow{margin-bottom:6px}
+    .student-resume-copy h2{margin:0;font:800 20px/1.3 Inter,sans-serif;letter-spacing:-.03em}
+    .student-resume-copy p{margin:6px 0 0;color:var(--muted);font-size:13px}
+    .student-resume-link{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-height:44px;padding:11px 17px;border-radius:10px;background:var(--green);color:#fff;text-decoration:none;font-size:13px;font-weight:800}
+    .student-resume-link:hover{background:#19462f}
+    .student-overview-error{padding:14px;border:1px solid #efd8d4;border-radius:10px;background:#fff6f4;color:#773d35;font-size:13px}
+    @media(max-width:600px){.student-profile{align-items:flex-start;flex-direction:column}.student-profile-date{text-align:left}.student-stat-grid{grid-template-columns:1fr 1fr}.student-resume{align-items:flex-start;flex-direction:column}.student-resume-link{width:100%}.student-stat{padding:15px}.student-stat-value{font-size:25px}}
   </style>
   <script src="./portal-config.js"></script>
   <script type="module" src="./portal-auth.js"></script>
+  <script type="module" src="./student-dashboard.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -206,6 +229,21 @@
         <div class="welcome-copy"><div class="eyebrow">Твій навчальний простір</div><h1 id="dashboard-greeting">Продовжуй свій шлях у Data Engineering</h1><p id="dashboard-subtitle">Тут зібрані твій прогрес, доступ до навчання та наступні кроки.</p></div>
         <div class="welcome-symbol" aria-hidden="true">DE</div>
       </div>
+      <section id="student-overview" class="student-overview hidden" aria-label="Огляд навчання">
+        <div class="student-profile">
+          <div class="student-profile-main"><span class="student-profile-label">Особистий кабінет</span><strong class="student-profile-name" id="student-profile-name">Студент</strong><span class="student-profile-email" id="student-profile-email"></span></div>
+          <div class="student-profile-date" id="student-profile-date"></div>
+        </div>
+        <div class="student-stat-grid">
+          <article class="student-stat"><span class="student-stat-label">Завершено</span><strong class="student-stat-value" id="student-stat-completed">—</strong><span class="student-stat-note">навчальних матеріалів</span></article>
+          <article class="student-stat"><span class="student-stat-label">У процесі</span><strong class="student-stat-value" id="student-stat-progress">—</strong><span class="student-stat-note">матеріалів розпочато</span></article>
+          <article class="student-stat"><span class="student-stat-label">Остання активність</span><strong class="student-stat-value" id="student-stat-last" style="font-size:17px;line-height:1.35">—</strong><span class="student-stat-note">за даними навчального кабінету</span></article>
+        </div>
+        <div class="student-resume">
+          <div class="student-resume-copy"><div class="eyebrow">Твій наступний крок</div><h2 id="student-resume-title">Підготуймо твоє навчання</h2><p id="student-resume-description">Перевіряємо доступний навчальний модуль…</p></div>
+          <a id="student-resume-link" class="student-resume-link hidden" href="./index.html#catalog">Продовжити навчання →</a>
+        </div>
+      </section>
       <div class="dashboard-grid">
         <div class="main-column">
           <section class="panel">
