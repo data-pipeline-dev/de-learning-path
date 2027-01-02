@@ -9,38 +9,27 @@
   <style>
     :root{color-scheme:light}
     *{box-sizing:border-box}
-    body{margin:0;background:#f2f5f3;color:#202a26;font:15px/1.55 "Inter",Segoe UI,Arial,sans-serif}
-    .shell{max-width:1180px;margin:28px auto;padding:0 18px}
-    .top{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#202a26;color:#fff;border-radius:14px;padding:16px 20px}
-    .brand{font-weight:800;letter-spacing:.04em}
-    .top a{color:#dce8df}
-    #status{margin:16px 0;padding:14px 16px;background:#fff;border:1px solid #dbe4de;border-radius:10px}
+    body{margin:0;overflow:hidden;background:#fff;color:#202a26;font:16px/1.7 "Inter",Segoe UI,Arial,sans-serif}
+    .shell{width:100%;max-width:none;height:100vh;height:100dvh;margin:0;padding:0}
+    #status{position:fixed;z-index:11000;top:14px;left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 28px));margin:0;padding:12px 16px;background:#fff;border:1px solid #dbe4de;border-radius:10px;box-shadow:0 8px 28px rgba(20,35,27,.14)}
     #status.error{border-color:#c96b61;color:#8e2d26}
-    #status[hidden],iframe[hidden]{display:none}
-    iframe{display:block;width:100%;min-height:78vh;border:0;border-radius:12px;background:#fff}
-    .actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:12px}
-    button{border:0;border-radius:8px;padding:9px 14px;background:#315b45;color:white;font:inherit;font-weight:700;cursor:pointer}
-    @media(max-width:640px){.shell{margin:12px auto;padding:0 10px}.top{align-items:flex-start;flex-direction:column}}
-
-    body{font-family:"Inter",Arial,sans-serif;font-size:16px;line-height:1.7}
-    .brand{font-size:15px}
-    #status{font-size:15px;line-height:1.7}
-    button{font-size:15px}
-    .actions a,.actions span{font-size:14px}
+    #status[hidden],iframe[hidden],.actions[hidden]{display:none!important}
+    iframe{display:block;width:100%;height:100vh;height:100dvh;min-height:100vh;min-height:100dvh;border:0;border-radius:0;background:#fff}
+    .actions{position:fixed;z-index:10010;right:18px;bottom:18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:min(560px,calc(100vw - 36px));padding:10px 12px;border:1px solid #dbe4de;border-radius:12px;background:rgba(255,255,255,.94);box-shadow:0 8px 28px rgba(20,35,27,.14);backdrop-filter:blur(12px)}
+    button{border:0;border-radius:8px;padding:9px 14px;background:#315b45;color:white;font:inherit;font-size:15px;line-height:1.4;font-weight:700;cursor:pointer}
+    #retry{display:none}
+    #retry:not([hidden]){display:inline-flex}
+    #progress-status{font-size:13px;color:#53645a}
+    @media(max-width:640px){.actions{right:10px;bottom:10px;left:10px;max-width:none;justify-content:flex-end}.actions span{font-size:12px}}
   </style>
 </head>
 <body>
   <main class="shell">
-    <header class="top">
-      <div class="brand">DATA ENGINEERING MENTOR</div>
-      <a href="./account.html">Навчальний кабінет</a>
-    </header>
     <div id="status" role="status">Перевіряємо доступ до навчального матеріалу…</div>
-    <div class="actions">
-      <button id="retry" type="button">Повторити перевірку</button>
+    <div class="actions" id="lesson-actions" hidden>
+      <button id="retry" type="button" hidden>Повторити перевірку</button>
       <button id="complete-lesson" type="button" hidden>Позначити урок завершеним</button>
       <span id="progress-status" role="status" aria-live="polite"></span>
-      <a href="./index.html">На головну курсу</a>
     </div>
     <iframe id="lesson" title="Навчальний матеріал" hidden></iframe>
   </main>
@@ -81,11 +70,14 @@
 
     const completeButton = document.getElementById("complete-lesson");
     const progressStatus = document.getElementById("progress-status");
+    const lessonActions = document.getElementById("lesson-actions");
 
     function showStatus(message, isError = false) {
       statusBox.textContent = message;
       statusBox.classList.toggle("error", isError);
       statusBox.hidden = false;
+      retry.hidden = !isError;
+      if (isError) lessonActions.hidden = false;
     }
 
     function normalizeCoursePath(value) {
@@ -123,6 +115,7 @@
     function updateProgressControls() {
       const visible = currentRole === "student" && currentUserId && isLessonPath(currentPath);
       completeButton.hidden = !visible;
+      lessonActions.hidden = !visible;
       if (!visible) {
         progressStatus.textContent = "";
         return;
@@ -334,7 +327,8 @@
       frame.hidden = false;
       frame.onload = () => {
         installFrameNavigation();
-        showStatus("Матеріал відкрито. Запити до файлів проходять через авторизований шлюз.");
+        statusBox.hidden = true;
+        retry.hidden = true;
         if (hash) {
           const id = decodeURIComponent(hash.slice(1));
           const target = frame.contentDocument.getElementById(id);
