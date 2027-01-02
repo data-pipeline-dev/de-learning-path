@@ -46,7 +46,7 @@ if (root && config.supabaseUrl && config.supabasePublishableKey) {
     }
     if (progressError) {
       root.classList.remove("hidden");
-      const stats=$(".student-stat-grid");
+      const stats=document.querySelector(".student-stat-grid");
       if(stats) stats.classList.add("hidden");
       setText("student-profile-name",profile.display_name || "Студент");
       setText("student-profile-email",user.email || "");
