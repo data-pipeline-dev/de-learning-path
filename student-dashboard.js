@@ -57,6 +57,7 @@ if (root && config.supabaseUrl && config.supabasePublishableKey) {
       return;
     }
 
+    document.querySelector(".student-stat-grid")?.classList.remove("hidden");
     const rows=records || [];
     const completed=rows.filter(row=>row.status==="completed").length;
     const inProgress=rows.filter(row=>row.status==="in_progress").length;
