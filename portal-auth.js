@@ -207,7 +207,7 @@ const COURSE_MODULES = [
 
     const { data: profile, error } = await supabase
       .from("profiles")
-      .select("display_name, role, approval_status, rejection_reason")
+      .select("display_name, role, approval_status, rejection_reason, github_user_id, github_username")
       .eq("id", user.id)
       .maybeSingle();
 
@@ -378,6 +378,37 @@ const COURSE_MODULES = [
       status.innerHTML = "<strong>Статус облікового запису невідомий</strong><p>Звернися до ментора.</p>";
     }
 
+    if (profile.role === "student") {
+      const githubStatus = document.createElement("div");
+      githubStatus.className = "github-link-status";
+      if (profile.github_user_id && profile.github_username) {
+        githubStatus.textContent = "GitHub підключено: @" + profile.github_username;
+        githubStatus.setAttribute("role", "status");
+      } else {
+        const githubButton = document.createElement("button");
+        githubButton.className = "signout";
+        githubButton.type = "button";
+        githubButton.textContent = "Підключити GitHub";
+        githubButton.addEventListener("click", async () => {
+          clearMessage();
+          githubButton.disabled = true;
+          githubButton.textContent = "Переходимо до GitHub…";
+          const redirectTo = window.location.origin + window.location.pathname + "?github_link=1";
+          const { error: linkError } = await supabase.auth.linkIdentity({
+            provider: "github",
+            options: { redirectTo }
+          });
+          if (linkError) {
+            githubButton.disabled = false;
+            githubButton.textContent = "Підключити GitHub";
+            showMessage("Не вдалося підключити GitHub: " + linkError.message, true);
+          }
+        });
+        githubStatus.append(githubButton);
+      }
+      actions.append(githubStatus);
+    }
+
     const signOut = document.createElement("button");
     signOut.className = "signout";
     signOut.type = "button";
@@ -449,5 +480,28 @@ const COURSE_MODULES = [
     }
   });
 
-  loadAccount();
+  async function initializeAccount() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("github_link") === "1") {
+      params.delete("github_link");
+      const query = params.toString();
+      window.history.replaceState({}, document.title,
+        window.location.pathname + (query ? "?" + query : "") + window.location.hash);
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || !session) {
+        showMessage("Не вдалося завершити підключення GitHub. Увійди в кабінет і спробуй ще раз.", true);
+      } else {
+        const { data, error: syncError } = await supabase.functions.invoke("sync-github-identity");
+        if (syncError) {
+          showMessage("GitHub авторизовано, але не вдалося зберегти прив'язку. " +
+            "Онови сторінку або звернися до ментора. " + syncError.message, true);
+        } else {
+          showMessage("GitHub успішно підключено: @" + data.github_username);
+        }
+      }
+    }
+    await loadAccount();
+  }
+
+  initializeAccount();
 }
