@@ -31,7 +31,7 @@
       <button id="complete-lesson" type="button" hidden>Позначити урок завершеним</button>
       <span id="progress-status" role="status" aria-live="polite"></span>
     </div>
-    <iframe id="lesson" title="Навчальний матеріал" hidden></iframe>
+    <iframe id="lesson" title="Навчальний матеріал" referrerpolicy="no-referrer" hidden></iframe>
   </main>
   <script type="module">
     import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
@@ -39,6 +39,7 @@
     const config = window.PORTAL_CONFIG || {};
     const params = new URLSearchParams(location.search);
     const WORKER = "https://de-mentor-gateway.data-engineering-mentor.workers.dev/";
+    const WORKER_ORIGIN = new URL(WORKER).origin;
     const PORTAL_ROOT = new URL("./", location.href);
     const PROXY_PREFIX = new URL("__private__/", PORTAL_ROOT).pathname;
     const MODULES = new Set([
@@ -310,52 +311,79 @@
       }, true);
     }
 
+    async function issueViewerToken(path) {
+      const { data, error } = await supabase.auth.getSession();
+      if (error || !data.session?.access_token) throw new Error("Сесія завершилася. Увійди до акаунта ще раз.");
+      const response = await fetch(WORKER + "viewer-token", {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer " + data.session.access_token,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ path }),
+        cache: "no-store",
+        credentials: "omit"
+      });
+      if (!response.ok) {
+        const detail = await response.text().catch(() => "");
+        if (response.status === 401) throw new Error("Сесія завершилася. Увійди до акаунта та спробуй ще раз.");
+        if (response.status === 403 && detail.includes("Module locked")) throw new Error("Цей модуль поки заблокований. Заверши всі обов’язкові матеріали попереднього модуля.");
+        if (response.status === 403) throw new Error("Доступ не підтверджено. Перевір статус у навчальному кабінеті.");
+        throw new Error("Не вдалося створити захищений перегляд (" + response.status + ").");
+      }
+      const result = await response.json();
+      if (!result?.token) throw new Error("Сервер не повернув токен перегляду.");
+      return result.token;
+    }
+
     async function loadPage(path, hash = "") {
       const normalized = normalizeCoursePath(path);
       if (!normalized) {
         showStatus("Некоректний шлях до навчального матеріалу.", true);
         return;
       }
-      showStatus("Завантажуємо навчальний матеріал…");
-      const response = await fetchPrivate(normalized);
-      if (!response) return;
-      const type = response.headers.get("Content-Type") || "";
-      if (!type.toLowerCase().includes("text/html")) {
-        showStatus("Це файл для завантаження, а не HTML-сторінка. Використовуй посилання на нього в уроці.", true);
-        return;
-      }
-
-      let html = await response.text();
-      const directory = normalized.slice(0, normalized.lastIndexOf("/") + 1);
-      const baseUrl = new URL("__private__/" + directory.split("/").map(encodeURIComponent).join("/"), PORTAL_ROOT).href;
-      const baseTag = '<base href="' + baseUrl.replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '">';
-      if (/<head[^>]*>/i.test(html)) html = html.replace(/<head([^>]*)>/i, "<head$1>" + baseTag);
-      else html = "<head>" + baseTag + "</head>" + html;
-
+      showStatus("Створюємо ізольований перегляд навчального матеріалу…");
       currentPath = normalized;
       currentProgressId = null;
       currentLessonCompleted = false;
       updateProgressControls();
-      frame.hidden = false;
-      frame.onload = () => {
-        installFrameNavigation();
-        statusBox.hidden = true;
-        retry.hidden = true;
-        if (hash) {
-          const id = decodeURIComponent(hash.slice(1));
-          const target = frame.contentDocument.getElementById(id);
-          if (target) target.scrollIntoView();
-        }
-      };
-      frame.srcdoc = html;
-      history.replaceState(null, "", "?path=" + encodeURIComponent(normalized));
       try {
+        const token = await issueViewerToken(normalized);
+        frame.hidden = false;
+        frame.onload = () => {
+          statusBox.hidden = true;
+          retry.hidden = true;
+        };
+        const encodedPath = normalized.split("/").map(encodeURIComponent).join("/");
+        frame.src = WORKER + "viewer-assets/" + token + "/" + encodedPath + (hash || "");
+        history.replaceState(null, "", "?path=" + encodeURIComponent(normalized) + (hash || ""));
         await saveLessonProgress(normalized);
       } catch (error) {
-        progressStatus.textContent = "Матеріал відкрито, але прогрес не вдалося зберегти.";
-        updateProgressControls();
+        frame.hidden = true;
+        showStatus(error?.message || "Не вдалося відкрити навчальний матеріал.", true);
       }
     }
+
+    window.addEventListener("message", async event => {
+      if (event.origin !== WORKER_ORIGIN || event.source !== frame.contentWindow) return;
+      const message = event.data || {};
+      if (message.type === "DE_LESSON_NAVIGATE" && typeof message.path === "string") {
+        if (message.path === "index.html") {
+          location.assign(PORTAL_ROOT.href);
+          return;
+        }
+        const normalized = normalizeCoursePath(message.path);
+        if (!normalized) return;
+        await loadPage(normalized, typeof message.hash === "string" ? message.hash : "");
+      } else if (message.type === "DE_LESSON_ACTIVITY" && currentProgressId) {
+        const now = Date.now();
+        if (now - lastActivityWrite < 30000) return;
+        lastActivityWrite = now;
+        await supabase.from("lesson_progress").update({
+          last_activity_at: new Date(now).toISOString()
+        }).eq("id", currentProgressId);
+      }
+    });
 
     async function start() {
       try {
@@ -381,23 +409,8 @@
           .maybeSingle();
         currentRole = profile?.approval_status === "approved" ? profile.role : null;
 
-        await waitForServiceWorker();
-        await publishSessionToWorker();
-        if (!refreshTimer) {
-          refreshTimer = setInterval(() => publishSessionToWorker().catch(() => {}), 30000);
-          supabase.auth.onAuthStateChange((_event, session) => {
-            const controller = navigator.serviceWorker.controller;
-            if (!session?.access_token) {
-              controller?.postMessage({ type: "CLEAR_PRIVATE_COURSE_TOKEN" });
-              return;
-            }
-            controller?.postMessage({
-              type: "SET_PRIVATE_COURSE_TOKEN",
-              token: session.access_token,
-              expiresAt: (session.expires_at || 0) * 1000
-            });
-          });
-        }
+        // Remove any legacy token cached by the old same-origin content proxy.
+        navigator.serviceWorker?.controller?.postMessage({ type: "CLEAR_PRIVATE_COURSE_TOKEN" });
         await loadPage(currentPath);
       } catch (error) {
         showStatus(error?.message || "Не вдалося перевірити доступ. Онови сторінку.", true);
