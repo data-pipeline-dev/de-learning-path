@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#202a26">
+  <title>Домашні завдання · Кабінет ментора</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./mentor-dashboard.css">
+  <link rel="stylesheet" href="./mentor-assignments.css">
+  <script src="./portal-config.js"></script>
+  <script type="module" src="./mentor-assignments.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./index.html">DATA ENGINEERING MENTOR</a>
+    <nav><a href="./mentor.html">Кабінет ментора</a><a href="./account.html">Мій акаунт</a><a href="./index.html">На головну</a></nav>
+  </header>
+  <main class="assignment-shell">
+    <section class="assignment-page-heading">
+      <div><div class="eyebrow">MENTOR WORKSPACE</div><h1>Домашні завдання</h1><p>Створюй завдання, публікуй їх для студентів і перевіряй надіслані роботи.</p></div>
+      <button id="assignment-refresh" class="secondary" type="button">↻ Оновити</button>
+    </section>
+    <div id="assignment-notice" class="notice" role="status" aria-live="polite">Перевіряємо доступ…</div>
+    <section id="assignment-workspace" class="hidden">
+      <section class="assignment-create-panel">
+        <div class="panel-heading"><div><div class="eyebrow">НОВЕ ЗАВДАННЯ</div><h2>Створити домашню роботу</h2><p>Спочатку збережи чернетку. Після перевірки опублікуй її для студентів.</p></div></div>
+        <form id="assignment-create-form">
+          <label class="mentor-field">Назва завдання<input name="title" type="text" minlength="3" maxlength="160" required placeholder="Наприклад, Побудова SQL-запиту"></label>
+          <label class="mentor-field">Навчальний модуль<select id="assignment-module" name="module_number" required></select></label>
+          <label class="mentor-field">Дедлайн (необов’язково)<input name="due_at" type="datetime-local"></label>
+          <label class="mentor-field">Опис і вимоги<textarea name="description" rows="6" maxlength="12000" required placeholder="Опиши задачу, очікуваний результат і критерії виконання…"></textarea></label>
+          <button class="mentor-create-button" type="submit">Створити чернетку</button>
+        </form>
+      </section>
+      <section class="assignment-list-section">
+        <div class="panel-heading"><div><div class="eyebrow">КЕРУВАННЯ</div><h2>Завдання та роботи студентів</h2><p>Перевіряй відповіді, виставляй оцінки та залишай коментарі.</p></div></div>
+        <div id="mentor-assignment-list" class="mentor-assignment-list"></div>
+      </section>
+    </section>
+  </main>
+</body>
+</html>
