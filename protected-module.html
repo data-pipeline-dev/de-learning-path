@@ -103,8 +103,11 @@
     }
 
     function isLessonPath(path) {
-      return /^Module_\d+_[^/]+\/.+\.html$/i.test(path) &&
-        !/^Module_\d+_[^/]+\/index\.html$/i.test(path);
+      if (!/^Module_\\d+_[^/]+\\/.+\\.html$/i.test(path) ||
+          /^Module_\\d+_[^/]+\\/(?:index|overview)\\.html$/i.test(path)) return false;
+      if (path === "Module_1_Data_Engineering_Basics/course-roadmap.html" ||
+          path.startsWith("Module_1_Data_Engineering_Basics/setup/")) return false;
+      return true;
     }
 
     function moduleNumber(path) {
